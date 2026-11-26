@@ -58,7 +58,7 @@ public class ModConfig {
                 .push("configuration_general");
 
         ALLOW_PARA_CURSE_LEVEL_4 = BUILDER
-                .comment(ConfigLayout.value("Allow Call of The Hive to be upgraded to level IV. [default: false]"))
+                .comment(ConfigLayout.value("Allow the Hive curse to be upgraded to level IV. [default: false]"))
                 .define("allowParaCurseLevel4", false);
 
         DEFAULT_EXTRA_DIFFICULTY = BUILDER
@@ -151,7 +151,7 @@ public class ModConfig {
 
         BECKON_LOAD_CHUNKS = BUILDER
                 .comment(ConfigLayout.value("Set to false to keep beckon block scans inside already loaded chunks. [default: true]"))
-                .define("beckonLoadChunks", true);
+                .define("beckonLoadChunks", false);
 
         BECKON_CORE_DEGRADE = BUILDER
                 .comment(ConfigLayout.value("Set to true to let a beckon core with no biomass gain for 5 minutes degrade into a hive node. [default: true]"))
@@ -201,7 +201,6 @@ public class ModConfig {
 
         BUILDER.pop();
 
-        MobStatsConfig.build(BUILDER);
         SPEC = BUILDER.build();
     }
 

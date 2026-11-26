@@ -10,6 +10,7 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraftforge.common.ForgeConfigSpec;
+import net.minecraftforge.fml.ModLoadingContext;
 import org.tdddd.epca.impl.mixin.common.MobXpAccessor;
 
 import java.util.ArrayList;
@@ -20,6 +21,8 @@ import java.util.Map;
 import java.util.Set;
 
 public final class MobStatsConfig {
+    public static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
+    public static final ForgeConfigSpec SPEC;
     private static final Map<String, Attribute> ATTRIBUTES = new LinkedHashMap<>();
     private static final Map<String, Double> BASE_ATTRIBUTE_DEFAULTS = new LinkedHashMap<>();
     private static final Map<String, Map<String, Double>> DEFAULT_ATTRIBUTES = new LinkedHashMap<>();
@@ -232,7 +235,19 @@ public final class MobStatsConfig {
         defineDefaults("illusory_butterfly", "max_health", 3000.0D, "follow_range", 64.0D, "knockback_resistance", 1.0D, "attack_speed", 4.0D, "movement_speed", 0.3D, "attack_damage", 3.0D);
     }
 
+    static {
+        build(BUILDER);
+        SPEC = BUILDER.build();
+    }
+
     private MobStatsConfig() {
+    }
+
+    public static void register() {
+        ModLoadingContext.get().registerConfig(
+                net.minecraftforge.fml.config.ModConfig.Type.COMMON,
+                SPEC,
+                "E-PCA/epca_mob_config.toml");
     }
 
     private static void defineDefaults(String name, Object... pairs) {
