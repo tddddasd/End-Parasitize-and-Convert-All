@@ -3,6 +3,7 @@ package org.tdddd.epca.impl.overworld.registry.entities.ai;
 import net.minecraft.core.BlockPos;
 import org.tdddd.epca.impl.ModConfig;
 import org.tdddd.epca.impl.events.ParasiteEvents;
+import org.tdddd.epca.impl.overworld.data.BeckonChunkAccess;
 import org.tdddd.epca.impl.overworld.data.BeckonSpawnRules;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -69,6 +70,9 @@ public class PlaceBeckonCoreGoal extends Goal {
             for (int dy = -NEARBY_RADIUS; dy <= NEARBY_RADIUS; dy++) {
                 for (int dz = -NEARBY_RADIUS; dz <= NEARBY_RADIUS; dz++) {
                     BlockPos pos = center.offset(dx, dy, dz);
+                    if (!BeckonChunkAccess.canRead(level, pos)) {
+                        continue;
+                    }
                     BlockState state = level.getBlockState(pos);
                     if (isValidBlock(level, pos, state)) {
                         return pos;
@@ -84,6 +88,9 @@ public class PlaceBeckonCoreGoal extends Goal {
             for (int dy = -SEARCH_RADIUS; dy <= SEARCH_RADIUS; dy++) {
                 for (int dz = -SEARCH_RADIUS; dz <= SEARCH_RADIUS; dz++) {
                     BlockPos pos = center.offset(dx, dy, dz);
+                    if (!BeckonChunkAccess.canRead(level, pos)) {
+                        continue;
+                    }
                     BlockState state = level.getBlockState(pos);
                     if (isValidBlock(level, pos, state)) {
                         return pos;
@@ -117,6 +124,9 @@ public class PlaceBeckonCoreGoal extends Goal {
             for (int dy = -16; dy <= 16; dy++) {
                 for (int dz = -SEARCH_RADIUS; dz <= SEARCH_RADIUS; dz++) {
                     BlockPos checkPos = center.offset(dx, dy, dz);
+                    if (!BeckonChunkAccess.canRead(level, checkPos)) {
+                        continue;
+                    }
                     if (level.getBlockState(checkPos).getBlock() == ModBlocks.BECKON_CORE.get()) {
                         return true;
                     }
@@ -151,6 +161,12 @@ public class PlaceBeckonCoreGoal extends Goal {
 
         if (isNearby || entity.distanceToSqr(Vec3.atCenterOf(targetPos)) < 4.0) {
             Level level = entity.level();
+            if (!BeckonChunkAccess.canRead(level, targetPos)) {
+                targetPos = null;
+                isNearby = false;
+                entity.getNavigation().stop();
+                return;
+            }
             BlockState state = level.getBlockState(targetPos);
             if (isValidBlock(level, targetPos, state)) {
                 level.setBlock(targetPos, ModBlocks.BECKON_CORE.get().defaultBlockState(), 3);

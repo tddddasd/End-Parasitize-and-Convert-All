@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.tdddd.epca.impl.ModConfig;
+import org.tdddd.epca.impl.overworld.data.BeckonChunkAccess;
 import org.tdddd.epca.impl.overworld.data.BeckonSpawnRules;
 import org.tdddd.epca.impl.overworld.data.EntityBiomassCountManager;
 import org.tdddd.epca.impl.overworld.registry.ModBlocks;
@@ -168,6 +169,9 @@ public class StageIIBeckon extends AbstractBeckon {
             for (int dy = -verticalRange; dy <= verticalRange; dy++) {
                 for (int dz = -radius; dz <= radius; dz++) {
                     BlockPos pos = center.offset(dx, dy, dz);
+                    if (!BeckonChunkAccess.canRead(serverLevel, pos)) {
+                        continue;
+                    }
                     if (serverLevel.getBlockState(pos).getBlock() == ModBlocks.BECKON_CORE.get()) {
                         BlockEntity blockEntity = serverLevel.getBlockEntity(pos);
                         if (blockEntity instanceof BeckonCoreBlockEntity core

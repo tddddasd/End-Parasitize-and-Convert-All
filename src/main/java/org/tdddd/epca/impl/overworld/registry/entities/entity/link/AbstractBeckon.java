@@ -34,6 +34,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.tdddd.epca.impl.client.entity.EpcaGeoAnimations;
 import org.tdddd.epca.impl.events.ParasiteEvents;
+import org.tdddd.epca.impl.overworld.data.BeckonChunkAccess;
 import org.tdddd.epca.impl.overworld.data.BeckonSpawnRules;
 import org.tdddd.epca.impl.overworld.data.EntityBiomassCountManager;
 import org.tdddd.epca.impl.overworld.data.EvolutionManager;
@@ -330,7 +331,7 @@ public abstract class AbstractBeckon extends PathfinderMob implements GeoEntity,
                     && !this.level().getBlockState(headPos).isAir())) {
                 if (suffocationCooldown <= 0) {
                     suffocationCooldown = getSuffocationCooldownTicks();
-                    destroyBlocksAround(headPos);
+                    destroyBlocksAround(serverLevel, headPos);
                 }
             }
         }
@@ -357,13 +358,20 @@ public abstract class AbstractBeckon extends PathfinderMob implements GeoEntity,
             }
 
             BlockPos targetPos = center.offset(dx, dy, dz);
+            if (!BeckonChunkAccess.canRead(serverLevel, targetPos)) {
+                continue;
+            }
             if (serverLevel.getBlockState(targetPos).getBlock() instanceof InfestedBlockInterface) {
                 continue;
             }
 
             boolean hasInfestedNeighbor = false;
             for (Direction dir : Direction.values()) {
-                if (serverLevel.getBlockState(targetPos.relative(dir)).getBlock()
+                BlockPos neighborPos = targetPos.relative(dir);
+                if (!BeckonChunkAccess.canRead(serverLevel, neighborPos)) {
+                    continue;
+                }
+                if (serverLevel.getBlockState(neighborPos).getBlock()
                         instanceof InfestedBlockInterface) {
                     hasInfestedNeighbor = true;
                     break;
@@ -410,12 +418,15 @@ public abstract class AbstractBeckon extends PathfinderMob implements GeoEntity,
         }
     }
 
-    private void destroyBlocksAround(BlockPos center) {
+    private void destroyBlocksAround(ServerLevel serverLevel, BlockPos center) {
         int radius = getDestroyBlockRadius();
         for (int x = -radius; x <= radius; x++) {
             for (int y = -radius; y <= radius; y++) {
                 for (int z = -radius; z <= radius; z++) {
                     BlockPos targetPos = center.offset(x, y, z);
+                    if (!BeckonChunkAccess.canRead(serverLevel, targetPos)) {
+                        continue;
+                    }
                     BlockState state = level().getBlockState(targetPos);
                     float hardness = state.getDestroySpeed(level(), targetPos);
 
@@ -470,6 +481,9 @@ public abstract class AbstractBeckon extends PathfinderMob implements GeoEntity,
             int dz = (int) Math.round(Math.sin(angle) * dist);
             int dy = random.nextInt(33) - 16;
             BlockPos pos = center.offset(dx, dy, dz);
+            if (!BeckonChunkAccess.canRead(serverLevel, pos)) {
+                continue;
+            }
             BlockState state = serverLevel.getBlockState(pos);
 
             if (isValidBlock(serverLevel, pos, state)
@@ -483,11 +497,15 @@ public abstract class AbstractBeckon extends PathfinderMob implements GeoEntity,
         return false;
     }
 
-    private boolean isBeckonCoreNearby(Level level, BlockPos center, int radius) {
+    private boolean isBeckonCoreNearby(ServerLevel level, BlockPos center, int radius) {
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dy = -radius; dy <= radius; dy++) {
                 for (int dz = -radius; dz <= radius; dz++) {
-                    if (level.getBlockState(center.offset(dx, dy, dz)).getBlock()
+                    BlockPos pos = center.offset(dx, dy, dz);
+                    if (!BeckonChunkAccess.canRead(level, pos)) {
+                        continue;
+                    }
+                    if (level.getBlockState(pos).getBlock()
                             == ModBlocks.BECKON_CORE.get()) {
                         return true;
                     }

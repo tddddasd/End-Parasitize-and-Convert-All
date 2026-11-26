@@ -41,6 +41,7 @@ public class ModConfig {
 
     public static final ForgeConfigSpec.BooleanValue BECKONS_ENABLED;
     public static final ForgeConfigSpec.BooleanValue BECKON_SURFACE_ONLY;
+    public static final ForgeConfigSpec.BooleanValue BECKON_LOAD_CHUNKS;
     public static final ForgeConfigSpec.IntValue BECKON_CORE_STAGE_I_THRESHOLD;
     public static final ForgeConfigSpec.IntValue BECKON_CORE_STAGE_II_MIN_BIOMASS;
     public static final ForgeConfigSpec.IntValue BECKON_MAX_PER_DIMENSION;
@@ -147,6 +148,10 @@ public class ModConfig {
         BECKON_SURFACE_ONLY = BUILDER
                 .comment(ConfigLayout.value("Set to true to only spawn beckons where the position can see the sky. [default: false]"))
                 .define("beckonSurfaceOnly", false);
+
+        BECKON_LOAD_CHUNKS = BUILDER
+                .comment(ConfigLayout.value("Set to false to keep beckon block scans inside already loaded chunks. [default: true]"))
+                .define("beckonLoadChunks", true);
 
         BECKON_CORE_DEGRADE = BUILDER
                 .comment(ConfigLayout.value("Set to true to let a beckon core with no biomass gain for 5 minutes degrade into a hive node. [default: true]"))

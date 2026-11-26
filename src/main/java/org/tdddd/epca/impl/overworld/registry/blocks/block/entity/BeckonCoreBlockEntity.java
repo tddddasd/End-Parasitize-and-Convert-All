@@ -15,6 +15,7 @@ import net.minecraft.world.phys.Vec3;
 import org.tdddd.epca.impl.overworld.registry.blocks.BlockConversionManager;
 import org.tdddd.epca.impl.overworld.registry.blocks.ModBlockEntities;
 import org.tdddd.epca.impl.overworld.registry.ModBlocks;
+import org.tdddd.epca.impl.overworld.data.BeckonChunkAccess;
 import org.tdddd.epca.impl.overworld.data.BeckonSpawnRules;
 import org.tdddd.epca.impl.overworld.data.EntityBiomassCountManager;
 import org.tdddd.epca.impl.overworld.data.EvolutionManager;
@@ -235,6 +236,9 @@ public class BeckonCoreBlockEntity extends BlockEntity
                     if (dx == 0 && dy == 0 && dz == 0) continue;
 
                     BlockPos targetPos = center.offset(dx, dy, dz);
+                    if (!BeckonChunkAccess.canRead(level, targetPos)) {
+                        continue;
+                    }
                     BlockState targetState = level.getBlockState(targetPos);
                     if (targetState.isAir()) continue;
 
