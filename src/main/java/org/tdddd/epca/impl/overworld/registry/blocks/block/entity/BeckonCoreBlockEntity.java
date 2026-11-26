@@ -15,6 +15,7 @@ import net.minecraft.world.phys.Vec3;
 import org.tdddd.epca.impl.overworld.registry.blocks.BlockConversionManager;
 import org.tdddd.epca.impl.overworld.registry.blocks.ModBlockEntities;
 import org.tdddd.epca.impl.overworld.registry.ModBlocks;
+import org.tdddd.epca.impl.overworld.data.BeckonSpawnRules;
 import org.tdddd.epca.impl.overworld.data.EntityBiomassCountManager;
 import org.tdddd.epca.impl.overworld.data.EvolutionManager;
 import org.tdddd.epca.impl.overworld.registry.ModEntities;
@@ -39,8 +40,6 @@ public class BeckonCoreBlockEntity extends BlockEntity
 
     public static final int MAX_BIOMASS_COUNT = 128;
 
-    private static final int REQUIRED_KILLS_STAGE_I = 30;
-    private static final int REQUIRED_KILLS_STAGE_II = 55;
     private static final int GENERATION_DELAY_TICKS = 30 * 20;
     private static final int ATTRACT_RADIUS = 48;
     private static final int ABSORB_RADIUS = 2;
@@ -139,7 +138,7 @@ public class BeckonCoreBlockEntity extends BlockEntity
 
         be.absorbKills(serverLevel);
 
-        if (!be.isGenerating && be.biomassCount >= REQUIRED_KILLS_STAGE_I) {
+        if (!be.isGenerating && be.biomassCount >= org.tdddd.epca.impl.ModConfig.BECKON_CORE_STAGE_I_THRESHOLD.get()) {
             be.isGenerating = true;
             be.generationTimer = GENERATION_DELAY_TICKS;
             be.setChanged();
@@ -159,7 +158,13 @@ public class BeckonCoreBlockEntity extends BlockEntity
             be.generationTimer--;
             be.setChanged();
             if (be.generationTimer <= 0) {
-                be.spawnBeckon(serverLevel);
+                BlockPos spawnPos = pos.above();
+                if (BeckonSpawnRules.canSpawnBeckon(serverLevel, spawnPos)) {
+                    be.spawnBeckon(serverLevel);
+                } else {
+                    be.generationTimer = 5 * 20;
+                    be.setChanged();
+                }
             }
         }
     }
@@ -168,9 +173,12 @@ public class BeckonCoreBlockEntity extends BlockEntity
         BlockPos above = this.worldPosition.above();
         if (!level.getBlockState(above).isAir()) return;
 
+        int stageIThreshold = org.tdddd.epca.impl.ModConfig.BECKON_CORE_STAGE_I_THRESHOLD.get();
+        int stageIIMin = Math.max(stageIThreshold + 1,
+                org.tdddd.epca.impl.ModConfig.BECKON_CORE_STAGE_II_MIN_BIOMASS.get());
         int currentKills = this.biomassCount;
-        boolean isStageII = currentKills > REQUIRED_KILLS_STAGE_II;
-        int threshold = isStageII ? REQUIRED_KILLS_STAGE_II : REQUIRED_KILLS_STAGE_I;
+        boolean isStageII = currentKills >= stageIIMin;
+        int threshold = isStageII ? stageIIMin - 1 : stageIThreshold;
         int remainingKills = Math.max(0, currentKills - threshold);
 
         LivingEntity beckon = null;

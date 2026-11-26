@@ -1,10 +1,12 @@
 package org.tdddd.epca.impl.overworld.registry.entities;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import org.tdddd.epca.impl.MobStatsConfig;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -56,7 +58,10 @@ public class EpcaEntityManager {
     }
 
     public static void createAttributes(EntityAttributeCreationEvent event) {
-        ATTRIBUTE_BLUEPRINTS.forEach((type, supplier) -> event.put(type, supplier.get()));
+        MobStatsConfig.refresh();
+        ATTRIBUTE_BLUEPRINTS.forEach((type, supplier) ->
+                event.put(type, MobStatsConfig.applyAttributes(
+                        BuiltInRegistries.ENTITY_TYPE.getKey(type), supplier.get())));
         ATTRIBUTE_BLUEPRINTS.clear();
     }
 

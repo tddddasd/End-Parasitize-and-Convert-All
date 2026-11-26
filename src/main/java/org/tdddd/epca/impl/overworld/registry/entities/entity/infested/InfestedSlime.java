@@ -222,14 +222,18 @@ public class InfestedSlime extends PathfinderMob implements GeoEntity, Enemy, IA
 
         SizeAttributes attributes = attributesFor(normalized);
         this.xpReward = attributes.xpReward;
+        org.tdddd.epca.impl.MobStatsConfig.applyXp(this);
         if (this.getAttribute(Attributes.MAX_HEALTH) != null) {
-            this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(attributes.maxHealth);
+            this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(
+                    org.tdddd.epca.impl.MobStatsConfig.getAttributeValue(this, "max_health", attributes.maxHealth));
         }
         if (this.getAttribute(Attributes.MOVEMENT_SPEED) != null) {
-            this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(attributes.movementSpeed);
+            this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(
+                    org.tdddd.epca.impl.MobStatsConfig.getAttributeValue(this, "movement_speed", attributes.movementSpeed));
         }
         if (this.getAttribute(Attributes.FOLLOW_RANGE) != null) {
-            this.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(attributes.followRange);
+            this.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(
+                    org.tdddd.epca.impl.MobStatsConfig.getAttributeValue(this, "follow_range", attributes.followRange));
         }
 
         this.refreshDimensions();

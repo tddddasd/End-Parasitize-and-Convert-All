@@ -1,6 +1,7 @@
 package org.tdddd.epca.impl.overworld.registry.entities.ai;
 
 import net.minecraft.server.level.ServerLevel;
+import org.tdddd.epca.impl.MobStatsConfig;
 import org.tdddd.epca.impl.events.ParasiteEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -24,9 +25,10 @@ public class GenericPriorityTargetGoal extends Goal {
     private LivingEntity target;
 
     public GenericPriorityTargetGoal(Mob mob, double range) {
+        double configuredRange = MobStatsConfig.getAttributeValue(mob, "follow_range", range);
         this.mob = mob;
-        this.targetSearchRange = range;
-        this.targetConditions = TargetingConditions.forCombat().range(range);
+        this.targetSearchRange = configuredRange;
+        this.targetConditions = TargetingConditions.forCombat().range(configuredRange);
         this.setFlags(EnumSet.of(Flag.TARGET));
     }
 

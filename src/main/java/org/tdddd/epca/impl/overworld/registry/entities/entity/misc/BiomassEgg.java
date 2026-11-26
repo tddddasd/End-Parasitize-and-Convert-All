@@ -2,6 +2,7 @@ package org.tdddd.epca.impl.overworld.registry.entities.entity.misc;
 import org.tdddd.epca.impl.client.entity.EpcaGeoAnimations;
 import org.tdddd.epca.impl.events.ParasiteEvents;
 import org.tdddd.epca.impl.client.entity.IMotionAligned;
+import org.tdddd.epca.impl.MobStatsConfig;
 
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -97,7 +98,8 @@ public class BiomassEgg extends AbstractArrow implements GeoEntity, IMotionAlign
     }
 
     private void setLifeTime(LivingEntity entity, int ticks) {
-        entity.getCapability(LifetimeCapability.LIFETIME).ifPresent(cap -> cap.setRemainingTicks(ticks));
+        entity.getCapability(LifetimeCapability.LIFETIME).ifPresent(cap ->
+                cap.setRemainingTicks(MobStatsConfig.getLifetimeTicks(entity, ticks)));
     }
 
     private void spawnWalkingChickenHeads() {

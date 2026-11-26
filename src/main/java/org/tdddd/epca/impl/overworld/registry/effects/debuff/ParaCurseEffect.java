@@ -23,6 +23,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.tdddd.epca.impl.ModConfig;
+import org.tdddd.epca.impl.MobStatsConfig;
 import org.tdddd.epca.impl.overworld.difficulty.DifficultyEffects;
 import org.tdddd.epca.impl.overworld.difficulty.DifficultyLevel;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.infested.InfestedFox;
@@ -230,8 +231,15 @@ public class ParaCurseEffect extends MobEffect implements RemovableEffect {
         if (ModConfig.isInConversionModImmunityWhitelist(entity)) {
             return;
         }
+        if (ModConfig.isInfectableMobDisabled(entity)) {
+            return;
+        }
 
         if ((entity instanceof Player) || ParasiteHelper.isParasite(entity)) {
+            return;
+        }
+
+        if (!MobStatsConfig.canConvert(entity)) {
             return;
         }
 
@@ -308,6 +316,10 @@ public class ParaCurseEffect extends MobEffect implements RemovableEffect {
                                                  CompoundTag nbt,
                                                  boolean isSmallEntity,
                                                  boolean isLargeEntity) {
+        if (rule != null && rule.generic_target) {
+            return new ConversionPlan(null, true, isSmallEntity, isLargeEntity);
+        }
+
         boolean isFinsConversion = hasFinsNearby(entity) && entity.hasEffect(ModEffects.PARA_CURSE.get());
         if (isFinsConversion && rule != null && rule.fins_to != null && !rule.fins_to.isEmpty()) {
             return new ConversionPlan(rule.fins_to, false, isSmallEntity, isLargeEntity);

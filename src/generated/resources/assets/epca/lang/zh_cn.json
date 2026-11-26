@@ -555,5 +555,6 @@
   "tooltip.epca.min_kill_count": "至少击杀数: %d",
   "tooltip.epca.module_description": "模块信息：",
   "tooltip.epca.negative": "负面：%s",
-  "tooltip.epca.player_attack_count": "攻击次数: %d/%d"
+  "tooltip.epca.player_attack_count": "攻击次数: %d/%d",
+  "epca.message.beckon_spawn_blocked": "当前配置阻止召唤柱生成（已禁用、维度/区块数量上限或仅可在地表生成）。"
 }

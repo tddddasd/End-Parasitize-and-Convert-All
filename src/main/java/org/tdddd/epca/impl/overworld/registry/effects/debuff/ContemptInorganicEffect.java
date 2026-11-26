@@ -104,6 +104,9 @@ public class ContemptInorganicEffect extends MobEffect {
         if (ModConfig.isInConversionModImmunityWhitelist(entity)) {
             return;
         }
+        if (ModConfig.isInfectableMobDisabled(entity)) {
+            return;
+        }
 
         CompoundTag nbt = entity.saveWithoutId(new CompoundTag());
         EntityType<?> entityType = entity.getType();

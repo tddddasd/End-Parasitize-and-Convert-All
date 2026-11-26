@@ -8,6 +8,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.registries.ForgeRegistries;
+import org.tdddd.epca.impl.ModConfig;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -29,6 +30,8 @@ public class EntityConversionManager implements ResourceManagerReloadListener {
         public boolean small_entity_priority = true;
         public Map<String, Object> nbt_conditions;
         public int priority = 0;
+
+        public boolean generic_target = false;
 
         public Boolean meat_particles;
 
@@ -82,6 +85,23 @@ public class EntityConversionManager implements ResourceManagerReloadListener {
     }
 
     public static EntityConversionRule getConversionRule(ResourceLocation entityType, CompoundTag nbt) {
+        if (ModConfig.isInfectableMobDisabled(entityType)) {
+            return null;
+        }
+        if (ModConfig.hasCustomInfectableRule(entityType)) {
+            EntityConversionRule custom = new EntityConversionRule();
+            custom.from = entityType.toString();
+            String target = ModConfig.getCustomInfectableTarget(entityType);
+            if (target != null && !target.isEmpty()) {
+                custom.to = target;
+                custom.fins_to = target;
+                custom.mozzie_to = target;
+            } else {
+                custom.generic_target = true;
+            }
+            return custom;
+        }
+
         List<EntityConversionRule> rules = CONVERSION_RULES.get(entityType);
         if (rules != null) {
 

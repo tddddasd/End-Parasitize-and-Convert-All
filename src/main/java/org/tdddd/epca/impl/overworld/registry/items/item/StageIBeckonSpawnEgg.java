@@ -13,6 +13,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.ForgeSpawnEggItem;
+import org.tdddd.epca.impl.overworld.data.BeckonSpawnRules;
 import org.tdddd.epca.impl.overworld.data.EvolutionManager;
 import org.tdddd.epca.impl.overworld.registry.ModEntities;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.link.StageIBeckon;
@@ -79,6 +80,11 @@ public class StageIBeckonSpawnEgg extends ForgeSpawnEggItem {
         double spawnY = blockPos.getY() + 0.5 + direction.getStepY() * 0.5;
         double spawnZ = blockPos.getZ() + 0.5 + direction.getStepZ() * 0.5;
         Vec3 targetPosition = new Vec3(spawnX, spawnY, spawnZ);
+
+        if (!BeckonSpawnRules.canSpawnBeckon(serverLevel, BlockPos.containing(targetPosition))) {
+            player.displayClientMessage(Component.translatable("epca.message.beckon_spawn_blocked"), true);
+            return InteractionResult.FAIL;
+        }
 
         Entity beckon = ModEntities.STAGE_I_BECKON.get().create(serverLevel);
         if (beckon != null && beckon instanceof StageIBeckon stageIBeckon) {

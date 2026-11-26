@@ -19,6 +19,7 @@ import org.tdddd.epca.impl.overworld.registry.entities.entity.poverty.*;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.reshape.ReshapeLongarms;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.reshape.ReshapeYelloweye;
 import org.tdddd.epca.impl.epca;
+import org.tdddd.epca.impl.MobStatRegistry;
 import java.util.function.Supplier;
 
 public class ModEntities {
@@ -42,6 +43,7 @@ public class ModEntities {
             EntityType.EntityFactory<T> factory,
             MobCategory category, int trackingRange,
             Supplier<AttributeSupplier> attributes) {
+        MobStatRegistry.register(name, attributes);
         return ENTITIES.register(name, () -> {
             EntityType<T> type = EntityType.Builder.of(factory, category)
                     .sized(width, height).clientTrackingRange(trackingRange).build(name);
@@ -56,6 +58,7 @@ public class ModEntities {
             EntityType.EntityFactory<T> factory,
             MobCategory category, int trackingRange,
             Supplier<AttributeSupplier> attributes) {
+        MobStatRegistry.register(name, attributes);
         return ENTITIES.register(name, () -> {
             EntityType<T> type = EntityType.Builder.of(factory, category)
                     .sized(width, height).clientTrackingRange(trackingRange).build(name);
@@ -69,6 +72,7 @@ public class ModEntities {
             EntityType.EntityFactory<T> factory,
             MobCategory category, int trackingRange,
             Supplier<AttributeSupplier> attributes) {
+        MobStatRegistry.register(name, attributes);
         return ENTITIES.register(name, () -> {
             EntityType<T> type = EntityType.Builder.of(factory, category)
                     .sized(width, height).clientTrackingRange(trackingRange).build(name);

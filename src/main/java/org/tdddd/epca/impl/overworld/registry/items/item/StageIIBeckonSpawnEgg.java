@@ -13,6 +13,8 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.ForgeSpawnEggItem;
+import org.jetbrains.annotations.NotNull;
+import org.tdddd.epca.impl.overworld.data.BeckonSpawnRules;
 import org.tdddd.epca.impl.overworld.data.EvolutionManager;
 import org.tdddd.epca.impl.overworld.registry.ModEntities;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.link.StageIIBeckon;
@@ -25,11 +27,11 @@ public class StageIIBeckonSpawnEgg extends ForgeSpawnEggItem {
     public StageIIBeckonSpawnEgg(Properties properties) {
         // 注意：这里必须是二阶实体。曾经误写成 STAGE_I_BECKON，导致 getType(null) 返回 epca:stage_i_beckon，
         // 笔记的「连结种」快捷跳转页按刷怪蛋 -> 实体扫描时把二阶蛋当成一阶的重复项丢掉，二阶召唤柱因此不在列表里。
-        super(() -> ModEntities.STAGE_II_BECKON.get(), -1, -1, properties);
+        super(ModEntities.STAGE_II_BECKON, -1, -1, properties);
     }
 
     @Override
-    public InteractionResult useOn(UseOnContext context) {
+    public @NotNull InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
@@ -80,8 +82,13 @@ public class StageIIBeckonSpawnEgg extends ForgeSpawnEggItem {
         double spawnZ = blockPos.getZ() + 0.5 + direction.getStepZ() * 0.5;
         Vec3 targetPosition = new Vec3(spawnX, spawnY, spawnZ);
 
+        if (!BeckonSpawnRules.canSpawnBeckon(serverLevel, BlockPos.containing(targetPosition))) {
+            player.displayClientMessage(Component.translatable("epca.message.beckon_spawn_blocked"), true);
+            return InteractionResult.FAIL;
+        }
+
         Entity beckon = ModEntities.STAGE_II_BECKON.get().create(serverLevel);
-        if (beckon != null && beckon instanceof StageIIBeckon stageIIBeckon) {
+        if (beckon instanceof StageIIBeckon stageIIBeckon) {
             stageIIBeckon.setRiseTarget(targetPosition);
             serverLevel.addFreshEntity(stageIIBeckon);
 

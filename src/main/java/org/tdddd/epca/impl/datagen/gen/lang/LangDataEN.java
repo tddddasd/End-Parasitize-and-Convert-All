@@ -607,6 +607,7 @@ public class LangDataEN extends LanguageProvider {
         add("epca.note.detail.locked_entry", "You have not discovered this parasite in the note yet");
         add("epca.note.detail.success", "Unlocked details: %s");
         add("epca.message.stage_too_low", "The erosion stage here is below level 3...");
+        add("epca.message.beckon_spawn_blocked", "Beckon spawning is blocked by the current config (disabled, per-dimension/per-chunk limit, or surface-only).");
 
         add("epca.content.onesent", "§l§0Onesent§r\n$[page]$\n§0Curbug\n${img:epca:textures/gui/note_pic/curbug0.png,64}$\n§0The image above shows a Curbug.");
     }

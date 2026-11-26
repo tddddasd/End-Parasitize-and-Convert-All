@@ -22,6 +22,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.tdddd.epca.impl.client.entity.EpcaGeoAnimations;
+import org.tdddd.epca.impl.MobStatsConfig;
 import org.tdddd.epca.impl.overworld.registry.capability.LifetimeCapability;
 import org.tdddd.epca.impl.overworld.data.BiomassSpawnConfig;
 import org.tdddd.epca.impl.overworld.data.BiomassSpawnManager;
@@ -221,7 +222,8 @@ public class BiomassMedium extends PathfinderMob implements GeoEntity, Enemy {
     }
 
     private void setLifeTime(LivingEntity entity, int ticks) {
-        entity.getCapability(LifetimeCapability.LIFETIME).ifPresent(cap -> cap.setRemainingTicks(ticks));
+        entity.getCapability(LifetimeCapability.LIFETIME).ifPresent(cap ->
+                cap.setRemainingTicks(MobStatsConfig.getLifetimeTicks(entity, ticks)));
     }
 
     private BiomassSpawnConfig.SpawnEntry selectEntryByWeight(List<BiomassSpawnConfig.SpawnEntry> entries) {

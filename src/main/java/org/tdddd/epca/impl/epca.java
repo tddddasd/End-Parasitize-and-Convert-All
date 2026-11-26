@@ -16,6 +16,7 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -88,6 +89,7 @@ public class epca {
 
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::clientSetup);
+        modEventBus.addListener(this::onModConfigChanged);
         MinecraftForge.EVENT_BUS.register(EvolutionStageEvents.class);
         MinecraftForge.EVENT_BUS.register(new ShieldAttachHandler());
         forgeBus.addListener(this::onRegisterCommands);
@@ -106,6 +108,13 @@ public class epca {
 
     private void clientSetup(FMLClientSetupEvent event) {
         if (ModList.get().isLoaded("jade")) {
+        }
+    }
+
+    private void onModConfigChanged(final ModConfigEvent event) {
+        if (event.getConfig().getSpec() == ModConfig.SPEC) {
+            ModConfig.refreshInfectableMobs();
+            MobStatsConfig.refresh();
         }
     }
 

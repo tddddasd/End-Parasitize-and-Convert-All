@@ -607,6 +607,7 @@ public class LangDataCN extends LanguageProvider {
         add("epca.note.detail.locked_entry", "你还没有在笔记里发现这个寄生体");
         add("epca.note.detail.success", "已解锁详细数据：%s");
         add("epca.message.stage_too_low", "这里的侵蚀阶段小于3级...");
+        add("epca.message.beckon_spawn_blocked", "当前配置阻止召唤柱生成（已禁用、维度/区块数量上限或仅可在地表生成）。");
 
         add("epca.content.onesent",
                 "§l§0初探种§r\n$[page]$\n§0诅虫\n${img:epca:textures/gui/note_pic/curbug0.png,64}$\n§0上图中是一只诅虫。");

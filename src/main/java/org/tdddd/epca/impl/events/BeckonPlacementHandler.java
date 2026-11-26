@@ -2,6 +2,7 @@ package org.tdddd.epca.impl.events;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -12,6 +13,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.tdddd.epca.impl.network.ModNetwork;
 import org.tdddd.epca.impl.network.packet.s2c.BiomassSyncPacket;
+import org.tdddd.epca.impl.overworld.data.BeckonSpawnRules;
 import org.tdddd.epca.impl.overworld.data.BiomassManager;
 import org.tdddd.epca.impl.overworld.data.HiveLeaderManager;
 import org.tdddd.epca.impl.overworld.registry.ModBlocks;
@@ -55,6 +57,12 @@ public class BeckonPlacementHandler {
             long lastPlace = player.getPersistentData().getLong("BeckonPlaceCooldown");
             long now = level.getGameTime();
             if (now - lastPlace < COOLDOWN_TICKS) {
+                return;
+            }
+
+            if (!(level instanceof ServerLevel serverLevel)
+                    || !BeckonSpawnRules.canPlaceCore(serverLevel, pos)) {
+                player.displayClientMessage(Component.translatable("epca.message.beckon_spawn_blocked"), true);
                 return;
             }
 
