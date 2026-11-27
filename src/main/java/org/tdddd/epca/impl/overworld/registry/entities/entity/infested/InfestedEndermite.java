@@ -1,6 +1,5 @@
 package org.tdddd.epca.impl.overworld.registry.entities.entity.infested;
 
-
 import net.minecraft.core.BlockPos;
 import org.tdddd.epca.impl.events.ParasiteEvents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -26,12 +25,9 @@ import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.entity.vehicle.Minecart;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
 import org.tdddd.epca.impl.client.entity.EpcaGeoAnimations;
 import org.tdddd.epca.impl.client.entity.IGlowRenderable;
 import org.tdddd.epca.impl.epca;
@@ -41,16 +37,13 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.GoToBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PlaceBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
-import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class InfestedEndermite extends PathfinderMob implements GeoEntity, Enemy, IGlowRenderable {
-    private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
+public class InfestedEndermite extends InfestedMob implements GeoEntity, Enemy, IGlowRenderable {
 
     private int ambientSoundTime;
     private static final int MIN_AMBIENT_SOUND_DELAY = 5 * 20;
@@ -103,10 +96,6 @@ public class InfestedEndermite extends PathfinderMob implements GeoEntity, Enemy
         UNSTABLE
     }
 
-        public boolean canPassThroughInfestedLeaves() {
-        return true;
-    }
-
     public static AttributeSupplier setAttributes() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 6.0D)
@@ -153,7 +142,7 @@ public class InfestedEndermite extends PathfinderMob implements GeoEntity, Enemy
                 }
             }
 
-            updateFloating();
+            updateSharedWaterFloating();
         } else {
 
             for (int i = 0; i < 2; ++i) {
@@ -406,53 +395,8 @@ public class InfestedEndermite extends PathfinderMob implements GeoEntity, Enemy
     }
 
     @Override
-    public boolean startRiding(Entity vehicle, boolean force) {
-
-        if (vehicle instanceof Entity && (vehicle instanceof Boat || vehicle instanceof Minecart)) {
-            return false;
-        }
-        return super.startRiding(vehicle, force);
-    }
-
-    @Override
-    protected boolean canRide(Entity entity) {
-
-        if (entity instanceof Entity && (entity instanceof Boat || entity instanceof Minecart)) {
-            return false;
-        }
-        return super.canRide(entity);
-    }
-
-    @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
-        return factory;
-    }
-
-    @Override
     public void die(DamageSource source) {
         super.die(source);
-    }
-
-    private int floatingTime;
-
-    private void updateFloating() {
-        if (this.isInWater()) {
-
-            Vec3 vec3 = this.getDeltaMovement();
-            if (vec3.y < 0.0D) {
-
-                this.setDeltaMovement(vec3.x, Math.max(vec3.y * 0.8D, -0.05D), vec3.z);
-            }
-
-            this.floatingTime++;
-
-            if (this.floatingTime > 10) {
-                this.setDeltaMovement(this.getDeltaMovement().add(0.0D, 0.4D, 0.0D));
-                this.floatingTime = 0;
-            }
-        } else {
-            this.floatingTime = 0;
-        }
     }
 
     @Override
@@ -472,18 +416,6 @@ public class InfestedEndermite extends PathfinderMob implements GeoEntity, Enemy
 
                 this.setVariant(InfestedEndermite.Variant.DEFAULT);
             }
-        }
-    }
-
-    @Override
-    public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi() && this.isInWater()) {
-
-            this.moveRelative(0.01F, travelVector);
-            this.move(MoverType.SELF, this.getDeltaMovement());
-            this.setDeltaMovement(this.getDeltaMovement().scale(0.9D));
-        } else {
-            super.travel(travelVector);
         }
     }
 

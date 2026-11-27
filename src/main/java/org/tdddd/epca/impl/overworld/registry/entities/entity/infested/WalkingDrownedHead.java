@@ -1,6 +1,5 @@
 package org.tdddd.epca.impl.overworld.registry.entities.entity.infested;
 
-
 import net.minecraft.core.BlockPos;
 import org.tdddd.epca.impl.events.ParasiteEvents;
 import net.minecraft.sounds.SoundEvent;
@@ -21,8 +20,6 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.entity.vehicle.Minecart;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
@@ -37,20 +34,17 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.PlaceBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
 import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
-import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class WalkingDrownedHead extends PathfinderMob implements GeoEntity, Enemy {
-    private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
+public class WalkingDrownedHead extends WalkingHeadEntity implements GeoEntity, Enemy {
 
     private int ambientSoundTime;
     private static final int MIN_AMBIENT_SOUND_DELAY = 5 * 20;
@@ -73,7 +67,7 @@ public class WalkingDrownedHead extends PathfinderMob implements GeoEntity, Enem
     }
 
     public WalkingDrownedHead(EntityType<? extends PathfinderMob> type, Level level) {
-        super(type, level);
+        super(type, level, false);
         this.xpReward = 8;
 
         this.ambientSoundTime = this.random.nextInt(MIN_AMBIENT_SOUND_DELAY, MAX_AMBIENT_SOUND_DELAY);
@@ -85,10 +79,6 @@ public class WalkingDrownedHead extends PathfinderMob implements GeoEntity, Enem
     @Override
     protected PathNavigation createNavigation(Level level) {
         return new AmphibiousPathNavigation(this, level);
-    }
-
-        public boolean canPassThroughInfestedLeaves() {
-        return true;
     }
 
     public static AttributeSupplier setAttributes() {
@@ -315,31 +305,8 @@ public class WalkingDrownedHead extends PathfinderMob implements GeoEntity, Enem
     }
 
     @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
-        return factory;
-    }
-
-    @Override
     public void die(DamageSource source) {
         super.die(source);
-    }
-
-    @Override
-    public boolean startRiding(Entity vehicle, boolean force) {
-
-        if (vehicle instanceof Entity && (vehicle instanceof Boat || vehicle instanceof Minecart)) {
-            return false;
-        }
-        return super.startRiding(vehicle, force);
-    }
-
-    @Override
-    protected boolean canRide(Entity entity) {
-
-        if (entity instanceof Entity && (entity instanceof Boat || entity instanceof Minecart)) {
-            return false;
-        }
-        return super.canRide(entity);
     }
 
     @Override

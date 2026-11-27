@@ -116,6 +116,7 @@ public class epca {
     private void onModConfigChanged(final ModConfigEvent event) {
         if (event.getConfig().getSpec() == ModConfig.SPEC) {
             ModConfig.refreshInfectableMobs();
+            ModConfig.refreshCurseImmuneEntities();
         }
         if (event.getConfig().getSpec() == MobStatsConfig.SPEC) {
             MobStatsConfig.refresh();

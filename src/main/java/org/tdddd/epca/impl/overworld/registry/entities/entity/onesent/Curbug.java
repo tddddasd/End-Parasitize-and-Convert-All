@@ -1,4 +1,5 @@
 package org.tdddd.epca.impl.overworld.registry.entities.entity.onesent;
+import org.tdddd.epca.impl.overworld.registry.entities.ai.BreakLightSourceGoal;
 
 
 import net.minecraft.core.BlockPos;
@@ -139,6 +140,7 @@ public class Curbug extends PathfinderMob implements IAutoRenderableEntity, IHea
     @Override
     protected void registerGoals() {
         epcaRegisterGoals();
+        this.goalSelector.addGoal(10, new BreakLightSourceGoal(this));
         this.goalSelector.addGoal(0, new FleeFromTargetersGoal(this, 16.0F, 1.2D, 1.4D));
         this.goalSelector.addGoal(3, new FloatGoal(this));
         this.goalSelector.addGoal(1, new AvoidEntityGoal<Player>(this, Player.class, 7.0F, 1.0D, 1.2D) {
@@ -328,6 +330,17 @@ public class Curbug extends PathfinderMob implements IAutoRenderableEntity, IHea
     public void setWalking(boolean walking) { this.entityData.set(DATA_IS_WALKING, walking); }
 
     public boolean isFakingDeath() { return this.entityData.get(DATA_IS_FAKING_DEATH); }
+
+    @Override
+    public boolean isPickable() {
+        return !isFakingDeath() && super.isPickable();
+    }
+
+    @Override
+    public boolean isAttackable() {
+        return !isFakingDeath() && super.isAttackable();
+    }
+
     protected void setFakingDeath(boolean faking) { this.entityData.set(DATA_IS_FAKING_DEATH, faking); }
 
     public boolean isInvulnerable() { return this.entityData.get(DATA_IS_INVULNERABLE); }

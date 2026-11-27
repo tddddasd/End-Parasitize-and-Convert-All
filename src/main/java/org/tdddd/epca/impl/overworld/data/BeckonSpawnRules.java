@@ -7,7 +7,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
 import org.tdddd.epca.impl.ModConfig;
-import org.tdddd.epca.impl.overworld.registry.entities.entity.link.AbstractBeckon;
+import org.tdddd.epca.impl.overworld.registry.entities.entity.link.BeckonEntity;
 
 public final class BeckonSpawnRules {
     private BeckonSpawnRules() {
@@ -52,7 +52,7 @@ public final class BeckonSpawnRules {
             if (!entity.isAlive()) {
                 continue;
             }
-            if (!(entity instanceof AbstractBeckon)) {
+            if (!(entity instanceof BeckonEntity)) {
                 continue;
             }
 

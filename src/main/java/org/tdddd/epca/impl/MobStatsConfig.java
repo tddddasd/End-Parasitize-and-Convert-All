@@ -9,6 +9,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.fml.ModLoadingContext;
 import org.tdddd.epca.impl.mixin.common.MobXpAccessor;
@@ -16,6 +17,7 @@ import org.tdddd.epca.impl.mixin.common.MobXpAccessor;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -36,6 +38,77 @@ public final class MobStatsConfig {
     private static final Map<String, ForgeConfigSpec.BooleanValue> DROWN_IMMUNITY_VALUES = new LinkedHashMap<>();
     private static final Map<String, ForgeConfigSpec.BooleanValue> FALL_DAMAGE_IMMUNITY_VALUES = new LinkedHashMap<>();
     private static final Map<String, ForgeConfigSpec.BooleanValue> PARA_CURSE_IMMUNITY_VALUES = new LinkedHashMap<>();
+    private static final Map<String, ForgeConfigSpec.ConfigValue<String>> GRIEFING_VALUES = new LinkedHashMap<>();
+    private static ForgeConfigSpec.BooleanValue GRIEFING_ENABLED;
+    private static ForgeConfigSpec.DoubleValue HEALTH_MULTIPLIER;
+    private static ForgeConfigSpec.DoubleValue ARMOR_MULTIPLIER;
+    private static ForgeConfigSpec.DoubleValue DAMAGE_MULTIPLIER;
+    private static ForgeConfigSpec.DoubleValue SPEED_MULTIPLIER;
+    private static ForgeConfigSpec.ConfigValue<List<? extends String>> BREAKABLE_BLOCKS;
+    private static volatile boolean GRIEFING_ENABLED_SNAPSHOT = true;
+    private static volatile Set<ResourceLocation> BREAKABLE_BLOCK_SNAPSHOT = Set.of();
+    private static final List<String> DEFAULT_BREAKABLE_BLOCKS = List.of(
+            "minecraft:torch",
+            "minecraft:wall_torch",
+            "minecraft:soul_torch",
+            "minecraft:soul_wall_torch",
+            "minecraft:redstone_torch",
+            "minecraft:redstone_wall_torch",
+            "minecraft:lantern",
+            "minecraft:soul_lantern",
+            "minecraft:sea_lantern",
+            "minecraft:glowstone",
+            "minecraft:shroomlight",
+            "minecraft:jack_o_lantern",
+            "minecraft:fire",
+            "minecraft:soul_fire",
+            "minecraft:black_bed",
+            "minecraft:blue_bed",
+            "minecraft:brown_bed",
+            "minecraft:cyan_bed",
+            "minecraft:gray_bed",
+            "minecraft:green_bed",
+            "minecraft:light_blue_bed",
+            "minecraft:light_gray_bed",
+            "minecraft:lime_bed",
+            "minecraft:magenta_bed",
+            "minecraft:orange_bed",
+            "minecraft:pink_bed",
+            "minecraft:purple_bed",
+            "minecraft:red_bed",
+            "minecraft:white_bed",
+            "minecraft:yellow_bed",
+            "minecraft:glass_pane",
+            "minecraft:white_stained_glass_pane",
+            "minecraft:orange_stained_glass_pane",
+            "minecraft:magenta_stained_glass_pane",
+            "minecraft:light_blue_stained_glass_pane",
+            "minecraft:yellow_stained_glass_pane",
+            "minecraft:lime_stained_glass_pane",
+            "minecraft:pink_stained_glass_pane",
+            "minecraft:gray_stained_glass_pane",
+            "minecraft:light_gray_stained_glass_pane",
+            "minecraft:cyan_stained_glass_pane",
+            "minecraft:purple_stained_glass_pane",
+            "minecraft:blue_stained_glass_pane",
+            "minecraft:brown_stained_glass_pane",
+            "minecraft:green_stained_glass_pane",
+            "minecraft:red_stained_glass_pane",
+            "minecraft:black_stained_glass_pane",
+            "minecraft:oak_leaves",
+            "minecraft:spruce_leaves",
+            "minecraft:birch_leaves",
+            "minecraft:jungle_leaves",
+            "minecraft:acacia_leaves",
+            "minecraft:dark_oak_leaves",
+            "minecraft:oak_door",
+            "minecraft:dark_oak_door",
+            "minecraft:acacia_door",
+            "minecraft:crimson_door",
+            "minecraft:warped_door",
+            "minecraft:mangrove_door",
+            "minecraft:cherry_door",
+            "minecraft:bamboo_door");
     private static final Set<String> PARASITE_MOBS = Set.of(
             "biomass_medium",
             "biomass_small",
@@ -262,6 +335,22 @@ public final class MobStatsConfig {
         if (MobStatRegistry.entries().isEmpty()) {
             Object ignored = org.tdddd.epca.impl.overworld.registry.ModEntities.ENTITIES;
         }
+        builder.comment(ConfigLayout.section("mob_general", "Mob General")).push("mob_general");
+        GRIEFING_ENABLED = builder
+                .comment(ConfigLayout.value(
+                        "Set to false to disable block griefing for all parasites.",
+                        "  Each mob has a griefing value of true, false, or default.",
+                        "  default follows this switch; true and false override it.",
+                        "  breakableBlocks lists every block parasites can break. [default: true]"))
+                .define("griefingEnabled", true);
+        HEALTH_MULTIPLIER = builder.defineInRange("healthMultiplier", 1.0D, 0.0D, 1.0E6D);
+        ARMOR_MULTIPLIER = builder.defineInRange("armorMultiplier", 1.0D, 0.0D, 1.0E6D);
+        DAMAGE_MULTIPLIER = builder.defineInRange("damageMultiplier", 1.0D, 0.0D, 1.0E6D);
+        SPEED_MULTIPLIER = builder.defineInRange("speedMultiplier", 1.0D, 0.0D, 1.0E6D);
+        BREAKABLE_BLOCKS = builder.defineListAllowEmpty(
+                "breakableBlocks", DEFAULT_BREAKABLE_BLOCKS, entry -> entry instanceof String);
+        builder.pop();
+
         List<String> names = new ArrayList<>(MobStatRegistry.entries().keySet());
         names.sort(Comparator.comparing(ConfigLayout::displayName));
         builder.comment(ConfigLayout.section("mobStats", "Mob configuration",
@@ -299,6 +388,8 @@ public final class MobStatsConfig {
                             "Fixed lifetime in ticks for biomass-spawned mobs.",
                             "  -1 keeps the current lifetime behavior. [default: -1]"))
                     .defineInRange("lifetimeTicks", -1, -1, 1000000));
+            GRIEFING_VALUES.put(name, builder.defineInList(
+                    "griefing", "default", List.of("default", "true", "false")));
             if (!parasite) {
                 CAN_CONVERT_VALUES.put(name, builder
                         .comment(ConfigLayout.value("Set to false if the parasite curse cannot convert this mob. [default: true]"))
@@ -347,17 +438,25 @@ public final class MobStatsConfig {
             next.put(entry.getKey(), new StatOverride(
                     Map.copyOf(entry.getValue()),
                     DEFAULT_XP.getOrDefault(entry.getKey(), 0),
-                    -1, -1, true, false, false, false, false));
+                    -1, -1, true, false, false, false, false, null));
         }
         SNAPSHOT = Map.copyOf(next);
+        GRIEFING_ENABLED_SNAPSHOT = true;
+        BREAKABLE_BLOCK_SNAPSHOT = defaultBreakableBlocks();
     }
 
     public static synchronized void refresh() {
+        double healthMultiplier = HEALTH_MULTIPLIER == null ? 1.0D : HEALTH_MULTIPLIER.get();
+        double armorMultiplier = ARMOR_MULTIPLIER == null ? 1.0D : ARMOR_MULTIPLIER.get();
+        double damageMultiplier = DAMAGE_MULTIPLIER == null ? 1.0D : DAMAGE_MULTIPLIER.get();
+        double speedMultiplier = SPEED_MULTIPLIER == null ? 1.0D : SPEED_MULTIPLIER.get();
         Map<String, StatOverride> next = new LinkedHashMap<>();
         for (Map.Entry<String, Map<String, ForgeConfigSpec.DoubleValue>> entry : ATTRIBUTE_VALUES.entrySet()) {
             Map<String, Double> values = new LinkedHashMap<>();
             for (Map.Entry<String, ForgeConfigSpec.DoubleValue> stat : entry.getValue().entrySet()) {
-                values.put(stat.getKey(), stat.getValue().get());
+                values.put(stat.getKey(), scaledStatValue(
+                        stat.getKey(), stat.getValue().get(),
+                        healthMultiplier, armorMultiplier, damageMultiplier, speedMultiplier));
             }
             String name = entry.getKey();
             ForgeConfigSpec.IntValue xp = XP_VALUES.get(name);
@@ -368,6 +467,7 @@ public final class MobStatsConfig {
             ForgeConfigSpec.BooleanValue drownImmunity = DROWN_IMMUNITY_VALUES.get(name);
             ForgeConfigSpec.BooleanValue fallDamageImmunity = FALL_DAMAGE_IMMUNITY_VALUES.get(name);
             ForgeConfigSpec.BooleanValue paraCurseImmunity = PARA_CURSE_IMMUNITY_VALUES.get(name);
+            ForgeConfigSpec.ConfigValue<String> griefing = GRIEFING_VALUES.get(name);
             next.put(name, new StatOverride(
                     Map.copyOf(values),
                     xp == null ? 0 : xp.get(),
@@ -377,9 +477,52 @@ public final class MobStatsConfig {
                     burnImmunity != null && burnImmunity.get(),
                     drownImmunity != null && drownImmunity.get(),
                     fallDamageImmunity != null && fallDamageImmunity.get(),
-                    paraCurseImmunity != null && paraCurseImmunity.get()));
+                    paraCurseImmunity != null && paraCurseImmunity.get(),
+                    parseGriefing(griefing == null ? null : griefing.get())));
         }
         SNAPSHOT = Map.copyOf(next);
+        GRIEFING_ENABLED_SNAPSHOT = GRIEFING_ENABLED == null || GRIEFING_ENABLED.get();
+        Set<ResourceLocation> breakable = new LinkedHashSet<>();
+        for (String entry : BREAKABLE_BLOCKS == null ? DEFAULT_BREAKABLE_BLOCKS : BREAKABLE_BLOCKS.get()) {
+            ResourceLocation id = ResourceLocation.tryParse(entry);
+            if (id != null) {
+                breakable.add(id);
+            }
+        }
+        BREAKABLE_BLOCK_SNAPSHOT = Set.copyOf(breakable);
+    }
+
+    private static double scaledStatValue(String key, double value, double healthMultiplier,
+                                          double armorMultiplier, double damageMultiplier,
+                                          double speedMultiplier) {
+        return switch (key) {
+            case "max_health" -> value * healthMultiplier;
+            case "armor" -> value * armorMultiplier;
+            case "attack_damage" -> value * damageMultiplier;
+            case "movement_speed", "flying_speed" -> value * speedMultiplier;
+            default -> value;
+        };
+    }
+
+    private static Boolean parseGriefing(String value) {
+        if ("true".equalsIgnoreCase(value)) {
+            return Boolean.TRUE;
+        }
+        if ("false".equalsIgnoreCase(value)) {
+            return Boolean.FALSE;
+        }
+        return null;
+    }
+
+    private static Set<ResourceLocation> defaultBreakableBlocks() {
+        Set<ResourceLocation> ids = new LinkedHashSet<>();
+        for (String entry : DEFAULT_BREAKABLE_BLOCKS) {
+            ResourceLocation id = ResourceLocation.tryParse(entry);
+            if (id != null) {
+                ids.add(id);
+            }
+        }
+        return Set.copyOf(ids);
     }
 
     public static AttributeSupplier applyAttributes(ResourceLocation id, AttributeSupplier supplier) {
@@ -489,6 +632,22 @@ public final class MobStatsConfig {
         return override != null && override.paraCurseImmunity;
     }
 
+    public static boolean canGrief(Entity entity) {
+        StatOverride override = getOverride(entity);
+        if (override == null || override.griefing == null) {
+            return GRIEFING_ENABLED_SNAPSHOT;
+        }
+        return override.griefing;
+    }
+
+    public static boolean isBreakableBlock(BlockState state) {
+        if (state == null) {
+            return false;
+        }
+        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        return id != null && BREAKABLE_BLOCK_SNAPSHOT.contains(id);
+    }
+
     private static StatOverride getOverride(Entity entity) {
         if (entity == null) {
             return null;
@@ -521,10 +680,11 @@ public final class MobStatsConfig {
         private final boolean drownImmunity;
         private final boolean fallDamageImmunity;
         private final boolean paraCurseImmunity;
+        private final Boolean griefing;
 
         private StatOverride(Map<String, Double> attributes, int xpReward, int biomassValue, int lifetimeTicks,
                              boolean canBeConverted, boolean burnImmunity, boolean drownImmunity,
-                             boolean fallDamageImmunity, boolean paraCurseImmunity) {
+                             boolean fallDamageImmunity, boolean paraCurseImmunity, Boolean griefing) {
             this.attributes = attributes;
             this.xpReward = xpReward;
             this.biomassValue = biomassValue;
@@ -534,6 +694,7 @@ public final class MobStatsConfig {
             this.drownImmunity = drownImmunity;
             this.fallDamageImmunity = fallDamageImmunity;
             this.paraCurseImmunity = paraCurseImmunity;
+            this.griefing = griefing;
         }
     }
 }

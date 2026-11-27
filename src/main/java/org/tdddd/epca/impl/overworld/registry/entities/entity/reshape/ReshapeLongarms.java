@@ -939,6 +939,17 @@ public class ReshapeLongarms extends PathfinderMob implements GeoEntity, Enemy, 
     }
 
     public boolean isFakingDeath() { return this.entityData.get(DATA_IS_FAKING_DEATH); }
+
+    @Override
+    public boolean isPickable() {
+        return !isFakingDeath() && super.isPickable();
+    }
+
+    @Override
+    public boolean isAttackable() {
+        return !isFakingDeath() && super.isAttackable();
+    }
+
     private void setFakingDeath(boolean faking) { this.entityData.set(DATA_IS_FAKING_DEATH, faking); }
     public boolean isAttacking() { return this.entityData.get(DATA_IS_ATTACKING); }
     public int getAttackType() { return this.entityData.get(DATA_ATTACK_TYPE); }

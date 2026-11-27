@@ -26,7 +26,7 @@ import org.tdddd.epca.impl.overworld.registry.ModParticles;
 import org.tdddd.epca.impl.overworld.registry.blocks.block.entity.BeckonCoreBlockEntity;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.poverty.BiomassMedium;
 
-public class StageIIBeckon extends AbstractBeckon {
+public class StageIIBeckon extends BeckonEntity {
     private static final int GROWTH_INTERVAL = 300;
     private static final int GROWTH_AMOUNT = 7;
     private static final int MAX_KILLS = 128;

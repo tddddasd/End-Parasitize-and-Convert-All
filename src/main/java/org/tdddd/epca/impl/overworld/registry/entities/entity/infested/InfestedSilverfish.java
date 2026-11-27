@@ -1,6 +1,5 @@
 package org.tdddd.epca.impl.overworld.registry.entities.entity.infested;
 
-
 import net.minecraft.core.BlockPos;
 import org.tdddd.epca.impl.events.ParasiteEvents;
 import net.minecraft.nbt.CompoundTag;
@@ -12,19 +11,13 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
-import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.entity.vehicle.Minecart;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 import org.tdddd.epca.impl.client.entity.EpcaGeoAnimations;
 import org.tdddd.epca.impl.overworld.registry.blocks.InfestedBlockInterface;
 import org.tdddd.epca.impl.overworld.data.EvolutionManager;
@@ -34,16 +27,13 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.PlaceBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.pathing.InfestedSilverfishNavigation;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
-import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class InfestedSilverfish extends PathfinderMob implements GeoEntity, Enemy {
-    private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
+public class InfestedSilverfish extends InfestedMob implements GeoEntity, Enemy {
     private int ambientSoundTime;
     private static final int MIN_AMBIENT_SOUND_DELAY = 5 * 20;
     private static final int MAX_AMBIENT_SOUND_DELAY = 8 * 20;
@@ -55,10 +45,6 @@ public class InfestedSilverfish extends PathfinderMob implements GeoEntity, Enem
         this.ambientSoundTime = this.random.nextInt(MIN_AMBIENT_SOUND_DELAY, MAX_AMBIENT_SOUND_DELAY);
 
         this.navigation = new InfestedSilverfishNavigation(this, level);
-    }
-
-        public boolean canPassThroughInfestedLeaves() {
-        return true;
     }
 
     public static AttributeSupplier setAttributes() {
@@ -134,7 +120,7 @@ public class InfestedSilverfish extends PathfinderMob implements GeoEntity, Enem
                 this.setNoGravity(false);
             }
 
-            updateFloating();
+            updateSharedWaterFloating();
         }
     }
 
@@ -242,53 +228,8 @@ public class InfestedSilverfish extends PathfinderMob implements GeoEntity, Enem
     }
 
     @Override
-    public boolean startRiding(Entity vehicle, boolean force) {
-
-        if (vehicle instanceof Entity && (vehicle instanceof Boat || vehicle instanceof Minecart)) {
-            return false;
-        }
-        return super.startRiding(vehicle, force);
-    }
-
-    @Override
-    protected boolean canRide(Entity entity) {
-
-        if (entity instanceof Entity && (entity instanceof Boat || entity instanceof Minecart)) {
-            return false;
-        }
-        return super.canRide(entity);
-    }
-
-    @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
-        return factory;
-    }
-
-    @Override
     public void die(DamageSource source) {
         super.die(source);
-    }
-
-    private int floatingTime;
-
-    private void updateFloating() {
-        if (this.isInWater()) {
-
-            Vec3 vec3 = this.getDeltaMovement();
-            if (vec3.y < 0.0D) {
-
-                this.setDeltaMovement(vec3.x, Math.max(vec3.y * 0.8D, -0.05D), vec3.z);
-            }
-
-            this.floatingTime++;
-
-            if (this.floatingTime > 10) {
-                this.setDeltaMovement(this.getDeltaMovement().add(0.0D, 0.4D, 0.0D));
-                this.floatingTime = 0;
-            }
-        } else {
-            this.floatingTime = 0;
-        }
     }
 
     @Override
@@ -299,18 +240,6 @@ public class InfestedSilverfish extends PathfinderMob implements GeoEntity, Enem
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-    }
-
-    @Override
-    public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi() && this.isInWater()) {
-
-            this.moveRelative(0.01F, travelVector);
-            this.move(MoverType.SELF, this.getDeltaMovement());
-            this.setDeltaMovement(this.getDeltaMovement().scale(0.9D));
-        } else {
-            super.travel(travelVector);
-        }
     }
 
     @Override

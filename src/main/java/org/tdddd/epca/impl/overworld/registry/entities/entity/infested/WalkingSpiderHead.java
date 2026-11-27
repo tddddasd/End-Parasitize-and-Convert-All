@@ -1,6 +1,5 @@
 package org.tdddd.epca.impl.overworld.registry.entities.entity.infested;
 
-
 import net.minecraft.core.BlockPos;
 import org.tdddd.epca.impl.events.ParasiteEvents;
 import net.minecraft.core.Direction;
@@ -18,7 +17,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -39,8 +37,6 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.entity.vehicle.Minecart;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
@@ -52,7 +48,6 @@ import org.tdddd.epca.impl.client.entity.EpcaGeoAnimations;
 import org.tdddd.epca.impl.overworld.data.EvolutionManager;
 import org.tdddd.epca.impl.overworld.registry.ModBlocks;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
-import org.tdddd.epca.impl.overworld.registry.ModEntities;
 import org.tdddd.epca.impl.overworld.registry.blocks.block.InfestedCaveSpiderWeb;
 import org.tdddd.epca.impl.overworld.registry.blocks.block.InfestedSpiderWeb;
 import org.tdddd.epca.impl.overworld.registry.blocks.block.InfestedSpiderWebBlood;
@@ -63,18 +58,16 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
 import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
 import org.tdddd.epca.impl.utils.EntityHealthUtils;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
-import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.Collection;
 import java.util.EnumSet;
 
-public class WalkingSpiderHead extends PathfinderMob implements GeoEntity, Enemy {
+public class WalkingSpiderHead extends WalkingHeadEntity implements GeoEntity, Enemy {
 
     public static final double WALK_SPEED = 0.15D;
 
@@ -139,8 +132,6 @@ public class WalkingSpiderHead extends PathfinderMob implements GeoEntity, Enemy
     private static final EntityDataAccessor<Boolean> DATA_IS_DETONATING =
             SynchedEntityData.defineId(WalkingSpiderHead.class, EntityDataSerializers.BOOLEAN);
 
-    private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
-
     private int pounceCooldown;
     private int pounceTimer;
 
@@ -166,7 +157,7 @@ public class WalkingSpiderHead extends PathfinderMob implements GeoEntity, Enemy
     private DamageSource fakeDeathSource;
 
     public WalkingSpiderHead(EntityType<? extends PathfinderMob> type, Level level) {
-        super(type, level);
+        super(type, level, false);
         this.xpReward = 3;
         this.navigation = new GroundPathNavigation(this, level);
 
@@ -450,7 +441,6 @@ public class WalkingSpiderHead extends PathfinderMob implements GeoEntity, Enemy
         // 攀爬动画状态（水平碰撞 + 上升意图，服务端判定后同步）
         updateClimbingAnimationState();
 
-
         if (this.climbCooldown > 0) {
             this.climbCooldown--;
         }
@@ -658,28 +648,6 @@ public class WalkingSpiderHead extends PathfinderMob implements GeoEntity, Enemy
         return SoundEvents.SPIDER_DEATH;
     }
 
-    @Override
-    public boolean startRiding(Entity vehicle, boolean force) {
-        if (vehicle instanceof Boat || vehicle instanceof Minecart) {
-            return false;
-        }
-        return super.startRiding(vehicle, force);
-    }
-
-    @Override
-    protected boolean canRide(Entity entity) {
-        return !(entity instanceof Boat) && !(entity instanceof Minecart) && super.canRide(entity);
-    }
-
-    @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
-        return this.factory;
-    }
-
-        public boolean canPassThroughInfestedLeaves() {
-        return true;
-    }
-
     public static boolean checkWalkingSpiderHeadSpawnRules(EntityType<WalkingSpiderHead> entityType,
                                                            ServerLevelAccessor levelAccessor,
                                                            MobSpawnType spawnType,
@@ -796,22 +764,4 @@ public class WalkingSpiderHead extends PathfinderMob implements GeoEntity, Enemy
         }
     }
 
-    private void triggerDismemberment() {
-        try {
-            Class.forName("me.ichun.mods.mobdismemberment.common.MobDismemberment")
-                    .getMethod("trigger", net.minecraft.world.entity.LivingEntity.class)
-                    .invoke(null, this);
-        } catch (Throwable ignored) {
-        }
-    }
-
-    @Override
-    public boolean isPickable() {
-        return !isFakingDeath();
-    }
-
-    @Override
-    public boolean isPushable() {
-        return !isFakingDeath();
-    }
 }

@@ -1,9 +1,8 @@
 package org.tdddd.epca.impl.overworld.registry.entities.entity.infested;
-
+import org.tdddd.epca.impl.overworld.registry.entities.ai.BreakLightSourceGoal;
 
 import net.minecraft.core.BlockPos;
 import org.tdddd.epca.impl.events.ParasiteEvents;
-import net.minecraft.core.Direction;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -25,17 +24,13 @@ import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.entity.vehicle.Minecart;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.tdddd.epca.impl.client.entity.EpcaGeoAnimations;
 import org.tdddd.epca.impl.client.entity.IAutoRenderableEntity;
 import org.tdddd.epca.impl.client.entity.IHeadRotatable;
 import org.tdddd.epca.impl.overworld.data.EvolutionManager;
-import org.tdddd.epca.impl.overworld.registry.ModBlocks;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
 import org.tdddd.epca.impl.overworld.registry.ModParticles;
 import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
@@ -45,29 +40,24 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.PlaceBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
 import org.tdddd.epca.impl.utils.EntityHealthUtils;
 import org.tdddd.epca.impl.utils.entity.EntityBreakUtils;
-import org.tdddd.epca.impl.utils.entity.EntityMovementUtils;
 import org.tdddd.yawning_neko_api.data.DamageAdaptation;
 import org.tdddd.yawning_neko_api.data.DamageAdaptationConfig;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
-import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.UUID;
 import java.util.function.Consumer;
 
-public class WalkingZombieHead extends PathfinderMob implements IAutoRenderableEntity, IHeadRotatable, Enemy {
+public class WalkingZombieHead extends WalkingHeadEntity implements IAutoRenderableEntity, IHeadRotatable, Enemy {
 
     public ResourceLocation model, texture, animation;
     protected static final RawAnimation ANIM_IDLE = RawAnimation.begin().thenLoop("idle");
     protected static final RawAnimation ANIM_WALK = RawAnimation.begin().thenLoop("walk");
     protected static final RawAnimation ANIM_RUN  = RawAnimation.begin().thenLoop("run");
     protected static final RawAnimation ANIM_DIE  = RawAnimation.begin().thenPlay("die");
-
-    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     protected static final EntityDataAccessor<Boolean> DATA_IS_RUNNING =
             SynchedEntityData.defineId(WalkingZombieHead.class, EntityDataSerializers.BOOLEAN);
@@ -86,8 +76,6 @@ public class WalkingZombieHead extends PathfinderMob implements IAutoRenderableE
     protected int fakeDeathDuration = 30;
     protected float fakeDeathHealth = 0.02F;
 
-    protected final EntityMovementUtils.FloatingState floatingState = new EntityMovementUtils.FloatingState();
-
     protected int breakCooldown = 0;
     protected int jumpCooldown = 0;
 
@@ -105,7 +93,7 @@ public class WalkingZombieHead extends PathfinderMob implements IAutoRenderableE
     protected float fakeDeathBurstChance = 0.4f;
 
     public WalkingZombieHead(EntityType<? extends PathfinderMob> type, Level level) {
-        super(type, level);
+        super(type, level, false);
 
         EpcaEntityManager.track(this);
         this.ambientSoundTime = this.random.nextInt(minAmbientSoundDelay, maxAmbientSoundDelay);
@@ -116,6 +104,15 @@ public class WalkingZombieHead extends PathfinderMob implements IAutoRenderableE
         this.xpReward = 8;
         this.fakeDeathEnabled = false;
         this.navigation = new GroundPathNavigation(this, level);
+    }
+
+    @Override
+    public void travel(Vec3 travelVector) {
+        if (this.isEffectiveAi() && this.isInWater()) {
+            applyWaterTravel(travelVector);
+        } else {
+            super.travel(travelVector);
+        }
     }
 
     public static AttributeSupplier setAttributes() {
@@ -130,6 +127,7 @@ public class WalkingZombieHead extends PathfinderMob implements IAutoRenderableE
     @Override
     protected void registerGoals() {
         super.registerGoals();
+        this.goalSelector.addGoal(10, new BreakLightSourceGoal(this));
         this.goalSelector.addGoal(4, new PlaceBeckonCoreGoal(this));
         this.goalSelector.addGoal(5, new GoToBeckonCoreGoal(this));
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0D, true));
@@ -142,11 +140,6 @@ public class WalkingZombieHead extends PathfinderMob implements IAutoRenderableE
     @Override public ResourceLocation model()     { return this.model; }
     @Override public ResourceLocation texture()   { return this.texture; }
     @Override public ResourceLocation animation() { return this.animation; }
-
-    @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
-        return cache;
-    }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
@@ -211,7 +204,7 @@ public class WalkingZombieHead extends PathfinderMob implements IAutoRenderableE
 
             breakCooldown = EntityBreakUtils.tryBreakLightSources(this, breakCooldown);
 
-            EntityMovementUtils.updateWaterFloating(this, floatingState);
+            updateSharedWaterFloating();
         }
 
         if (isFakingDeath()) {
@@ -298,45 +291,6 @@ public class WalkingZombieHead extends PathfinderMob implements IAutoRenderableE
     }
 
     public BlockPos getDeathPosition() { return deathPosition; }
-
-    protected static void spawnRemainsBlocksAt(ServerLevel level, BlockPos deathPos, RandomSource rand) {
-        if (level.isClientSide || deathPos == null) return;
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-
-        placeRemainsBlock(level, deathPos, pos, rand,
-                ModBlocks.INFESTED_REMAINS_LARGE.get().defaultBlockState(), 1);
-
-        int mediumCount = rand.nextInt(3) + 2;
-        placeRemainsBlock(level, deathPos, pos, rand,
-                ModBlocks.INFESTED_REMAINS_MEDIUM.get().defaultBlockState(), mediumCount);
-
-        int smallCount = rand.nextInt(3) + 2;
-        placeRemainsBlock(level, deathPos, pos, rand,
-                ModBlocks.INFESTED_REMAINS_SMALL.get().defaultBlockState(), smallCount);
-    }
-
-    protected static void placeRemainsBlock(Level level, BlockPos deathPos, BlockPos.MutableBlockPos pos,
-                                            RandomSource rand, BlockState state, int count) {
-        for (int i = 0; i < count; i++) {
-            double offsetX = (rand.nextDouble() - 0.5) * 5;
-            double offsetZ = (rand.nextDouble() - 0.5) * 5;
-            int offsetY = -rand.nextInt(3);
-
-            pos.set(
-                    deathPos.getX() + offsetX,
-                    deathPos.getY() + 1 + offsetY,
-                    deathPos.getZ() + offsetZ
-            );
-
-            if (level.isEmptyBlock(pos)) {
-                BlockPos below = pos.below();
-                BlockState belowState = level.getBlockState(below);
-                if (belowState.isFaceSturdy(level, below, Direction.UP)) {
-                    level.setBlock(pos, state, 3);
-                }
-            }
-        }
-    }
 
     protected void applyInfestedMovementSpeed() {
         AttributeInstance movementAttribute = this.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -436,40 +390,12 @@ public class WalkingZombieHead extends PathfinderMob implements IAutoRenderableE
         startFakeDeath();
     }
 
-        public void onKillEntity(LivingEntity killedEntity) {
+    public void onKillEntity(LivingEntity killedEntity) {
         if (!this.level().isClientSide) {
             if (this.level() instanceof ServerLevel serverLevel) {
                 EvolutionManager.forDimension(serverLevel).addPoints(1);
             }
-            this.addEffect(new MobEffectInstance(
-                    MobEffects.REGENERATION,
-                    60,
-                    0,
-                    false, false, true
-            ));
-        }
-    }
-
-        public boolean canPassThroughInfestedLeaves() { return true; }
-
-    @Override
-    public boolean startRiding(Entity vehicle, boolean force) {
-        if (vehicle instanceof Boat || vehicle instanceof Minecart) return false;
-        return super.startRiding(vehicle, force);
-    }
-
-    @Override
-    protected boolean canRide(Entity entity) {
-        if (entity instanceof Boat || entity instanceof Minecart) return false;
-        return super.canRide(entity);
-    }
-
-    @Override
-    public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi() && this.isInWater()) {
-            EntityMovementUtils.applyWaterTravel(this, travelVector);
-        } else {
-            super.travel(travelVector);
+            applyKillRegeneration();
         }
     }
 
@@ -517,16 +443,6 @@ public class WalkingZombieHead extends PathfinderMob implements IAutoRenderableE
     @Override
     protected SoundEvent getDeathSound() {
         return ModSoundEvents.WALKING_HEAD_DEATH.get();
-    }
-
-    private void triggerDismemberment() {
-        try {
-            Class.forName("me.ichun.mods.mobdismemberment.common.MobDismemberment")
-                    .getMethod("trigger", net.minecraft.world.entity.LivingEntity.class)
-                    .invoke(null, this);
-        } catch (Throwable ignored) {
-
-        }
     }
 
     @SuppressWarnings("unused")

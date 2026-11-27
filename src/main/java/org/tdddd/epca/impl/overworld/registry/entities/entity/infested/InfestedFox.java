@@ -1,11 +1,9 @@
 package org.tdddd.epca.impl.overworld.registry.entities.entity.infested;
 
 import org.tdddd.epca.impl.client.entity.EpcaGeoAnimations;
-import org.tdddd.epca.impl.events.ParasiteEvents;
 import org.tdddd.epca.impl.client.entity.IHeadRotatable;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -28,7 +26,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
-import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.pathing.GapJumper;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.pathing.LeapSeekGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.pathing.ParasiteGroundNavigation;
@@ -36,8 +33,6 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.pathing.ParasiteMoveCo
 import org.tdddd.epca.impl.overworld.registry.entities.ai.pathing.ParasitePathing;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.entity.vehicle.Minecart;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -58,19 +53,16 @@ import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
 import org.tdddd.yawning_neko_api.data.DamageAdaptation;
 import org.tdddd.yawning_neko_api.data.DamageAdaptationConfig;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
-import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.UUID;
 import org.tdddd.epca.impl.utils.EntityHealthUtils;
 
-public class InfestedFox extends PathfinderMob implements GeoEntity, Enemy, IHeadRotatable, GapJumper {
-    private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
+public class InfestedFox extends InfestedMob implements GeoEntity, Enemy, IHeadRotatable, GapJumper {
     private static final EntityDataAccessor<Boolean> DATA_IS_RUNNING = SynchedEntityData.defineId(InfestedFox.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_IS_WALKING = SynchedEntityData.defineId(InfestedFox.class, EntityDataSerializers.BOOLEAN);
     private static final UUID WANDER_SPEED_ID = UUID.fromString("A3766B59-7066-4402-AD81-0E3B7B6C2B9B");
@@ -147,18 +139,9 @@ public class InfestedFox extends PathfinderMob implements GeoEntity, Enemy, IHea
         this.moveControl = new ParasiteMoveControl(this, ParasitePathing.MAX_GAP_JUMP_FOX);
     }
 
-    @Override
-    public void epcaJumpFromGround() {
-        super.jumpFromGround();
-    }
-
     public enum Variant {
         DEFAULT,
         SNOW
-    }
-
-        public boolean canPassThroughInfestedLeaves() {
-        return true;
     }
 
     public static AttributeSupplier setAttributes() {
@@ -333,7 +316,7 @@ this.discard();
                 }
             }
 
-            updateFloating();
+            updateSharedWaterFloating();
 
             if (attackCooldownTimer > 0) {
                 attackCooldownTimer--;
@@ -425,22 +408,7 @@ this.discard();
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-
-        if (source.getEntity() instanceof LivingEntity attacker) {
-
-            if (ParasiteEvents.shouldIgnoreDamageFrom(this, attacker)) {
-                return false;
-            }
-        }
-
-        if (isFakingDeath() || isInvulnerable()) {
-            return false;
-        }
-
-        if (!this.level().isClientSide && source.getEntity() instanceof LivingEntity attacker) {
-            ParasiteEvents.onAttacked(this, attacker);
-        }
-
+        if (shouldCancelCommonHurt(source)) return false;
         return super.hurt(source, amount);
     }
 
@@ -595,122 +563,6 @@ this.discard();
     }
 
     @Override
-    public boolean startRiding(Entity vehicle, boolean force) {
-
-        if (vehicle instanceof Entity && (vehicle instanceof Boat || vehicle instanceof Minecart)) {
-            return false;
-        }
-        return super.startRiding(vehicle, force);
-    }
-
-    @Override
-    protected boolean canRide(Entity entity) {
-
-        if (entity instanceof Entity && (entity instanceof Boat || entity instanceof Minecart)) {
-            return false;
-        }
-        return super.canRide(entity);
-    }
-
-    @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
-        return factory;
-    }
-
-    private int floatingTime;
-
-    private void updateFloating() {
-        if (this.isInWater()) {
-
-            Vec3 vec3 = this.getDeltaMovement();
-            if (vec3.y < 0.0D) {
-
-                this.setDeltaMovement(vec3.x, Math.max(vec3.y * 0.8D, -0.05D), vec3.z);
-            }
-
-            this.floatingTime++;
-
-            if (this.floatingTime > 10) {
-                this.setDeltaMovement(this.getDeltaMovement().add(0.0D, 0.4D, 0.0D));
-                this.floatingTime = 0;
-            }
-        } else {
-            this.floatingTime = 0;
-        }
-    }
-
-    private static void spawnBuglins(ServerLevel level, BlockPos pos, RandomSource random) {
-        for (int i = 0; i < 3; i++) {
-
-            EntityType<?> buglinType = ModEntities.CURBUG.get();
-            Entity buglin = buglinType.create(level);
-
-            if (buglin != null) {
-
-                double offsetX = random.nextDouble() - 0.5;
-                double offsetY = random.nextDouble() * 0.5;
-                double offsetZ = random.nextDouble() - 0.5;
-
-                buglin.setPos(
-                        pos.getX() + 0.5 + offsetX,
-                        pos.getY() + offsetY,
-                        pos.getZ() + 0.5 + offsetZ
-                );
-
-                if (buglin instanceof LivingEntity) {
-                    ((LivingEntity) buglin).setDeltaMovement(
-                            (random.nextDouble() - 0.5) * 0.1,
-                            random.nextDouble() * 0.1,
-                            (random.nextDouble() - 0.5) * 0.1
-                    );
-                }
-
-                level.addFreshEntity(buglin);
-            }
-        }
-    }
-
-    private static void spawnRemainsBlocksAt(ServerLevel level, BlockPos deathPos, RandomSource rand) {
-        if (level.isClientSide || deathPos == null) return;
-
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-
-        placeRemainsBlock(level, deathPos, pos, rand, ModBlocks.INFESTED_REMAINS_LARGE.get().defaultBlockState(), 1);
-
-        int mediumCount = rand.nextInt(3) + 2;
-        placeRemainsBlock(level, deathPos, pos, rand, ModBlocks.INFESTED_REMAINS_MEDIUM.get().defaultBlockState(), mediumCount);
-
-        int smallCount = rand.nextInt(3) + 2;
-        placeRemainsBlock(level, deathPos, pos, rand, ModBlocks.INFESTED_REMAINS_SMALL.get().defaultBlockState(), smallCount);
-    }
-
-    private static void placeRemainsBlock(Level level, BlockPos deathPos, BlockPos.MutableBlockPos pos,
-                                          RandomSource rand, BlockState state, int count) {
-        for (int i = 0; i < count; i++) {
-
-            double offsetX = (rand.nextDouble() - 0.5) * 5;
-            double offsetZ = (rand.nextDouble() - 0.5) * 5;
-            int offsetY = -rand.nextInt(3);
-
-            pos.set(
-                    deathPos.getX() + offsetX,
-                    deathPos.getY()+1 + offsetY,
-                    deathPos.getZ() + offsetZ
-            );
-
-            if (level.isEmptyBlock(pos)) {
-
-                BlockPos below = pos.below();
-                BlockState belowState = level.getBlockState(below);
-
-                if (belowState.isFaceSturdy(level, below, Direction.UP)) {
-                    level.setBlock(pos, state, 3);
-                }
-            }
-        }
-    }
-
-    @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(DATA_VARIANT, InfestedFox.Variant.DEFAULT.ordinal());
@@ -780,18 +632,6 @@ this.discard();
                 return new ResourceLocation("epca", "textures/entity/infested_snow_fox.png");
             default:
                 return new ResourceLocation("epca", "textures/entity/infested_fox.png");
-        }
-    }
-
-    @Override
-    public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi() && this.isInWater()) {
-
-            this.moveRelative(0.01F, travelVector);
-            this.move(MoverType.SELF, this.getDeltaMovement());
-            this.setDeltaMovement(this.getDeltaMovement().scale(0.9D));
-        } else {
-            super.travel(travelVector);
         }
     }
 
@@ -1031,15 +871,6 @@ this.discard();
             this.hurt(source, reducedDamage);
         }
         return false;
-    }
-
-    private void triggerDismemberment() {
-        try {
-            Class.forName("me.ichun.mods.mobdismemberment.common.MobDismemberment")
-                    .getMethod("trigger", net.minecraft.world.entity.LivingEntity.class)
-                    .invoke(null, this);
-        } catch (Throwable ignored) {
-        }
     }
 
 }

@@ -1,12 +1,16 @@
 package org.tdddd.epca.impl;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.tdddd.epca.impl.overworld.difficulty.DifficultyLevel;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
@@ -19,8 +23,55 @@ public class ModConfig {
     public static final ForgeConfigSpec.BooleanValue PARASITE_PEACEFUL;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> PARASITE_TARGET_WHITELIST;
     private static final Set<ResourceLocation> TARGET_WHITELIST = ConcurrentHashMap.newKeySet();
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> PARASITE_IMMUNITY_WHITELIST;
-    private static final Set<ResourceLocation> IMMUNITY_WHITELIST = ConcurrentHashMap.newKeySet();
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> PARASITE_TARGET_EXCLUSIONS;
+    private static final Set<ResourceLocation> TARGET_EXCLUSIONS = ConcurrentHashMap.newKeySet();
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> CURSE_IMMUNE_ENTITIES;
+    private static volatile Set<ResourceLocation> CURSE_IMMUNE_ENTITY_SET = Set.of();
+    private static final List<String> DEFAULT_CURSE_IMMUNE_ENTITIES = List.of(
+            "minecraft:area_effect_cloud",
+            "minecraft:armor_stand",
+            "minecraft:arrow",
+            "minecraft:block_display",
+            "minecraft:boat",
+            "minecraft:chest_boat",
+            "minecraft:chest_minecart",
+            "minecraft:command_block_minecart",
+            "minecraft:dragon_fireball",
+            "minecraft:egg",
+            "minecraft:end_crystal",
+            "minecraft:ender_pearl",
+            "minecraft:evoker_fangs",
+            "minecraft:experience_bottle",
+            "minecraft:experience_orb",
+            "minecraft:eye_of_ender",
+            "minecraft:falling_block",
+            "minecraft:fireball",
+            "minecraft:firework_rocket",
+            "minecraft:fishing_bobber",
+            "minecraft:furnace_minecart",
+            "minecraft:glow_item_frame",
+            "minecraft:hopper_minecart",
+            "minecraft:interaction",
+            "minecraft:item",
+            "minecraft:item_display",
+            "minecraft:item_frame",
+            "minecraft:leash_knot",
+            "minecraft:lightning_bolt",
+            "minecraft:llama_spit",
+            "minecraft:marker",
+            "minecraft:minecart",
+            "minecraft:painting",
+            "minecraft:potion",
+            "minecraft:shulker_bullet",
+            "minecraft:small_fireball",
+            "minecraft:snowball",
+            "minecraft:spawner_minecart",
+            "minecraft:spectral_arrow",
+            "minecraft:text_display",
+            "minecraft:tnt",
+            "minecraft:tnt_minecart",
+            "minecraft:trident",
+            "minecraft:wither_skull");
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> PARASITE_CONVERSION_MOD_IMMUNITY_WHITELIST;
     private static final Set<String> CONVERSION_MOD_IMMUNITY_WHITELIST = ConcurrentHashMap.newKeySet();
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> PARASITE_MOD_PEACEFUL_PAIRS;
@@ -90,11 +141,19 @@ public class ModConfig {
                 .defineList("parasiteTargetWhitelist", Collections.emptyList(),
                         entry -> entry instanceof String);
 
-        PARASITE_IMMUNITY_WHITELIST = BUILDER
+        PARASITE_TARGET_EXCLUSIONS = BUILDER
                 .comment(ConfigLayout.value(
-                        "Creatures parasites will never attack. This has the highest priority.",
+                        "Creatures parasites will never target or attack. This has the highest priority.",
                         "  Ex: \"minecraft:villager\". [default: ]"))
-                .defineList("parasiteImmunityWhitelist", Collections.emptyList(),
+                .defineList("parasiteTargetExclusions", Collections.emptyList(),
+                        entry -> entry instanceof String);
+
+        CURSE_IMMUNE_ENTITIES = BUILDER
+                .comment(ConfigLayout.value(
+                        "Entities that cannot receive the Hive curse effect or spread it.",
+                        "  This only blocks the effect; it does not change conversion rules.",
+                        "  Ex: \"minecraft:boat\". [default: boats, minecarts, armor stands, projectiles, and other non-mob entities]"))
+                .defineList("curseImmuneEntities", DEFAULT_CURSE_IMMUNE_ENTITIES,
                         entry -> entry instanceof String);
 
         PARASITE_CONVERSION_MOD_IMMUNITY_WHITELIST = BUILDER
@@ -207,6 +266,7 @@ public class ModConfig {
     public static void register() {
         
         Path configPath = Paths.get("E-PCA", "epca_main_config.toml");
+        migrateLegacyTargetExclusionKey(configPath);
 
         ModLoadingContext.get().registerConfig(
                 net.minecraftforge.fml.config.ModConfig.Type.COMMON,
@@ -214,6 +274,53 @@ public class ModConfig {
                 configPath.toString() 
         );
         refreshInfectableMobs();
+        refreshCurseImmuneEntities();
+    }
+
+    private static void migrateLegacyTargetExclusionKey(Path configPath) {
+        if (!Files.isRegularFile(configPath)) {
+            return;
+        }
+        try {
+            String content = Files.readString(configPath, StandardCharsets.UTF_8);
+            if (!content.contains("parasiteImmunityWhitelist")
+                    || content.contains("parasiteTargetExclusions")) {
+                return;
+            }
+            Files.writeString(configPath,
+                    content.replace("parasiteImmunityWhitelist", "parasiteTargetExclusions"),
+                    StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            epca.LOGGER.warn("[epca] Could not migrate parasiteTargetExclusions config key", e);
+        }
+    }
+
+    public static synchronized void refreshCurseImmuneEntities() {
+        Set<ResourceLocation> entries = new HashSet<>();
+        for (Object raw : CURSE_IMMUNE_ENTITIES.get()) {
+            if (!(raw instanceof String text)) {
+                continue;
+            }
+            String entry = text.trim();
+            if (entry.isEmpty() || entry.startsWith("#")) {
+                continue;
+            }
+            ResourceLocation id = ResourceLocation.tryParse(entry);
+            if (id == null) {
+                epca.LOGGER.warn("[epca] Ignoring invalid curseImmuneEntities entry: {}", raw);
+                continue;
+            }
+            entries.add(id);
+        }
+        CURSE_IMMUNE_ENTITY_SET = Set.copyOf(entries);
+    }
+
+    public static boolean isCurseImmune(Entity entity) {
+        return entity != null && isCurseImmune(ForgeRegistries.ENTITY_TYPES.getKey(entity.getType()));
+    }
+
+    public static boolean isCurseImmune(ResourceLocation entityId) {
+        return entityId != null && CURSE_IMMUNE_ENTITY_SET.contains(entityId);
     }
 
     public static synchronized void refreshInfectableMobs() {
@@ -332,22 +439,22 @@ public class ModConfig {
         return isInTargetWhitelist(ForgeRegistries.ENTITY_TYPES.getKey(entity.getType()));
     }
 
-    public static boolean isInImmunityWhitelist(ResourceLocation entityId) {
+    public static boolean isParasiteTargetExcluded(ResourceLocation entityId) {
         
-        if (IMMUNITY_WHITELIST.isEmpty()) {
-            for (String id : PARASITE_IMMUNITY_WHITELIST.get()) {
+        if (TARGET_EXCLUSIONS.isEmpty()) {
+            for (String id : PARASITE_TARGET_EXCLUSIONS.get()) {
                 try {
-                    IMMUNITY_WHITELIST.add(new ResourceLocation(id));
+                    TARGET_EXCLUSIONS.add(new ResourceLocation(id));
                 } catch (Exception e) {
                     
                 }
             }
         }
-        return IMMUNITY_WHITELIST.contains(entityId);
+        return TARGET_EXCLUSIONS.contains(entityId);
     }
     
-    public static boolean isInImmunityWhitelist(LivingEntity entity) {
-        return isInImmunityWhitelist(ForgeRegistries.ENTITY_TYPES.getKey(entity.getType()));
+    public static boolean isParasiteTargetExcluded(LivingEntity entity) {
+        return isParasiteTargetExcluded(ForgeRegistries.ENTITY_TYPES.getKey(entity.getType()));
     }
     
     public static boolean isInConversionModImmunityWhitelist(ResourceLocation entityId) {

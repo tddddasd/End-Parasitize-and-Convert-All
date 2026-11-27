@@ -16,6 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.tdddd.epca.impl.ModConfig;
 import org.tdddd.epca.impl.overworld.difficulty.DifficultyEffects;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
 import org.tdddd.epca.impl.overworld.registry.blocks.block.*;
@@ -40,6 +41,11 @@ public abstract class LivingEntityMixin {
         }
 
         LivingEntity self = (LivingEntity) (Object) this;
+        if (ModConfig.isCurseImmune(self)) {
+            cir.setReturnValue(false);
+            cir.cancel();
+            return;
+        }
         Level level = self.level();
 
         if (level.isClientSide()) return;
@@ -94,6 +100,11 @@ public abstract class LivingEntityMixin {
         }
 
         LivingEntity self = (LivingEntity) (Object) this;
+        if (ModConfig.isCurseImmune(self)) {
+            cir.setReturnValue(false);
+            cir.cancel();
+            return;
+        }
         Level level = self.level();
 
         if (level.isClientSide()) return;

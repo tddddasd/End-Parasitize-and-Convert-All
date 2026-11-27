@@ -24,8 +24,6 @@ import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
-import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.entity.vehicle.Minecart;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.AABB;
@@ -44,13 +42,11 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.misc.SlimeProjectile;
 import org.tdddd.epca.impl.utils.EntityHealthUtils;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
-import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.*;
 
@@ -63,7 +59,7 @@ import java.util.*;
  * 血量/护甲/攻击/移速/跳跃/碰撞箱、攻击方式（小型纯近战、中型 2 发弹射物、大型 3 发弹射物 + 附加目标）、
  * 死亡分裂（大型裂成中型、中型裂成小型、小型掉战利品后消失）都按体型一一还原重构前的行为。</p>
  */
-public class InfestedSlime extends PathfinderMob implements GeoEntity, Enemy, IAutoRenderableEntity {
+public class InfestedSlime extends InfestedMob implements GeoEntity, Enemy, IAutoRenderableEntity {
 
     /** 小型（原 infested_slime_size0） */
     public static final int SIZE_TINY = 0;
@@ -83,8 +79,6 @@ public class InfestedSlime extends PathfinderMob implements GeoEntity, Enemy, IA
     private static final EntityDataAccessor<Boolean> DATA_SHOOTING =
             SynchedEntityData.defineId(InfestedSlime.class, EntityDataSerializers.BOOLEAN);
 
-    private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
-
     private float targetSquish;
     private float squish;
     private float oSquish;
@@ -100,8 +94,6 @@ public class InfestedSlime extends PathfinderMob implements GeoEntity, Enemy, IA
     private LivingEntity primaryTarget;
     private LivingEntity secondaryTarget;
     private List<LivingEntity> additionalTargets = new ArrayList<>();
-
-    private int floatingTime;
 
     private static final SizeAttributes SIZE_0_ATTRIBUTES =
             new SizeAttributes(2.0D, 2.0D, 0.2D, 0.4F, 1.2F, 10, 30, 0.5F, 4, 16.0D, 0.6F, 1.4F);
@@ -392,7 +384,7 @@ public class InfestedSlime extends PathfinderMob implements GeoEntity, Enemy, IA
 
         this.wasOnGround = isOnGround;
 
-        updateFloating();
+        updateSharedWaterFloating();
     }
 
     /** 第 index 发弹射物的目标（0=主目标，1=副目标，2=第三目标） */
@@ -441,16 +433,7 @@ public class InfestedSlime extends PathfinderMob implements GeoEntity, Enemy, IA
         this.entityData.set(DATA_IS_FAKING_DEATH, true);
     }
 
-    @Override
-    public boolean isPickable() {
-        return !isFakingDeath();
-    }
-
-    @Override
-    public boolean isPushable() {
-        return !isFakingDeath();
-    }
-
+    /** 假死计时结束：按体型喷粒子 + 分裂/掉落，然后消失 */
     private void finishFakeDeath() {
         if (!this.level().isClientSide && this.level() instanceof ServerLevel serverLevel) {
             int particleCount = this.getSize() == SIZE_TINY ? 8 : (this.getSize() == SIZE_MEDIUM ? 16 : 24);
@@ -535,19 +518,10 @@ public class InfestedSlime extends PathfinderMob implements GeoEntity, Enemy, IA
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (isFakingDeath() || isInvulnerable()) {
+        if (isCommonHurtCancelled(source)) {
             return false;
         }
-
-        if (source.getEntity() instanceof LivingEntity attacker) {
-            if (ParasiteEvents.shouldIgnoreDamageFrom(this, attacker)) {
-                return false;
-            }
-        }
-
-        if (!this.level().isClientSide && source.getEntity() instanceof LivingEntity attacker) {
-            ParasiteEvents.onAttacked(this, attacker);
-        }
+        notifyAttackedBy(source);
 
         return super.hurt(source, amount);
     }
@@ -864,6 +838,7 @@ public class InfestedSlime extends PathfinderMob implements GeoEntity, Enemy, IA
         }
     }
 
+    /** 接触伤害：小型 2 / 中型 4 / 大型 6（与原三实体一致） */
     private void checkContactDamage() {
         float damage = switch (this.getSize()) {
             case SIZE_TINY -> 2.0F;
@@ -898,6 +873,8 @@ public class InfestedSlime extends PathfinderMob implements GeoEntity, Enemy, IA
         }
     }
 
+    // ======================= 音效 =======================
+
     @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.SLIME_HURT;
@@ -926,6 +903,7 @@ public class InfestedSlime extends PathfinderMob implements GeoEntity, Enemy, IA
         return getCurrentSizeAttributes().voicePitch;
     }
 
+    // ======================= 渲染 =======================
 
     @Override
     public ResourceLocation model() {
@@ -942,6 +920,7 @@ public class InfestedSlime extends PathfinderMob implements GeoEntity, Enemy, IA
         return new ResourceLocation("epca", "animations/" + assetName() + ".animation.json");
     }
 
+    /** 沿用原三套资源文件名，按体型选择 */
     private String assetName() {
         return "infested_slime_size" + getSize();
     }
@@ -991,10 +970,7 @@ public class InfestedSlime extends PathfinderMob implements GeoEntity, Enemy, IA
         return "_size" + getSize();
     }
 
-    @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
-        return factory;
-    }
+    // ======================= 数据 =======================
 
     @Override
     protected void defineSynchedData() {
@@ -1021,6 +997,7 @@ public class InfestedSlime extends PathfinderMob implements GeoEntity, Enemy, IA
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
 
+        // 旧存档的 Size 就是 0/1/3，直接沿用；缺省按中型
         this.setSize(compound.contains("Size") ? compound.getInt("Size") : SIZE_MEDIUM, false);
         this.rangedAttackCooldown = compound.getInt("RangedAttackCooldown");
         this.entityData.set(DATA_SHOOTING, compound.getBoolean("Shooting"));
@@ -1076,55 +1053,8 @@ public class InfestedSlime extends PathfinderMob implements GeoEntity, Enemy, IA
         return level.getMaxLocalRawBrightness(pos) < 8;
     }
 
-    @Override
-    public boolean startRiding(Entity vehicle, boolean force) {
-        if (vehicle instanceof Boat || vehicle instanceof Minecart) {
-            return false;
-        }
-        return super.startRiding(vehicle, force);
-    }
-
-    @Override
-    protected boolean canRide(Entity entity) {
-        if (entity instanceof Boat || entity instanceof Minecart) {
-            return false;
-        }
-        return super.canRide(entity);
-    }
-
     public void onKillEntity(LivingEntity killedEntity) {
-        if (!this.level().isClientSide) {
-            ParasiteEvents.onKillEntity(this, killedEntity);
-        }
-    }
-
-    private void updateFloating() {
-        if (this.isInWater()) {
-            Vec3 vec3 = this.getDeltaMovement();
-            if (vec3.y < 0.0D) {
-                this.setDeltaMovement(vec3.x, Math.max(vec3.y * 0.8D, -0.05D), vec3.z);
-            }
-
-            this.floatingTime++;
-
-            if (this.floatingTime > 10) {
-                this.setDeltaMovement(this.getDeltaMovement().add(0.0D, 0.4D, 0.0D));
-                this.floatingTime = 0;
-            }
-        } else {
-            this.floatingTime = 0;
-        }
-    }
-
-    @Override
-    public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi() && this.isInWater()) {
-            this.moveRelative(0.01F, travelVector);
-            this.move(MoverType.SELF, this.getDeltaMovement());
-            this.setDeltaMovement(this.getDeltaMovement().scale(0.9D));
-        } else {
-            super.travel(travelVector);
-        }
+        registerParasiteKill(killedEntity);
     }
 
     @Override

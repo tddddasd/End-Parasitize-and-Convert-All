@@ -54,21 +54,21 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import java.util.Objects;
 
 
-public abstract class AbstractBeckon extends PathfinderMob implements GeoEntity, Enemy {
+public abstract class BeckonEntity extends PathfinderMob implements GeoEntity, Enemy {
     protected static final EntityDataAccessor<Integer> TICK_COUNT =
-            SynchedEntityData.defineId(AbstractBeckon.class, EntityDataSerializers.INT);
+            SynchedEntityData.defineId(BeckonEntity.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Integer> ANIMATION_STATE =
-            SynchedEntityData.defineId(AbstractBeckon.class, EntityDataSerializers.INT);
+            SynchedEntityData.defineId(BeckonEntity.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Boolean> IS_RISING =
-            SynchedEntityData.defineId(AbstractBeckon.class, EntityDataSerializers.BOOLEAN);
+            SynchedEntityData.defineId(BeckonEntity.class, EntityDataSerializers.BOOLEAN);
     protected static final EntityDataAccessor<Integer> RISE_TIMER =
-            SynchedEntityData.defineId(AbstractBeckon.class, EntityDataSerializers.INT);
+            SynchedEntityData.defineId(BeckonEntity.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Float> TARGET_Y =
-            SynchedEntityData.defineId(AbstractBeckon.class, EntityDataSerializers.FLOAT);
+            SynchedEntityData.defineId(BeckonEntity.class, EntityDataSerializers.FLOAT);
     protected static final EntityDataAccessor<Float> TARGET_X =
-            SynchedEntityData.defineId(AbstractBeckon.class, EntityDataSerializers.FLOAT);
+            SynchedEntityData.defineId(BeckonEntity.class, EntityDataSerializers.FLOAT);
     protected static final EntityDataAccessor<Float> TARGET_Z =
-            SynchedEntityData.defineId(AbstractBeckon.class, EntityDataSerializers.FLOAT);
+            SynchedEntityData.defineId(BeckonEntity.class, EntityDataSerializers.FLOAT);
 
     protected static final RawAnimation SPAWN_ANIMATION = RawAnimation.begin().thenPlay("spawn");
     protected static final RawAnimation IDLE_ANIMATION = RawAnimation.begin().thenLoop("idle");
@@ -113,8 +113,8 @@ public abstract class AbstractBeckon extends PathfinderMob implements GeoEntity,
     private int autoGrowthTimer = 0;
     private int placeCoreCooldown = 0;
 
-    protected AbstractBeckon(EntityType<? extends PathfinderMob> type, Level level, int xpReward,
-                             double foolsMovementSpeed) {
+    protected BeckonEntity(EntityType<? extends PathfinderMob> type, Level level, int xpReward,
+                           double foolsMovementSpeed) {
         super(type, level);
         this.xpReward = xpReward;
         this.noPhysics = false;
@@ -537,7 +537,7 @@ public abstract class AbstractBeckon extends PathfinderMob implements GeoEntity,
 
     private boolean isBeckonEntityNearby(Level level, BlockPos center, int radius) {
         AABB area = new AABB(center).inflate(radius);
-        return !level.getEntitiesOfClass(AbstractBeckon.class, area, Entity::isAlive).isEmpty();
+        return !level.getEntitiesOfClass(BeckonEntity.class, area, Entity::isAlive).isEmpty();
     }
 
     protected void applySummoning(ServerLevel level, int maxActiveMobs, int summonLimit,
@@ -730,8 +730,8 @@ public abstract class AbstractBeckon extends PathfinderMob implements GeoEntity,
                 EpcaGeoAnimations.GEO_TRANSITION_TICKS, this::predicate));
     }
 
-    private PlayState predicate(AnimationState<AbstractBeckon> event) {
-        AnimationController<AbstractBeckon> controller = event.getController();
+    private PlayState predicate(AnimationState<BeckonEntity> event) {
+        AnimationController<BeckonEntity> controller = event.getController();
         switch (this.entityData.get(ANIMATION_STATE)) {
             case ANIM_STATE_SPAWN -> controller.setAnimation(SPAWN_ANIMATION);
             case ANIM_STATE_OPEN -> controller.setAnimation(OPEN_ANIMATION);

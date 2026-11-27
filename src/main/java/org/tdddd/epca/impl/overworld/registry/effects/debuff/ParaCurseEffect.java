@@ -121,6 +121,14 @@ public class ParaCurseEffect extends MobEffect implements RemovableEffect {
     public void applyEffectTick(LivingEntity entity, int amplifier) {
         Level level = entity.level();
 
+        if (ModConfig.isCurseImmune(entity)) {
+            if (!level.isClientSide) {
+                entity.removeEffect(ModEffects.PARA_CURSE.get());
+                entity.getPersistentData().remove("PARA_CURSE");
+            }
+            return;
+        }
+
         if (level.isClientSide) {
             if (level.getGameTime() % PARTICLE_SPAWN_INTERVAL == 0) {
                 spawnParaCurseParticles(entity);
@@ -629,7 +637,7 @@ public class ParaCurseEffect extends MobEffect implements RemovableEffect {
     }
 
     private boolean isImmuneEntity(LivingEntity entity) {
-        return ModConfig.isInConversionModImmunityWhitelist(entity);
+        return ModConfig.isCurseImmune(entity) || ModConfig.isInConversionModImmunityWhitelist(entity);
     }
 
     private void spreadEffect(LivingEntity source, int amplifier) {

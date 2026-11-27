@@ -6,6 +6,7 @@ import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.tdddd.epca.impl.ModConfig;
 import org.tdddd.epca.impl.MobStatsConfig;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
@@ -30,7 +31,8 @@ public final class MobStatEvents {
     @SubscribeEvent
     public static void onEffectApplicable(MobEffectEvent.Applicable event) {
         if (event.getEffectInstance().getEffect() == ModEffects.PARA_CURSE.get()
-                && MobStatsConfig.isParaCurseImmune(event.getEntity())) {
+                && (ModConfig.isCurseImmune(event.getEntity())
+                || MobStatsConfig.isParaCurseImmune(event.getEntity()))) {
             event.setResult(Event.Result.DENY);
         }
     }

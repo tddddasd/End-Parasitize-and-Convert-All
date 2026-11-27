@@ -2,6 +2,7 @@ package org.tdddd.epca.impl.utils;
 
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
+import org.tdddd.epca.impl.ModConfig;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
 import org.tdddd.epca.impl.overworld.registry.effects.debuff.ParaCurseEffect;
 
@@ -11,6 +12,10 @@ public class EffectApplicationInterceptor {
 
         if (effect.getEffect() != ModEffects.PARA_CURSE.get()) {
             return true;
+        }
+
+        if (ModConfig.isCurseImmune(target)) {
+            return false;
         }
 
         int newAmplifier = effect.getAmplifier();

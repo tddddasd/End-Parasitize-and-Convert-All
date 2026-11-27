@@ -16,7 +16,7 @@ import org.tdddd.epca.impl.overworld.data.BeckonSpawnRules;
 import org.tdddd.epca.impl.overworld.registry.ModEntities;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.poverty.BiomassSmall;
 
-public class StageIBeckon extends AbstractBeckon {
+public class StageIBeckon extends BeckonEntity {
     private static final int GROWTH_INTERVAL = 300;
     private static final int GROWTH_AMOUNT = 3;
     private static final int MAX_KILLS = 64;

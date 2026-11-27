@@ -4,39 +4,25 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LightLayer;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.TorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import org.tdddd.epca.impl.MobStatsConfig;
 
 public final class EntityBreakUtils {
 
     private EntityBreakUtils() {}
 
-    private static final int LIGHT_BREAK_RANGE = 8;
     private static final int LIGHT_BREAK_COOLDOWN = 60;
 
     public static int tryBreakLightSources(LivingEntity entity, int currentCooldown) {
+        if (!MobStatsConfig.canGrief(entity)) {
+            return currentCooldown;
+        }
         if (currentCooldown > 0) return currentCooldown - 1;
 
-        BlockPos entityPos = entity.blockPosition();
-        Level level = entity.level();
-
-        for (BlockPos pos : BlockPos.betweenClosed(
-                entityPos.offset(-LIGHT_BREAK_RANGE, -LIGHT_BREAK_RANGE, -LIGHT_BREAK_RANGE),
-                entityPos.offset(LIGHT_BREAK_RANGE, LIGHT_BREAK_RANGE, LIGHT_BREAK_RANGE))) {
-
-            if (level.getBrightness(LightLayer.BLOCK, pos) > 7) {
-                BlockState state = level.getBlockState(pos);
-                Block block = state.getBlock();
-                if (block instanceof TorchBlock || block == Blocks.LANTERN || block == Blocks.SOUL_LANTERN
-                        || block == Blocks.SEA_LANTERN || block == Blocks.GLOWSTONE
-                        || block == Blocks.SHROOMLIGHT || block == Blocks.JACK_O_LANTERN) {
-                    level.destroyBlock(pos, true, entity);
-                    return LIGHT_BREAK_COOLDOWN;
-                }
-            }
+        BlockPos target = LightSourceUtils.findContactLightSource(entity);
+        if (target != null) {
+            LightSourceUtils.breakBlock(entity, target);
+            return LIGHT_BREAK_COOLDOWN;
         }
         return 0;
     }
