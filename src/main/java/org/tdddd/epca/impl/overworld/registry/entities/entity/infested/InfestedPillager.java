@@ -61,8 +61,7 @@ import java.util.UUID;
 import org.tdddd.epca.impl.utils.entity.InfestedUtils;
 import org.tdddd.epca.impl.utils.EntityHealthUtils;
 
-public class InfestedPillager  extends PathfinderMob implements GeoEntity, Enemy, GapJumper {
-    private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
+public class InfestedPillager extends InfestedMob implements GeoEntity, Enemy, GapJumper {
     private static final EntityDataAccessor<Boolean> DATA_IS_RUNNING = SynchedEntityData.defineId(InfestedPillager.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_IS_WALKING = SynchedEntityData.defineId(InfestedPillager.class, EntityDataSerializers.BOOLEAN);
     private static final UUID WANDER_SPEED_ID = UUID.fromString("A1766B59-7066-4402-AD81-0E3B7B6C2B9B");
@@ -93,9 +92,6 @@ public class InfestedPillager  extends PathfinderMob implements GeoEntity, Enemy
         super.jumpFromGround();
     }
 
-        public boolean canPassThroughInfestedLeaves() {
-        return true;
-    }
 
     private int breakCooldown = 0;
 
@@ -480,14 +476,14 @@ this.discard();
         boolean isMoving = event.isMoving();
 
         if (this.isFakingDeath()) {
-            event.getController().setAnimation(RawAnimation.begin().thenLoop("dead_pillager"));
+            event.getController().setAnimation(RawAnimation.begin().thenLoop("dead"));
         } else if (this.isRunning()) {
-            event.getController().setAnimation(RawAnimation.begin().thenLoop("run_pillager"));
+            event.getController().setAnimation(RawAnimation.begin().thenLoop("run"));
         } else if (this.isWalking()) {
-            event.getController().setAnimation(RawAnimation.begin().thenLoop("walk_pillager"));
+            event.getController().setAnimation(RawAnimation.begin().thenLoop("walk"));
         } else {
 
-            event.getController().setAnimation(RawAnimation.begin().thenLoop("idle_pillager"));
+            event.getController().setAnimation(RawAnimation.begin().thenLoop("idle"));
         }
 
         return PlayState.CONTINUE;
@@ -516,10 +512,6 @@ this.discard();
     private double baseSpeed = 0.27D;
     private double chaseSpeed = 0.38D;
 
-    @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
-        return factory;
-    }
 
     @Override
     public void die(DamageSource source) {
@@ -674,23 +666,7 @@ this.discard();
         }
     }
 
-    @Override
-    public boolean startRiding(Entity vehicle, boolean force) {
 
-        if (vehicle instanceof Entity && (vehicle instanceof Boat || vehicle instanceof Minecart)) {
-            return false;
-        }
-        return super.startRiding(vehicle, force);
-    }
-
-    @Override
-    protected boolean canRide(Entity entity) {
-
-        if (entity instanceof Entity && (entity instanceof Boat || entity instanceof Minecart)) {
-            return false;
-        }
-        return super.canRide(entity);
-    }
 
     private int floatingTime;
 

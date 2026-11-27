@@ -1,0 +1,214 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.ModelInfestedVillager",
+				"texture_width": 128,
+				"texture_height": 128,
+				"visible_bounds_width": 3,
+				"visible_bounds_height": 3.5,
+				"visible_bounds_offset": [0, 1.25, 0]
+			},
+			"bones": [
+				{
+					"name": "all",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "Infested_Villager",
+					"parent": "all",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "body",
+					"parent": "Infested_Villager",
+					"pivot": [0, 12, 0],
+					"cubes": [
+						{"origin": [-3, 12, -2], "size": [6, 6, 4], "uv": [56, 47]}
+					]
+				},
+				{
+					"name": "pustule_front",
+					"parent": "body",
+					"pivot": [-0.5, 15.5, -2],
+					"cubes": [
+						{"origin": [-2, 14, -4], "size": [3, 3, 3], "uv": [40, 73]}
+					]
+				},
+				{
+					"name": "chest",
+					"parent": "body",
+					"pivot": [0, 18, 0],
+					"cubes": [
+						{"origin": [-4, 18, -3], "size": [8, 6, 6], "uv": [0, 35]}
+					]
+				},
+				{
+					"name": "pustule_back",
+					"parent": "chest",
+					"pivot": [0, 19, 3],
+					"cubes": [
+						{"origin": [-2, 17, 1], "size": [4, 4, 4], "uv": [64, 10]}
+					]
+				},
+				{
+					"name": "body_layer",
+					"parent": "chest",
+					"pivot": [0, 21, 0],
+					"cubes": [
+						{"origin": [-4, 18, -3], "size": [8, 6, 6], "inflate": 0.49, "uv": [0, 47]}
+					]
+				},
+				{
+					"name": "layer1",
+					"parent": "body_layer",
+					"pivot": [0, 17.5, 0]
+				},
+				{
+					"name": "layer2",
+					"parent": "layer1",
+					"pivot": [0, 12.5, 0],
+					"cubes": [
+						{"origin": [-4, 7, -3], "size": [8, 8, 6], "inflate": 0.51, "uv": [32, 33]}
+					]
+				},
+				{
+					"name": "head",
+					"parent": "chest",
+					"pivot": [0, 24, 0],
+					"cubes": [
+						{"origin": [-4, 26, -4], "size": [8, 8, 8], "uv": [32, 17]},
+						{"origin": [-4, 24, 0], "size": [8, 2, 4], "inflate": 0.01, "uv": [56, 57]}
+					]
+				},
+				{
+					"name": "mouth",
+					"parent": "head",
+					"pivot": [0, 26, 0],
+					"cubes": [
+						{"origin": [-3, 24, -4], "size": [6, 1, 4], "uv": [64, 0]},
+						{"origin": [-3, 25, -4], "size": [6, 1, 4], "uv": [64, 5]}
+					]
+				},
+				{
+					"name": "nose",
+					"parent": "head",
+					"pivot": [0, 27, -4],
+					"cubes": [
+						{"origin": [-1, 23, -6], "size": [2, 4, 2], "uv": [52, 73]}
+					]
+				},
+				{
+					"name": "leftarm",
+					"parent": "chest",
+					"pivot": [4, 23, 0],
+					"cubes": [
+						{"origin": [4, 18, -2], "size": [4, 6, 4], "uv": [28, 59]}
+					]
+				},
+				{
+					"name": "lefthand",
+					"parent": "leftarm",
+					"pivot": [6, 18, 0],
+					"cubes": [
+						{"origin": [4.5, 11, -1.5], "size": [3, 7, 3], "uv": [64, 18]}
+					]
+				},
+				{
+					"name": "tentacles_left",
+					"parent": "lefthand",
+					"pivot": [6, 13, 0],
+					"cubes": [
+						{"origin": [6, 6.5, -3.5], "size": [0, 7, 7], "uv": [0, 59]}
+					]
+				},
+				{
+					"name": "tentacle_left",
+					"parent": "tentacles_left",
+					"pivot": [7.5, 13, 0],
+					"cubes": [
+						{"origin": [6.5, 6.5, 0], "size": [3, 7, 0], "uv": [60, 73]}
+					]
+				},
+				{
+					"name": "rightarm",
+					"parent": "chest",
+					"pivot": [-4, 23, 0],
+					"cubes": [
+						{"origin": [-8, 18, -2], "size": [4, 6, 4], "uv": [60, 33]}
+					]
+				},
+				{
+					"name": "righthand",
+					"parent": "rightarm",
+					"pivot": [-6, 18, 0],
+					"cubes": [
+						{"origin": [-7.5, 11, -1.5], "size": [3, 7, 3], "uv": [28, 69]}
+					]
+				},
+				{
+					"name": "tentacles_right",
+					"parent": "righthand",
+					"pivot": [-6, 13, 1],
+					"cubes": [
+						{"origin": [-6, 6.5, -3.5], "size": [0, 7, 7], "uv": [14, 59]}
+					]
+				},
+				{
+					"name": "tentacle_right",
+					"parent": "tentacles_right",
+					"pivot": [-7.5, 13, 0],
+					"cubes": [
+						{"origin": [-9.5, 6.5, 0], "size": [3, 7, 0], "uv": [66, 73]}
+					]
+				},
+				{
+					"name": "legs",
+					"parent": "Infested_Villager",
+					"pivot": [0, 12, 0]
+				},
+				{
+					"name": "leftleg",
+					"parent": "legs",
+					"pivot": [2, 12, 0],
+					"cubes": [
+						{"origin": [0.5, 6, -1.5], "size": [3, 6, 3], "uv": [0, 73]}
+					]
+				},
+				{
+					"name": "leftfoot",
+					"parent": "leftleg",
+					"pivot": [2, 6, 0],
+					"cubes": [
+						{"origin": [0, 0, -2], "size": [4, 6, 4], "uv": [44, 63]}
+					]
+				},
+				{
+					"name": "pustule_foot",
+					"parent": "leftfoot",
+					"pivot": [2, 2, -2],
+					"cubes": [
+						{"origin": [1, 1, -3], "size": [2, 2, 2], "uv": [44, 59]}
+					]
+				},
+				{
+					"name": "rightleg",
+					"parent": "legs",
+					"pivot": [-2, 12, 0],
+					"cubes": [
+						{"origin": [-3.5, 6, -1.5], "size": [3, 6, 3], "uv": [12, 73]}
+					]
+				},
+				{
+					"name": "rightfoot",
+					"parent": "rightleg",
+					"pivot": [-2, 6, 0],
+					"cubes": [
+						{"origin": [-4, 0, -2], "size": [4, 6, 4], "uv": [60, 63]}
+					]
+				}
+			]
+		}
+	]
+}

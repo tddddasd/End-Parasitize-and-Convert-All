@@ -31,6 +31,8 @@ import java.util.Map;
 
 @Mod.EventBusSubscriber(modid = epca.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class ClientHandler {
+    private static final float ZOMBIE_VARIANT_SCALE = 1.0833F;
+
     @SubscribeEvent
     public static void onRegisterRenderers(final EntityRenderersEvent.RegisterRenderers event) {
 
@@ -41,6 +43,10 @@ public class ClientHandler {
             }
             @SuppressWarnings({"unchecked", "rawtypes"})
             EntityType rawType = type;
+            if (type == ModEntities.INFESTED_HUSK.get() || type == ModEntities.INFESTED_DROWNED.get()) {
+                event.registerEntityRenderer(rawType, ctx -> new EpcaGeoRenderer<>(ctx).withScale(ZOMBIE_VARIANT_SCALE));
+                continue;
+            }
             event.registerEntityRenderer(rawType, EpcaGeoRenderer::new);
         }
 
