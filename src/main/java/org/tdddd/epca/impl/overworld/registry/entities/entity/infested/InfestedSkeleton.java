@@ -224,7 +224,7 @@ public class InfestedSkeleton extends InfestedMob implements RangedAttackMob, IA
     @Override
     protected void registerGoals() {
         epcaRegisterGoals();
-        this.goalSelector.addGoal(10, new BreakLightSourceGoal(this));
+        this.goalSelector.addGoal(3, new BreakLightSourceGoal(this));
         this.goalSelector.addGoal(1, new RangedAttackGoal(this, 1.0D, ATTACK_COOLDOWN, MAX_RANGE) {
             @Override
             public boolean canUse() {

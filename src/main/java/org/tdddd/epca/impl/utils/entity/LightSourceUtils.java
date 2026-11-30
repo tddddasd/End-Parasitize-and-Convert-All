@@ -17,7 +17,7 @@ public final class LightSourceUtils {
 
     private LightSourceUtils() {}
 
-    public static final int SIGHT_RANGE = 8;
+    public static final int SIGHT_RANGE = 16;
     private static final double CONTACT_PADDING = 0.35D;
     private static final double SIGHT_STEP = 0.5D;
     private static final float[] YAW_OFFSETS = {0.0F, 20.0F, -20.0F, 40.0F, -40.0F};

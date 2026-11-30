@@ -97,7 +97,7 @@ public class InfestedZombie extends InfestedMob implements IAutoRenderableEntity
     @Override
     protected void registerGoals() {
         epcaRegisterGoals();
-        this.goalSelector.addGoal(10, new BreakLightSourceGoal(this));
+        this.goalSelector.addGoal(3, new BreakLightSourceGoal(this));
         this.goalSelector.addGoal(4, new PlaceBeckonCoreGoal(this));
         this.goalSelector.addGoal(5, new GoToBeckonCoreGoal(this));
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0D, true));

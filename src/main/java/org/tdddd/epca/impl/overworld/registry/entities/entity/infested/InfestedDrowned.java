@@ -336,7 +336,7 @@ public class InfestedDrowned extends InfestedMob implements GeoEntity, Enemy, Ga
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        this.goalSelector.addGoal(10, new BreakLightSourceGoal(this));
+        this.goalSelector.addGoal(3, new BreakLightSourceGoal(this));
         this.goalSelector.addGoal(4, new PlaceBeckonCoreGoal(this));
         this.goalSelector.addGoal(5, new GoToBeckonCoreGoal(this));
 

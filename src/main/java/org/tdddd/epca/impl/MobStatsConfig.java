@@ -166,6 +166,23 @@ public final class MobStatsConfig {
             "walking_wolf_head",
             "walking_zombie_head",
             "walking_zombie_villager_head");
+    private static final Set<String> GRIEFING_MOBS = Set.of(
+            "curbug",
+            "infested_chicken",
+            "infested_cow",
+            "infested_drowned",
+            "infested_enderman",
+            "infested_husk",
+            "infested_pig",
+            "infested_pillager",
+            "infested_sheep",
+            "infested_skeleton",
+            "infested_villager",
+            "infested_vindicator",
+            "infested_wolf",
+            "infested_zombie",
+            "infested_zombie_villager",
+            "walking_zombie_head");
     private static volatile Map<String, StatOverride> SNAPSHOT = Map.of();
 
     static {
@@ -339,7 +356,7 @@ public final class MobStatsConfig {
         GRIEFING_ENABLED = builder
                 .comment(ConfigLayout.value(
                         "Set to false to disable block griefing for all parasites.",
-                        "  Each mob has a griefing value of true, false, or default.",
+                        "  Only mobs that can break blocks have a griefing value.",
                         "  default follows this switch; true and false override it.",
                         "  breakableBlocks lists every block parasites can break. [default: true]"))
                 .define("griefingEnabled", true);
@@ -388,8 +405,10 @@ public final class MobStatsConfig {
                             "Fixed lifetime in ticks for biomass-spawned mobs.",
                             "  -1 keeps the current lifetime behavior. [default: -1]"))
                     .defineInRange("lifetimeTicks", -1, -1, 1000000));
-            GRIEFING_VALUES.put(name, builder.defineInList(
-                    "griefing", "default", List.of("default", "true", "false")));
+            if (GRIEFING_MOBS.contains(name)) {
+                GRIEFING_VALUES.put(name, builder.defineInList(
+                        "griefing", "default", List.of("default", "true", "false")));
+            }
             if (!parasite) {
                 CAN_CONVERT_VALUES.put(name, builder
                         .comment(ConfigLayout.value("Set to false if the parasite curse cannot convert this mob. [default: true]"))

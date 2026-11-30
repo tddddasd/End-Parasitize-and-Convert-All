@@ -267,7 +267,7 @@ public class InfestedEnderman extends InfestedMob implements GeoEntity, Enemy , 
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        this.goalSelector.addGoal(10, new BreakLightSourceGoal(this));
+        this.goalSelector.addGoal(3, new BreakLightSourceGoal(this));
         this.goalSelector.addGoal(0, new PickUpParasiteGoal());
         this.goalSelector.addGoal(1, new PlacePassengerGoal());
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0D, true));
