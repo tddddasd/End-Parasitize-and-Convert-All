@@ -1613,11 +1613,6 @@ public class ReshapeLongarms extends PathfinderMob implements GeoEntity, Enemy, 
     }
 
     @Override
-    public boolean isPickable() {
-        return !isFakingDeath();
-    }
-
-    @Override
     public boolean isPushable() {
         return !isFakingDeath();
     }
