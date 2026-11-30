@@ -109,7 +109,7 @@ public class ModConfig {
                 .push("configuration_general");
 
         ALLOW_PARA_CURSE_LEVEL_4 = BUILDER
-                .comment(ConfigLayout.value("Allow the Hive curse to be upgraded to level IV. [default: false]"))
+                .comment(ConfigLayout.value("Allow the Para Curse to be upgraded to level IV. [default: false]"))
                 .define("allowParaCurseLevel4", false);
 
         DEFAULT_EXTRA_DIFFICULTY = BUILDER
@@ -150,7 +150,7 @@ public class ModConfig {
 
         CURSE_IMMUNE_ENTITIES = BUILDER
                 .comment(ConfigLayout.value(
-                        "Entities that cannot receive the Hive curse effect or spread it.",
+                        "Entities that cannot receive the Para Curse effect or spread it.",
                         "  This only blocks the effect; it does not change conversion rules.",
                         "  Ex: \"minecraft:boat\". [default: boats, minecarts, armor stands, projectiles, and other non-mob entities]"))
                 .defineList("curseImmuneEntities", DEFAULT_CURSE_IMMUNE_ENTITIES,
@@ -209,7 +209,7 @@ public class ModConfig {
                 .define("beckonSurfaceOnly", false);
 
         BECKON_LOAD_CHUNKS = BUILDER
-                .comment(ConfigLayout.value("Set to false to keep beckon block scans inside already loaded chunks. [default: true]"))
+                .comment(ConfigLayout.value("Set to false to keep beckon block scans inside already loaded chunks. [default: false]"))
                 .define("beckonLoadChunks", false);
 
         BECKON_CORE_DEGRADE = BUILDER
