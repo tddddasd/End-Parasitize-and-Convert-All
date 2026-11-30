@@ -467,16 +467,6 @@ public class InfestedSkeleton extends InfestedMob implements RangedAttackMob, IA
         this.setPose(Pose.DYING);
     }
 
-    @Override
-    public boolean isPickable() {
-        return !isFakingDeath();
-    }
-
-    @Override
-    public boolean isPushable() {
-        return !isFakingDeath();
-    }
-
     protected void setBurstHealth(float requested) {
         this.setHealth(EntityHealthUtils.burstHealth(this, requested));
     }

@@ -536,16 +536,6 @@ public class InfestedZombie extends InfestedMob implements IAutoRenderableEntity
         this.setPose(Pose.DYING);
     }
 
-    @Override
-    public boolean isPickable() {
-        return !isFakingDeath();
-    }
-
-    @Override
-    public boolean isPushable() {
-        return !isFakingDeath();
-    }
-
     protected void setBurstHealth(float requested) {
         this.setHealth(EntityHealthUtils.burstHealth(this, requested));
     }

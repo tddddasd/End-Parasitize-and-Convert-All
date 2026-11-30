@@ -227,16 +227,6 @@ public class InfestedBat extends InfestedMob implements GeoEntity, Enemy {
     }
 
     @Override
-    public boolean isPickable() {
-        return !isFakingDeath();
-    }
-
-    @Override
-    public boolean isPushable() {
-        return !isFakingDeath();
-    }
-
-    @Override
     public void die(DamageSource source) {
         if (isFakingDeath()) {
             super.die(source);

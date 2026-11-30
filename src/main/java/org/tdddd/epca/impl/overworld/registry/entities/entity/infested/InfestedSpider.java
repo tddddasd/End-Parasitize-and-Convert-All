@@ -959,16 +959,6 @@ public class InfestedSpider extends InfestedMob implements GeoEntity, Enemy, Ran
         super.die(source);
     }
 
-    @Override
-    public boolean isPickable() {
-        return !isFakingDeath();
-    }
-
-    @Override
-    public boolean isPushable() {
-        return !isFakingDeath();
-    }
-
     public boolean isFakingDeath() {
         return this.entityData.get(DATA_IS_FAKING_DEATH);
     }
