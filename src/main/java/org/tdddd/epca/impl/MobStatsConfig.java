@@ -264,7 +264,6 @@ public final class MobStatsConfig {
         DEFAULT_XP.put("infested_wolf", 8);
         DEFAULT_XP.put("infested_enderman", 12);
         DEFAULT_XP.put("walking_enderman_head", 8);
-        DEFAULT_XP.put("illusory_butterfly", 0);
 
         defineDefaults("curbug", "armor", 1.5D, "max_health", 7.0D, "knockback_resistance", 0.05D, "movement_speed", 0.2D);
         defineDefaults("ripper", "armor", 5.0D, "max_health", 10.0D, "follow_range", 16.0D, "knockback_resistance", 0.2D, "movement_speed", 0.3D, "attack_damage", 5.0D);
@@ -322,7 +321,6 @@ public final class MobStatsConfig {
         defineDefaults("infested_wolf", "armor", 2.0D, "max_health", 10.0D, "follow_range", 16.0D, "knockback_resistance", 0.3D, "movement_speed", 0.28D, "attack_damage", 4.0D);
         defineDefaults("infested_enderman", "armor", 4.0D, "max_health", 32.0D, "follow_range", 32.0D, "knockback_resistance", 0.1D, "attack_speed", 1.0D, "movement_speed", 0.3D, "attack_damage", 12.0D);
         defineDefaults("walking_enderman_head", "knockback_resistance", 0.1D, "max_health", 8.0D, "follow_range", 32.0D, "attack_damage", 3.0D, "movement_speed", 0.35D);
-        defineDefaults("illusory_butterfly", "max_health", 3000.0D, "follow_range", 64.0D, "knockback_resistance", 1.0D, "attack_speed", 4.0D, "movement_speed", 0.3D, "attack_damage", 3.0D);
     }
 
     static {
