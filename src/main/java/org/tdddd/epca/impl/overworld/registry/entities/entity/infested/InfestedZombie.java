@@ -18,8 +18,6 @@ import org.tdddd.epca.impl.overworld.registry.ModParticles;
 import org.tdddd.epca.impl.overworld.registry.entities.EpcaEntityManager;
 import org.tdddd.epca.impl.utils.EntityHealthUtils;
 import org.tdddd.epca.impl.utils.entity.EntityBreakUtils;
-import org.tdddd.yawning_neko_api.data.DamageAdaptation;
-import org.tdddd.yawning_neko_api.data.DamageAdaptationConfig;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -582,20 +580,7 @@ public class InfestedZombie extends InfestedMob implements IAutoRenderableEntity
             return;
         }
 
-        DamageAdaptationConfig config = DamageAdaptation.getEntityConfig(this);
-        if (config != null) {
-            int minKills = 0;
-            if (minKills > 0) {
-                int currentDeaths = 0;
-                if (false) {
-                    ;
-                    this.deathTime = 0;
-                    this.setHealth(this.getMaxHealth());
-                    this.clearFire();
-                    return;
-                }
-            }
-        }
+        
 
         if (this.isOnFire()) {
             epcaDie(source);

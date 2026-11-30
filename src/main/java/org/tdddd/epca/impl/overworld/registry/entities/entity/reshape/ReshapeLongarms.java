@@ -67,8 +67,6 @@ import org.tdddd.epca.impl.overworld.registry.blocks.block.SwallowCyst;
 import org.tdddd.epca.impl.overworld.registry.blocks.block.entity.SwallowCystBlockEntity;
 import org.tdddd.epca.impl.overworld.data.EvolutionManager;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
-import org.tdddd.yawning_neko_api.data.DamageAdaptation;
-import org.tdddd.yawning_neko_api.data.DamageAdaptationConfig;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
@@ -155,10 +153,6 @@ public class ReshapeLongarms extends PathfinderMob implements GeoEntity, Enemy, 
     @Override
     public EntityDimensions getDimensions(Pose pose) {
         return EntityDimensions.fixed(2.0F, 4.0F);
-    }
-
-        public boolean canPassThroughInfestedLeaves() {
-        return true;
     }
 
     @Override
@@ -1249,33 +1243,7 @@ public class ReshapeLongarms extends PathfinderMob implements GeoEntity, Enemy, 
     public void die(DamageSource source) {
         if (isFakingDeath()) { super.die(source); return; }
         if (!isInventoryEmpty()) tryPlaceCystAndTransfer();
-        DamageAdaptationConfig config = DamageAdaptation.getEntityConfig(this);
-        if (config != null) {
-            int minKills = 0;
-            if (minKills > 0) {
-                int currentDeaths = 0;
-                if (false) {
-                    ;
-
-                    this.deathTime = 0;
-                    this.setHealth(this.getMaxHealth());
-                    this.clearFire();
-                    if (!this.level().isClientSide && this.level() instanceof ServerLevel serverLevel) {
-                        RandomSource random = this.getRandom();
-                        int particleCount = 7 + random.nextInt(6);
-                        AABB bb = this.getBoundingBox();
-                        for (int i = 0; i < particleCount; i++) {
-                            double x = bb.minX + random.nextDouble() * (bb.maxX - bb.minX);
-                            double y = bb.minY + random.nextDouble() * (bb.maxY - bb.minY);
-                            double z = bb.minZ + random.nextDouble() * (bb.maxZ - bb.minZ);
-                            DustParticleOptions dust = new DustParticleOptions(new Vector3f(0.2F, 1.0F, 0.2F), 1.0F);
-                            serverLevel.sendParticles(dust, x, y, z, 1, 0, 0, 0, 0.1);
-                        }
-                    }
-                    return;
-                }
-            }
-        }
+        
 
         if (this.isOnFire()) {
 

@@ -90,10 +90,6 @@ public class FlyingCarrier extends PathfinderMob implements GeoEntity, Enemy {
         }
     }
 
-        public boolean canPassThroughInfestedLeaves() {
-        return true;
-    }
-
     public static AttributeSupplier setAttributes() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 16.0D)

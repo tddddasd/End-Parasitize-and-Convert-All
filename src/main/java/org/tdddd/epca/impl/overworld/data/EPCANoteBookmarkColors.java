@@ -130,7 +130,7 @@ public final class EPCANoteBookmarkColors {
             lastModified = Files.getLastModifiedTime(path).toMillis();
             loaded = true;
         } catch (Exception e) {
-            LOGGER.warn("[epca] 读取书签颜色配置失败，使用默认颜色: {}", e.toString());
+            LOGGER.warn("[epca] failed to read bookmark color config; using defaults: {}", e.toString());
             resetToFallback();
         }
     }
@@ -149,7 +149,7 @@ public final class EPCANoteBookmarkColors {
             }
             root = parsed.getAsJsonObject();
         } catch (Exception e) {
-            LOGGER.warn("[epca] 书签颜色配置读取失败，跳过旧默认值迁移: {}", e.toString());
+            LOGGER.warn("[epca] failed to read bookmark color config; skipping legacy default migration: {}", e.toString());
             return;
         }
 
@@ -165,10 +165,11 @@ public final class EPCANoteBookmarkColors {
         bookmarks.addProperty("top", DEFAULT_TOP_NAME);
         try (Writer writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
             GSON.toJson(root, writer);
-            LOGGER.info("[epca] 书签颜色配置: bookmarks.top 的旧默认值 \"{}\" 已自动迁移为 \"{}\"（{}）；如需其它颜色请直接改 {}",
+            LOGGER.info("[epca] bookmark colors: migrated legacy bookmarks.top default \"{}\" to \"{}\" ({}); edit {} to change it",
                     current, DEFAULT_TOP_NAME, path, FILE_NAME);
         } catch (Exception e) {
-            LOGGER.warn("[epca] 书签颜色配置旧默认值迁移写回失败（本次仍按 {} 显示）: {}", DEFAULT_TOP_NAME, e.toString());
+            LOGGER.warn("[epca] failed to write migrated bookmark color default (keeping {} for this session): {}",
+                    DEFAULT_TOP_NAME, e.toString());
         }
     }
 
@@ -189,7 +190,7 @@ public final class EPCANoteBookmarkColors {
                         if (parsed >= 0) {
                             palette.put(entry.getKey().toLowerCase(Locale.ROOT), parsed);
                         } else {
-                            LOGGER.warn("[epca] 书签颜色配置: 无法解析颜色 {} = {}, 已忽略",
+                            LOGGER.warn("[epca] bookmark colors: could not parse color {} = {}; ignored",
                                     entry.getKey(), entry.getValue());
                         }
                     }
@@ -206,14 +207,14 @@ public final class EPCANoteBookmarkColors {
                 }
             }
         } catch (Exception e) {
-            LOGGER.warn("[epca] 书签颜色配置解析失败，使用默认颜色: {}", e.toString());
+            LOGGER.warn("[epca] failed to parse bookmark color config; using defaults: {}", e.toString());
             resetToFallback();
             return;
         }
 
         topColor = resolve(topName, palette, FALLBACK_TOP, "top");
         leftColor = resolve(leftName, palette, FALLBACK_LEFT, "left");
-        LOGGER.info("[epca] 书签颜色: top=#{}, left=#{}",
+        LOGGER.info("[epca] bookmark colors: top=#{}, left=#{}",
                 String.format("%06X", topColor), String.format("%06X", leftColor));
     }
 
@@ -239,14 +240,14 @@ public final class EPCANoteBookmarkColors {
             if (parsed >= 0) {
                 return parsed;
             }
-            LOGGER.warn("[epca] 书签颜色配置: bookmarks.{} 的 \"{}\" 不是合法的 #RRGGBB，回退到默认色", which, trimmed);
+            LOGGER.warn("[epca] bookmark colors: bookmarks.{} value \"{}\" is not a valid #RRGGBB; using default", which, trimmed);
             return fallback;
         }
         Integer color = palette.get(trimmed.toLowerCase(Locale.ROOT));
         if (color != null) {
             return color;
         }
-        LOGGER.warn("[epca] 书签颜色配置: bookmarks.{} 引用了未知颜色名 \"{}\"，回退到默认色", which, trimmed);
+        LOGGER.warn("[epca] bookmark colors: bookmarks.{} references unknown color name \"{}\"; using default", which, trimmed);
         return fallback;
     }
 
@@ -281,7 +282,7 @@ public final class EPCANoteBookmarkColors {
 
     private static void writeDefaultFile(Path path) throws Exception {
         JsonObject root = new JsonObject();
-        root.addProperty("_comment", "书签颜色: bookmarks.top / bookmarks.left 填颜色名或 #RRGGBB，可用的颜色名见下方 colors 表");
+        root.addProperty("_comment", "Bookmark colors: bookmarks.top / bookmarks.left accept a color name or #RRGGBB; available names are in the colors table below");
 
         JsonObject bookmarks = new JsonObject();
         bookmarks.addProperty("top", DEFAULT_TOP_NAME);
@@ -301,7 +302,7 @@ public final class EPCANoteBookmarkColors {
         try (Writer writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
             GSON.toJson(root, writer);
         }
-        LOGGER.info("[epca] 已生成书签颜色配置文件: {}", path);
+        LOGGER.info("[epca] generated bookmark color config: {}", path);
     }
 
     public static String toHex(int rgb) {

@@ -1,6 +1,5 @@
 package org.tdddd.epca.impl.overworld.registry.entities.entity.onesent;
 
-
 import net.minecraft.core.BlockPos;
 import org.tdddd.epca.impl.events.ParasiteEvents;
 import net.minecraft.core.Direction;
@@ -1224,19 +1223,10 @@ public class Ripper extends PathfinderMob implements GeoEntity, Enemy {
         return super.canRide(entity);
     }
 
-    @Override
-    public void die(DamageSource source) {
-        super.die(source);
-    }
-
         public void onKillEntity(LivingEntity killedEntity) {
         if (!this.level().isClientSide) {
             ParasiteEvents.onKillEntity(this, killedEntity);
         }
-    }
-
-        public boolean canPassThroughInfestedLeaves() {
-        return true;
     }
 
     @Override

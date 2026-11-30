@@ -29,7 +29,7 @@ public record OrganStatDefaults(
         public String display() {
             if (tag != null && !tag.isBlank()) return "#" + stripHash(tag);
             if (typeId != null) return typeId.toString();
-            return "其余伤害";
+            return "fallback";
         }
     }
 

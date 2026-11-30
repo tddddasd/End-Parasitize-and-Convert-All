@@ -56,8 +56,6 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.GoToBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PlaceBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
 import org.tdddd.yawning_neko_api.damages.ModDamageTypes;
-import org.tdddd.yawning_neko_api.data.DamageAdaptation;
-import org.tdddd.yawning_neko_api.data.DamageAdaptationConfig;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
@@ -1449,21 +1447,7 @@ this.discard();
             return;
         }
 
-        DamageAdaptationConfig config = DamageAdaptation.getEntityConfig(this);
-        if (config != null) {
-            int minKills = 0;
-            if (minKills > 0) {
-                int currentDeaths = 0;
-                if (false) {
-                    ;
-
-                    this.deathTime = 0;
-                    this.setHealth(this.getMaxHealth());
-                    this.clearFire();
-                    return;
-                }
-            }
-        }
+        
 
         if (this.isOnFire()) {
 

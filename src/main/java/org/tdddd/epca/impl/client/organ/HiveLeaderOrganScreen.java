@@ -1351,11 +1351,11 @@ public class HiveLeaderOrganScreen extends Screen {
 
     protected String layoutDebugInfo() {
         return "scale=" + this.layoutScale
-                + " 面板=" + panelLeft() + "," + panelTop() + " " + panelScreenWidth() + "x" + panelScreenHeight()
-                + " 窗口=" + this.width + "x" + this.height
-                + " 模型=" + this.modelSize + " 密集=" + (this.compactLayout ? "是" : "否")
-                + " 行数=" + readoutLineLimit() + "/" + damageLineLimit()
-                + " 紫块=" + rectText(this.statsBlock) + " 绿块=" + rectText(this.damageBlock);
+                + " panel=" + panelLeft() + "," + panelTop() + " " + panelScreenWidth() + "x" + panelScreenHeight()
+                + " window=" + this.width + "x" + this.height
+                + " model=" + this.modelSize + " compact=" + (this.compactLayout ? "yes" : "no")
+                + " lines=" + readoutLineLimit() + "/" + damageLineLimit()
+                + " purple=" + rectText(this.statsBlock) + " damage=" + rectText(this.damageBlock);
     }
 
     private static String rectText(Rect rect) {

@@ -127,10 +127,6 @@ public class ReshapeYelloweye extends PathfinderMob implements GeoEntity, Enemy 
         this.setNoGravity(true);
     }
 
-        public boolean canPassThroughInfestedLeaves() {
-        return true;
-    }
-
     public static AttributeSupplier setAttributes() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 40.0D)

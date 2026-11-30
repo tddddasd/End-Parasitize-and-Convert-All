@@ -171,7 +171,7 @@ public final class EPCANoteDetailCosts {
             }
         }
         if (parsed.isEmpty()) {
-            epca.LOGGER.warn("[epca] 笔记消耗表 {} 读取失败或为空，全部条目回退到默认消耗", FILE_PATH);
+            epca.LOGGER.warn("[epca] note cost table {} could not be read or is empty; all entries use default costs", FILE_PATH);
         }
         defaults = fallback.isEmpty() ? List.of(new Cost(FALLBACK_ITEM, FALLBACK_COUNT)) : List.copyOf(fallback);
         table = Collections.unmodifiableMap(parsed);

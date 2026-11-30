@@ -50,7 +50,8 @@ public class BeckonPlacementHandler {
 
             int points = BiomassManager.getBiomassPoints(player);
             if (points < BECKON_COST) {
-                player.displayClientMessage(Component.literal("需" + BECKON_COST + "生物质点数"), true);
+                player.displayClientMessage(Component.translatable(
+                        "epca.beckon.need_biomass", BECKON_COST), true);
                 return;
             }
 
@@ -73,7 +74,7 @@ public class BeckonPlacementHandler {
                     new BiomassSyncPacket(true, BiomassManager.getBiomassPoints(player)));
 
             player.getPersistentData().putLong("BeckonPlaceCooldown", now);
-            player.displayClientMessage(Component.literal("已放置召唤柱核心"), true);
+            player.displayClientMessage(Component.translatable("epca.beckon.core_placed"), true);
             event.setCanceled(true);
             return;
         }

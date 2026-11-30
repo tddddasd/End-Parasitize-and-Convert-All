@@ -247,7 +247,8 @@ public class KillStick extends Item {
         Component name = stack.getHoverName();
         if (name == null) return false;
         String str = name.getString();
-        return "Alayavijnana".equals(str) || "阿赖耶识".equals(str);
+        String localized = Component.translatable("epca.item.endless_wand.alayavijnana").getString();
+        return "Alayavijnana".equals(str) || localized.equals(str);
     }
 
     public static boolean hasAlayavijnanaItem(Player player) {

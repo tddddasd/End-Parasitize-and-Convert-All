@@ -24,10 +24,12 @@ public class HiveLeaderCommand {
                                     boolean success = HiveLeaderManager.addHiveLeader(target.getUUID());
                                     if (success) {
                                         ctx.getSource().sendSuccess(() ->
-                                                Component.literal(target.getName().getString() + " 已成为领巢者"), true);
+                                                Component.translatable("commands.epca.hiveleader.add.success",
+                                                        target.getName()), true);
                                         BiomassEventHandler.syncBiomass(target);
                                     } else {
-                                        ctx.getSource().sendFailure(Component.literal("添加失败"));
+                                        ctx.getSource().sendFailure(Component.translatable(
+                                                "commands.epca.hiveleader.add.failed"));
                                     }
                                     return success ? 1 : 0;
                                 })))
@@ -38,10 +40,12 @@ public class HiveLeaderCommand {
                                     boolean success = HiveLeaderManager.removeHiveLeader(target.getUUID());
                                     if (success) {
                                         ctx.getSource().sendSuccess(() ->
-                                                Component.literal(target.getName().getString() + " 已取消领巢者"), true);
+                                                Component.translatable("commands.epca.hiveleader.remove.success",
+                                                        target.getName()), true);
                                         BiomassEventHandler.syncBiomass(target);
                                     } else {
-                                        ctx.getSource().sendFailure(Component.literal("目标不为领巢者"));
+                                        ctx.getSource().sendFailure(Component.translatable(
+                                                "commands.epca.hiveleader.remove.failed"));
                                     }
                                     return success ? 1 : 0;
                                 })))

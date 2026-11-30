@@ -190,31 +190,16 @@ public class EPCAJadePlugin implements IWailaPlugin {
                 String damageType = data.getString("MaxDamageType");
                 float multiplier = data.getFloat("MaxMultiplier");
                 String formattedDamageType = formatDamageType(damageType);
-                String formattedMultiplier = String.format("×%.1f", multiplier);
-                tooltip.add(Component.literal("最大受击伤害类型倍率:")
-                        .append(Component.literal(formattedDamageType).withStyle(net.minecraft.ChatFormatting.WHITE))
-                        .append(Component.literal(formattedMultiplier)));
-            }
-
-            if (data.contains("MinBiomassCount")) {
-                int minBiomassCount = data.getInt("MinBiomassCount");
-                int maxMinBiomassCount = data.contains("MaxMinBiomassCount")
-                        ? data.getInt("MaxMinBiomassCount") : minBiomassCount;
-                if (false) {
-
-                    int shown = minBiomassCount;
-                    int deaths = data.contains("BiomassDeaths") ? data.getInt("BiomassDeaths") : 0;
-                    int remaining = Math.max(shown - deaths, 0);
-                    tooltip.add(tooltip.getElementHelper().smallItem(
-                            new ItemStack(net.minecraft.world.item.Items.RESPAWN_ANCHOR)));
-                    tooltip.append(Component.literal(" " + remaining + "/" + shown));
-                }
+                tooltip.add(Component.translatable("tooltip.epca.max_damage_type",
+                        Component.literal(formattedDamageType).withStyle(net.minecraft.ChatFormatting.WHITE),
+                        String.format("%.1f", multiplier)));
             }
 
             if (data.contains("BrokenAdaptationTime")) {
                 float remainingTime = data.getFloat("BrokenAdaptationTime");
                 if (remainingTime > 0) {
-                    tooltip.add(Component.literal("破适应性: " + String.format("%.1f秒", remainingTime)));
+                    tooltip.add(Component.translatable(
+                            "tooltip.epca.broken_adaptation_time", remainingTime));
                 }
             }
 
@@ -222,9 +207,7 @@ public class EPCAJadePlugin implements IWailaPlugin {
                 int current = data.getInt("CurrentAdaptLevel");
                 int max = data.getInt("MaxAdaptLevel");
                 if (max > 0) {
-                    String color = current >= max ? "§d" : "§a";
-                    tooltip.add(Component.literal("适应性等级: ")
-                            .append(Component.literal(color + current + "/" + max)));
+                    tooltip.add(Component.translatable("tooltip.epca.adaptation_level", current, max));
                 }
             }
 
@@ -233,11 +216,9 @@ public class EPCAJadePlugin implements IWailaPlugin {
                 int lastLevel = data.getInt("LastDamageAdaptLevel");
                 int maxAdapt = data.contains("MaxAdaptLevel") ? data.getInt("MaxAdaptLevel") : 0;
                 String formattedType = formatDamageType(lastDamageType);
-                String levelColor = lastLevel >= maxAdapt ? "§d" : "§a";
-                tooltip.add(Component.literal("上次伤害类型: ")
-                        .append(Component.literal(formattedType).withStyle(net.minecraft.ChatFormatting.WHITE))
-                        .append(Component.literal(" 适应等级: "))
-                        .append(Component.literal(levelColor + lastLevel + "/" + maxAdapt)));
+                tooltip.add(Component.translatable("epca.jade.last_damage_type",
+                        Component.literal(formattedType).withStyle(net.minecraft.ChatFormatting.WHITE),
+                        lastLevel, maxAdapt));
             }
         }
 
@@ -268,12 +249,6 @@ public class EPCAJadePlugin implements IWailaPlugin {
                 epcaData.putString("MaxDamageType", formatDamageTypeToString(maxDamageType));
                 epcaData.putFloat("MaxMultiplier", maxMultiplier);
             }
-
-            int minBiomassCount = 0;
-            if (false) {
-                epcaData.putInt("MinBiomassCount", minBiomassCount);
-                epcaData.putInt("BiomassDeaths", 0);
-                                            }
 
             int currentAdaptLevel = 0;
             int maxAdaptLevel = config.getMaxAdaptations();

@@ -1,6 +1,7 @@
 package org.tdddd.epca.impl.overworld.data.organ.species;
 
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -22,30 +23,28 @@ import javax.annotation.Nullable;
 public enum OrganSpecies {
 
     /** 虫染种器官：虫染肉 / 虫染骨 / 患疾心脏 / 虫染粘液球 / 虫染末影珍珠 / 影刃残片。 */
-    INFESTED("infested", "虫染"),
+    INFESTED("infested"),
 
     /** 初探种器官：鳍兽的鳍（鳍兽掉落）。 */
-    ONESENT("onesent", "初探"),
+    ONESENT("onesent"),
 
     /** 粗制种器官：怪异肉沫（残缺体 / 活肉掉落）。 */
-    POVERTY("poverty", "粗制"),
+    POVERTY("poverty"),
 
     /** 重塑种器官：重塑体肉排 / 重塑体甲壳 / 扭曲骨头 / 紧绷肌腱 / 气囊残片。 */
-    RESHAPE("reshape", "重塑"),
+    RESHAPE("reshape"),
 
     /** 连结种器官：召唤柱肉膜（召唤柱掉落），不参与四种特化判定。 */
-    LINK("link", "连结"),
+    LINK("link"),
 
     /** 未分类器官（寄体内脏等通用掉落物），不参与任何特化判定。 */
-    OTHER("other", "未分类");
+    OTHER("other");
 
     private final String id;
-    private final String displayName;
     private final TagKey<Item> itemTag;
 
-    OrganSpecies(String id, String displayName) {
+    OrganSpecies(String id) {
         this.id = id;
-        this.displayName = displayName;
         // 枚举构造期间不能引用静态常量 OTHER，改用 id 判断。
         this.itemTag = "other".equals(id)
                 ? null
@@ -57,8 +56,8 @@ public enum OrganSpecies {
         return id;
     }
 
-    public String displayName() {
-        return displayName;
+    public Component displayName() {
+        return Component.translatable("epca.organ_species." + id);
     }
 
     /** 可选的数据包标签 {@code epca:organ_species/<id>}；{@link #OTHER} 没有标签。 */

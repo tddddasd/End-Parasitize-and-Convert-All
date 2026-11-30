@@ -62,7 +62,6 @@ public final class LikeBiomeCommand {
         };
     }
 
-    /** Human readable unit coordinates: the like biome unit is a 4x4x4 block volume. */
     private static String unitLabel(BlockPos pos) {
         return LikeBiomeManager.unitCoord(pos.getX()) + ", "
                 + LikeBiomeManager.unitCoord(pos.getY()) + ", "
@@ -75,6 +74,18 @@ public final class LikeBiomeCommand {
                 + (LikeBiomeManager.unitStart(LikeBiomeManager.unitCoord(pos.getZ())));
     }
 
+    private static Component overrideLabel(boolean value) {
+        return Component.translatable(value
+                ? "commands.epca.likebiome.override"
+                : "commands.epca.likebiome.keep");
+    }
+
+    private static Component yesNo(boolean value) {
+        return Component.translatable(value
+                ? "commands.epca.common.yes"
+                : "commands.epca.common.no");
+    }
+
     private static int set(CommandContext<CommandSourceStack> ctx, boolean colors, boolean rain, int spawn) {
         CommandSourceStack source = ctx.getSource();
         ServerLevel level = source.getLevel();
@@ -82,23 +93,22 @@ public final class LikeBiomeCommand {
 
         ResourceLocation id = ResourceLocation.tryParse(StringArgumentType.getString(ctx, "biome"));
         if (id == null) {
-            source.sendFailure(Component.literal("无效的生物群系 id: " + StringArgumentType.getString(ctx, "biome")));
+            source.sendFailure(Component.translatable(
+                    "commands.epca.likebiome.invalid_id", StringArgumentType.getString(ctx, "biome")));
             return 0;
         }
 
         if (LikeBiomeManager.resolve(level, id) == null) {
-            source.sendFailure(Component.literal("生物群系不存在: " + id));
+            source.sendFailure(Component.translatable("commands.epca.likebiome.missing", id));
             return 0;
         }
 
         LikeBiomeManager.set(level, pos, new LikeBiome(id, colors, rain, spawn));
-        source.sendSuccess(() -> Component.literal(
-                "已将群系类群 " + id + " 叠加到单元 [" + unitLabel(pos) + "]（4×4×4 方块，起始 "
-                        + blockLabel(pos) + "）"
-                        + "｜颜色=" + (colors ? "覆盖" : "不覆盖")
-                        + "｜降雨=" + (rain ? "覆盖" : "不覆盖")
-                        + "｜渲染: 侵蚀阶段<" + LikeBiome.FULL_COLOR_STAGE + " 仅水色，>="
-                        + LikeBiome.FULL_COLOR_STAGE + " 水色+天空+方块"), true);
+        source.sendSuccess(() -> Component.translatable(
+                "commands.epca.likebiome.set",
+                id, unitLabel(pos), blockLabel(pos),
+                overrideLabel(colors), overrideLabel(rain),
+                LikeBiome.FULL_COLOR_STAGE, LikeBiome.FULL_COLOR_STAGE), true);
         return 1;
     }
 
@@ -110,13 +120,16 @@ public final class LikeBiomeCommand {
         LikeBiomeSavedData data = LikeBiomeSavedData.get(level);
         LikeBiome current = data.atKey(key);
         if (current == null) {
-            source.sendFailure(Component.literal("单元 [" + unitLabel(pos) + "] 没有群系类群"));
+            source.sendFailure(Component.translatable("commands.epca.likebiome.no_group", unitLabel(pos)));
             return 0;
         }
         data.set(key, current.withStage(stage));
         LikeBiomeManager.markUnitChanged(level, key);
-        source.sendSuccess(() -> Component.literal("单元 [" + unitLabel(pos) + "] 的侵蚀阶段设为 " + stage
-                + (stage >= LikeBiome.FULL_COLOR_STAGE ? "（水色+天空+方块颜色）" : "（仅水色）")), true);
+        Component mode = Component.translatable(stage >= LikeBiome.FULL_COLOR_STAGE
+                ? "commands.epca.likebiome.stage.full"
+                : "commands.epca.likebiome.stage.water");
+        source.sendSuccess(() -> Component.translatable(
+                "commands.epca.likebiome.stage_set", unitLabel(pos), stage, mode), true);
         return 1;
     }
 
@@ -128,14 +141,14 @@ public final class LikeBiomeCommand {
         LikeBiomeSavedData data = LikeBiomeSavedData.get(level);
         LikeBiome current = data.atKey(key);
         if (current == null) {
-            source.sendFailure(Component.literal("单元 [" + unitLabel(pos) + "] 没有群系类群"));
+            source.sendFailure(Component.translatable("commands.epca.likebiome.no_group", unitLabel(pos)));
             return 0;
         }
         data.set(key, current.withStage(LikeBiome.STAGE_INHERIT));
         LikeBiomeManager.markUnitChanged(level, key);
-        source.sendSuccess(() -> Component.literal(
-                "单元 [" + unitLabel(pos) + "] 的侵蚀阶段改为跟随维度阶段（当前 "
-                        + LikeBiomeManager.dimensionStage(level) + "）"), true);
+        source.sendSuccess(() -> Component.translatable(
+                "commands.epca.likebiome.stage_inherit",
+                unitLabel(pos), LikeBiomeManager.dimensionStage(level)), true);
         return 1;
     }
 
@@ -143,16 +156,17 @@ public final class LikeBiomeCommand {
         CommandSourceStack source = ctx.getSource();
         BlockPos pos = BlockPos.containing(source.getPosition());
         boolean removed = LikeBiomeManager.remove(source.getLevel(), pos);
-        source.sendSuccess(() -> Component.literal(removed
-                ? "已移除单元 [" + unitLabel(pos) + "] 的群系类群"
-                : "该单元没有群系类群"), false);
+        source.sendSuccess(() -> Component.translatable(removed
+                ? "commands.epca.likebiome.removed"
+                : "commands.epca.likebiome.remove.none", unitLabel(pos)), false);
         return removed ? 1 : 0;
     }
 
     private static int removeAll(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
         int count = LikeBiomeManager.removeAll(source.getLevel());
-        source.sendSuccess(() -> Component.literal("已移除该维度全部群系类群，共 " + count + " 个单元"), true);
+        source.sendSuccess(() -> Component.translatable(
+                "commands.epca.likebiome.remove_all", count), true);
         return count;
     }
 
@@ -166,18 +180,24 @@ public final class LikeBiomeCommand {
         String realBiome = level.getBiome(pos).unwrapKey()
                 .map(k -> k.location().toString()).orElse("?");
         int dimensionStage = LikeBiomeManager.dimensionStage(level);
-        String stageText = like == null ? "-" : (like.hasExplicitStage()
-                ? like.erosionStage() + "（固定）"
-                : dimensionStage + "（跟随维度）");
+        Component stageText;
+        if (like == null) {
+            stageText = Component.literal("-");
+        } else if (like.hasExplicitStage()) {
+            stageText = Component.translatable(
+                    "commands.epca.likebiome.stage.fixed", like.erosionStage());
+        } else {
+            stageText = Component.translatable(
+                    "commands.epca.likebiome.stage.inherit", dimensionStage);
+        }
+        Component group = like == null
+                ? Component.translatable("commands.epca.likebiome.none")
+                : Component.literal(like.biomeId().toString());
         boolean infested = Boolean.TRUE.equals(LikeBiomeManager.unitHasInfestedBlock(level, key));
-        source.sendSuccess(() -> Component.literal(
-                "原群系: " + realBiome
-                        + "｜群系类群: " + (like == null ? "无" : like.biomeId().toString())
-                        + "｜单元: [" + unitLabel(pos) + "] 4×4×4"
-                        + "｜侵蚀阶段: " + stageText
-                        + "｜单元内含感染方块: " + (infested ? "是" : "否")
-                        + "｜自动管理: " + (data.isManaged(key) ? "是" : "否")
-                        + "｜该维度群系类群单元数: " + data.size()), false);
+        source.sendSuccess(() -> Component.translatable(
+                "commands.epca.likebiome.info",
+                realBiome, group, unitLabel(pos), stageText,
+                yesNo(infested), yesNo(data.isManaged(key)), data.size()), false);
         return like == null ? 0 : 1;
     }
 }

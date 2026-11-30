@@ -63,7 +63,7 @@ public class ParasiteSummonCommand {
     private static int setParasite(CommandContext<CommandSourceStack> ctx, Collection<? extends Entity> entities) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         if (entities.isEmpty()) {
-            source.sendFailure(Component.literal("没有找到任何实体"));
+            source.sendFailure(Component.translatable("commands.epca.parasitesummon.no_entities"));
             return 0;
         }
 
@@ -84,7 +84,8 @@ public class ParasiteSummonCommand {
             successCount++;
         }
         int finalSuccessCount = successCount;
-        source.sendSuccess(() -> Component.literal("已为 " + finalSuccessCount + " 个实体添加Parasite标签"), true);
+        source.sendSuccess(() -> Component.translatable(
+                "commands.epca.parasitesummon.set.success", finalSuccessCount), true);
         return successCount;
     }
 
@@ -94,12 +95,14 @@ public class ParasiteSummonCommand {
 
         ResourceLocation entityId = ResourceLocation.tryParse(entityTypeStr);
         if (entityId == null || !ForgeRegistries.ENTITY_TYPES.containsKey(entityId)) {
-            source.sendFailure(Component.literal("未知实体类型: " + entityTypeStr));
+            source.sendFailure(Component.translatable(
+                    "commands.epca.parasitesummon.unknown_type", entityTypeStr));
             return 0;
         }
         EntityType<?> entityType = ForgeRegistries.ENTITY_TYPES.getValue(entityId);
         if (entityType == null) {
-            source.sendFailure(Component.literal("无法获取实体类型: " + entityTypeStr));
+            source.sendFailure(Component.translatable(
+                    "commands.epca.parasitesummon.unresolved_type", entityTypeStr));
             return 0;
         }
 
@@ -112,14 +115,16 @@ public class ParasiteSummonCommand {
             try {
                 userNbt = TagParser.parseTag(nbtString);
             } catch (CommandSyntaxException e) {
-                source.sendFailure(Component.literal("NBT解析错误: " + e.getMessage()));
+                source.sendFailure(Component.translatable(
+                        "commands.epca.parasitesummon.nbt_error", String.valueOf(e.getMessage())));
                 return 0;
             }
         }
 
         Entity entity = entityType.create(level);
         if (entity == null) {
-            source.sendFailure(Component.literal("无法生成实体: " + entityTypeStr));
+            source.sendFailure(Component.translatable(
+                    "commands.epca.parasitesummon.create_failed", entityTypeStr));
             return 0;
         }
 
@@ -130,7 +135,9 @@ public class ParasiteSummonCommand {
 
         level.addFreshEntity(entity);
         Vec3 finalSpawnPos = spawnPos;
-        source.sendSuccess(() -> Component.literal("已生成实体: " + entityTypeStr + " 在 " + finalSpawnPos.x + " " + finalSpawnPos.y + " " + finalSpawnPos.z), true);
+        source.sendSuccess(() -> Component.translatable(
+                "commands.epca.parasitesummon.summoned",
+                entityTypeStr, finalSpawnPos.x, finalSpawnPos.y, finalSpawnPos.z), true);
         return 1;
     }
 }

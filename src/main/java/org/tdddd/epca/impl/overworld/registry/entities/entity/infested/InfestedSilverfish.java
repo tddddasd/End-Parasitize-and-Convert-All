@@ -228,21 +228,6 @@ public class InfestedSilverfish extends InfestedMob implements GeoEntity, Enemy 
     }
 
     @Override
-    public void die(DamageSource source) {
-        super.die(source);
-    }
-
-    @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-    }
-
-    @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-    }
-
-    @Override
     protected boolean isAffectedByFluids() {
         return true;
     }

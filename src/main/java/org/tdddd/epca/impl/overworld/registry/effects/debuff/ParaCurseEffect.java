@@ -508,7 +508,7 @@ public class ParaCurseEffect extends MobEffect implements RemovableEffect {
             } catch (Exception e) {
                 // 不再静默吞掉：转化失败要能在日志里看到（以前这里空的 catch 让“某某生物不转化”无从排查）
                 org.tdddd.epca.impl.epca.LOGGER.error(
-                        "[epca] 转化 " + entity.getType() + " -> " + target + " 失败", e);
+                        "[epca] failed to convert " + entity.getType() + " -> " + target, e);
             }
         }
     }

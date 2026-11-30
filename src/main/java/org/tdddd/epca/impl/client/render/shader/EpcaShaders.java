@@ -37,7 +37,7 @@ public final class EpcaShaders {
                         corruptionIntensityUniform = shader.getUniform("intensity");
                         corruptionTintUniform = shader.getUniform("tint");
                         corruptionSplitUniform = shader.getUniform("splitStrength");
-                        epca.LOGGER.info("[epca-render] 崩坏着色器已加载 (intensity={}, tint={}, splitStrength={})",
+                        epca.LOGGER.info("[epca-render] corruption shader loaded (intensity={}, tint={}, splitStrength={})",
                                 corruptionIntensityUniform != null,
                                 corruptionTintUniform != null,
                                 corruptionSplitUniform != null);
@@ -45,7 +45,7 @@ public final class EpcaShaders {
             );
         } catch (IOException e) {
             throw new RuntimeException(
-                    "EPCA: 加载崩坏着色器失败，请检查 assets/" + epca.MODID + "/shaders/core/corruption.*", e);
+                    "EPCA: failed to load the corruption shader; check assets/" + epca.MODID + "/shaders/core/corruption.*", e);
         }
     }
 

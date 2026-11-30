@@ -211,22 +211,26 @@ public class EvolutionManager {
         return Math.min(Math.max(points, MIN_EVOLUTION_POINTS), MAX_EVOLUTION_POINTS);
     }
 
-    private static boolean isTwilightForestDimension(ServerLevel level) {
+    private static boolean isTwilightForestDimension(Level level) {
         return isTwilightForestInstalled() &&
                 level.dimension().location().toString().equals("twilightforest:twilight_forest");
     }
 
-    public String getDimensionName() {
+    public Component getDimensionName() {
+        return getDimensionName(level);
+    }
+
+    public static Component getDimensionName(Level level) {
         if (level.dimension().equals(Level.OVERWORLD)) {
-            return "主世界";
+            return Component.translatable("commands.epca.evolution.dimension.overworld");
         } else if (level.dimension().equals(Level.NETHER)) {
-            return "下界";
+            return Component.translatable("commands.epca.evolution.dimension.nether");
         } else if (level.dimension().equals(Level.END)) {
-            return "末地";
-        }else if (isTwilightForestDimension(level)) {
-            return "暮色森林";
+            return Component.translatable("commands.epca.evolution.dimension.end");
+        } else if (isTwilightForestDimension(level)) {
+            return Component.translatable("commands.epca.evolution.dimension.twilight_forest");
         }
-        return level.dimension().location().toString();
+        return Component.literal(level.dimension().location().toString());
     }
 
     public static EvolutionManager forDimension(ServerLevel level) {

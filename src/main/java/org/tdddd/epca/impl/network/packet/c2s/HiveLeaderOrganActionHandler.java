@@ -199,7 +199,7 @@ public final class HiveLeaderOrganActionHandler {
         if (!canModify(player, data, slot, group, true)) return;
         if (!HiveLeaderOrganData.acceptsItem(carried)) {
             player.displayClientMessage(
-                    Component.literal("这个槽位只能放入「器官部位」标签的物品"), true);
+                    Component.translatable("epca.organ_gui.error.organ_only"), true);
             return;
         }
 
@@ -250,7 +250,7 @@ public final class HiveLeaderOrganActionHandler {
         if (!canModify(player, data, slot, group, true)) return;
         if (!HiveLeaderOrganData.acceptsItem(carried)) {
             player.displayClientMessage(
-                    Component.literal("这个槽位只能放入「器官部位」标签的物品"), true);
+                    Component.translatable("epca.organ_gui.error.organ_only"), true);
             return;
         }
 
@@ -287,11 +287,11 @@ public final class HiveLeaderOrganActionHandler {
             if (HiveLeaderOrganGate.canModifySlot(player, data, slot)) {
                 return true;
             }
-            player.displayClientMessage(Component.literal(group == OrganSlotGroup.TORSO_INNER
-                    ? "7×7×7 格内需要任意召唤柱才能修改躯干内部槽"
+            player.displayClientMessage(Component.translatable(group == OrganSlotGroup.TORSO_INNER
+                    ? "epca.organ_gui.error.torso_inner_requires_beckon"
                     : group == OrganSlotGroup.HEAD_INNER
-                    ? "7×7×7 格内需要二阶召唤柱才能修改头部内部槽"
-                    : "需要召唤柱才能修改该内部槽"), true);
+                    ? "epca.organ_gui.error.head_inner_requires_stage_ii"
+                    : "epca.organ_gui.error.inner_requires_beckon"), true);
             return false;
         }
 
@@ -313,9 +313,9 @@ public final class HiveLeaderOrganActionHandler {
             OrganSlotUnlock.sendFailure(player, result);
             return false;
         }
-        player.displayClientMessage(Component.literal(
-                group.displayName() + "槽已解锁（-" + result.cost()
-                        + " 生物质，剩余 " + result.remainingPoints() + "）"), true);
+        player.displayClientMessage(Component.translatable(
+                "epca.organ_gui.unlock.success",
+                group.displayName(), result.cost(), result.remainingPoints()), true);
         return true;
     }
 

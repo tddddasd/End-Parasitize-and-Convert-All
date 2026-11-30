@@ -395,11 +395,6 @@ public class InfestedEndermite extends InfestedMob implements GeoEntity, Enemy, 
     }
 
     @Override
-    public void die(DamageSource source) {
-        super.die(source);
-    }
-
-    @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(DATA_VARIANT, InfestedEndermite.Variant.DEFAULT.ordinal());

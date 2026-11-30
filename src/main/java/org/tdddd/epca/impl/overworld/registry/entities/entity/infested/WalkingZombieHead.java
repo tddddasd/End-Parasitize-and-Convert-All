@@ -40,8 +40,6 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.PlaceBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
 import org.tdddd.epca.impl.utils.EntityHealthUtils;
 import org.tdddd.epca.impl.utils.entity.EntityBreakUtils;
-import org.tdddd.yawning_neko_api.data.DamageAdaptation;
-import org.tdddd.yawning_neko_api.data.DamageAdaptationConfig;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
@@ -342,20 +340,7 @@ public class WalkingZombieHead extends WalkingHeadEntity implements IAutoRendera
             return;
         }
 
-        DamageAdaptationConfig config = DamageAdaptation.getEntityConfig(this);
-        if (config != null) {
-            int minKills = 0;
-            if (minKills > 0) {
-                int currentDeaths = 0;
-                if (false) {
-                    ;
-                    this.deathTime = 0;
-                    this.setHealth(this.getMaxHealth());
-                    this.clearFire();
-                    return;
-                }
-            }
-        }
+        
 
         if (this.isOnFire()) {
             epcaDie(source);

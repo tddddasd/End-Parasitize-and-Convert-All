@@ -220,7 +220,7 @@ public record OrganStatSummary(
             if (fallbackDelta != 0.0D) {
                 MutableMultiplier fallback = fallbackRow(rows);
                 if (fallback == null) {
-                    rows.add(new MutableMultiplier("其余伤害", true,
+                    rows.add(new MutableMultiplier("fallback", true,
                             OrganStatDefaults.DEFAULT_OTHER_MULTIPLIER + fallbackDelta));
                 } else {
                     fallback.multiplier += fallbackDelta;
@@ -311,21 +311,6 @@ public record OrganStatSummary(
     public static final List<String> STAT_ATTRIBUTE_KEYS = List.of(
             "health", "armor", "armor_toughness", "attack_damage", "knockback_resistance",
             "movement_speed", "swim_speed", "attack_range", "block_reach");
-
-    public static String attributeDisplayName(String attributeKey) {
-        return switch (attributeKey) {
-            case "health" -> "最大生命值";
-            case "armor" -> "护甲值";
-            case "armor_toughness" -> "盔甲韧性";
-            case "attack_damage" -> "基础攻击伤害";
-            case "knockback_resistance" -> "基础击退抗性";
-            case "movement_speed" -> "移动速度";
-            case "swim_speed" -> "游泳速度";
-            case "attack_range" -> "基础攻击距离";
-            case "block_reach" -> "基础方块触及距离";
-            default -> attributeKey;
-        };
-    }
 
     private static String stripHash(String value) {
         return value.startsWith("#") ? value.substring(1) : value;

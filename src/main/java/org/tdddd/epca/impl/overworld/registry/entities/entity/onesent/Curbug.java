@@ -421,8 +421,6 @@ public class Curbug extends PathfinderMob implements IAutoRenderableEntity, IHea
         super.die(source);
     }
 
-        public boolean canPassThroughInfestedLeaves() { return true; }
-
     @Override
     public boolean startRiding(Entity vehicle, boolean force) {
         if (vehicle instanceof Boat || vehicle instanceof Minecart) return false;

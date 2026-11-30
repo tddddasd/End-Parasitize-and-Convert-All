@@ -44,10 +44,10 @@ public final class EpcaRenderClient {
         // 它只是个普通材料物品，不需要任何物品 shader，所以这里不再注册任何绑定。
         // （物品 tag 那条链路与本特效无关：ItemAndEntityTagsData 里 ender_blade_scrap 只进 epca:organ_part。）
 
-        epca.LOGGER.info("[epca-render] 物品 shader 层注册数 = {} | Iris/Oculus 已安装 = {} | 光影兼容 = {}",
+        epca.LOGGER.info("[epca-render] item shader layers = {} | Iris/Oculus installed = {} | shader compatible = {}",
                 ItemRenderRegistry.size(),
                 IrisShaderCompat.isIrisLoaded(),
-                IrisShaderCompat.isIrisLoaded() ? "已启用（自动延迟回放）" : "无需启用");
+                IrisShaderCompat.isIrisLoaded() ? "enabled (automatic delayed replay)" : "not needed");
     }
 
     public static void resetBindingGuard() {

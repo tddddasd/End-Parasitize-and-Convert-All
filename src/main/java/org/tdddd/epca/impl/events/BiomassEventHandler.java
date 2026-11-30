@@ -72,7 +72,7 @@ public class BiomassEventHandler {
         }
 
         addPointsAndSync(player, basePoints);
-        player.displayClientMessage(Component.literal("获得 " + basePoints + " 生物质点数"), true);
+        player.displayClientMessage(Component.translatable("epca.biomass.gained", basePoints), true);
 
         player.getPersistentData().putLong("LastParasiteInteract", now);
     }

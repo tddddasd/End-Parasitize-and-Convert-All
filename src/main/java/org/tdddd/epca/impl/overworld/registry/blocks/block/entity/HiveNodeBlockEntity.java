@@ -295,7 +295,7 @@ public class HiveNodeBlockEntity extends BlockEntity
             if (this.curbugCrowdCount > CURBUG_CROWD_LIMIT) {
                 // 只在重新统计时打一条 DEBUG，避免每个 tick 刷屏
                 org.tdddd.epca.impl.epca.LOGGER.debug(
-                        "[epca] 虫巢节点 {} 半径 {} 格内寄生体总数 {} > {}，暂停生成诅虫",
+                        "[epca] hive node {} has {} parasites within {} blocks (> {}); pausing curbug spawning",
                         this.worldPosition, (int) CURBUG_CROWD_RADIUS,
                         this.curbugCrowdCount, CURBUG_CROWD_LIMIT);
             }

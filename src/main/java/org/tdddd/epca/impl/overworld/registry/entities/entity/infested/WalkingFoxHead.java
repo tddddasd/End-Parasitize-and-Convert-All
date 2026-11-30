@@ -213,11 +213,6 @@ public class WalkingFoxHead extends WalkingHeadEntity implements GeoEntity, Enem
     }
 
     @Override
-    public void die(DamageSource source) {
-        super.die(source);
-    }
-
-    @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(DATA_VARIANT, Variant.DEFAULT.ordinal());

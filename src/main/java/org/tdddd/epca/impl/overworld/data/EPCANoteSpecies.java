@@ -214,7 +214,7 @@ public final class EPCANoteSpecies {
                 if (!warnedUnknown) {
                     warnedUnknown = true;
                     org.tdddd.epca.impl.epca.LOGGER.info(
-                            "[epca] 寄生体 {} 既没有种阶标签也不在 species_tiers.json 里，归入 {}",
+                            "[epca] parasite {} has no tier tag and is not in species_tiers.json; using {}",
                             entry.entityId, fallbackTier);
                 }
             }
@@ -294,7 +294,7 @@ public final class EPCANoteSpecies {
                 if (type == null) {
                     if (debug) {
                         org.tdddd.epca.impl.epca.LOGGER.debug(
-                                "[epca] 笔记可列出：刷怪蛋 {} 的 getType(null) 为 null，跳过", holder.getId());
+                                "[epca] note spawn egg {} has no type (getType(null) is null); skipped", holder.getId());
                     }
                     continue;
                 }
@@ -306,7 +306,7 @@ public final class EPCANoteSpecies {
                     // 变体蛋（例如洞穴蜘蛛蛋 -> infested_spider）会指向已收录的主条目，按规则只保留先注册的那条
                     if (debug) {
                         org.tdddd.epca.impl.epca.LOGGER.debug(
-                                "[epca] 笔记可列出：刷怪蛋 {} -> {}，该实体已被更早的刷怪蛋收录，按变体规则跳过",
+                                "[epca] note spawn egg {} -> {} skipped by variant rules (entity already listed by an earlier egg)",
                                 holder.getId(), entityId);
                     }
                     continue;
@@ -314,7 +314,7 @@ public final class EPCANoteSpecies {
                 out.put(entityId, new Entry(entityId));
                 if (debug) {
                     org.tdddd.epca.impl.epca.LOGGER.debug(
-                            "[epca] 笔记可列出：刷怪蛋 {} -> {}", holder.getId(), entityId);
+                            "[epca] note spawn egg {} -> {}", holder.getId(), entityId);
                 }
             }
         } catch (Throwable ignored) {
@@ -332,7 +332,7 @@ public final class EPCANoteSpecies {
             for (Entry entry : tier.entries) {
                 ids.add(entry.entityId);
             }
-            org.tdddd.epca.impl.epca.LOGGER.debug("[epca] 笔记种阶 {}（child_tab={}）共 {} 条：{}",
+            org.tdddd.epca.impl.epca.LOGGER.debug("[epca] note tier {} (child_tab={}) has {} entries: {}",
                     tier.id, tier.childTabId, tier.entries.size(), ids);
         }
     }

@@ -91,7 +91,7 @@ public final class ArayaBgmManager {
                 Optional<Resource> resource = minecraft.getResourceManager().getResource(asset);
                 present = resource.isPresent();
                 if (!present) {
-                    epca.LOGGER.warn("[epca-araya] BGM asset missing, the 天杀 loop stays silent: {}",
+                    epca.LOGGER.warn("[epca-araya] BGM asset missing, the Tiansha loop stays silent: {}",
                             ArayaBgm.ID);
                 }
             }

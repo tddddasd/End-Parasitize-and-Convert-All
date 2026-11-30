@@ -305,11 +305,6 @@ public class WalkingDrownedHead extends WalkingHeadEntity implements GeoEntity, 
     }
 
     @Override
-    public void die(DamageSource source) {
-        super.die(source);
-    }
-
-    @Override
     public boolean canBreatheUnderwater() {
         return true;
     }

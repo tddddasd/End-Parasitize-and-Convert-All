@@ -257,7 +257,8 @@ public final class HiveLeaderSpeciesManager {
         tickSpecializationPassive(serverPlayer, state, summary, modelVisible);
 
         if (speciesChanged) {
-            sendSpeciesMessage(serverPlayer, Component.literal("特化种阶：" + state.species().displayName())
+            sendSpeciesMessage(serverPlayer, Component.translatable(
+                            "epca.species.message.changed", state.species().displayName())
                     .withStyle(ChatFormatting.LIGHT_PURPLE));
         }
 
@@ -622,8 +623,8 @@ public final class HiveLeaderSpeciesManager {
 
         if (kills < RESHAPE_EVOLVE_KILLS) {
             if (kills % 5 == 0) {
-                player.displayClientMessage(Component.literal(
-                        "进化进度：" + kills + "/" + RESHAPE_EVOLVE_KILLS + " 击杀"), true);
+                player.displayClientMessage(Component.translatable(
+                        "epca.species.evolve.progress", kills, RESHAPE_EVOLVE_KILLS), true);
             }
             return;
         }
@@ -635,9 +636,9 @@ public final class HiveLeaderSpeciesManager {
         int points = BiomassManager.getBiomassPoints(player);
         if (points < RESHAPE_EVOLVE_BIOMASS_COST) {
             if (state.kills() == RESHAPE_EVOLVE_KILLS || state.kills() % 5 == 0) {
-                player.displayClientMessage(Component.literal(
-                                "生物质不足：进化为重塑种需要 " + RESHAPE_EVOLVE_BIOMASS_COST
-                                        + "，当前 " + points)
+                player.displayClientMessage(Component.translatable(
+                                "epca.species.evolve.not_enough_biomass",
+                                RESHAPE_EVOLVE_BIOMASS_COST, points)
                         .withStyle(ChatFormatting.RED), false);
             }
             return;
@@ -651,8 +652,8 @@ public final class HiveLeaderSpeciesManager {
         state.setKills(0);
         state.save(player);
 
-        player.displayClientMessage(Component.literal(
-                        "进化完成：重塑种（消耗 " + RESHAPE_EVOLVE_BIOMASS_COST + " 生物质）")
+        player.displayClientMessage(Component.translatable(
+                        "epca.species.evolve.complete", RESHAPE_EVOLVE_BIOMASS_COST)
                 .withStyle(ChatFormatting.LIGHT_PURPLE), false);
 
         if (player.level() instanceof ServerLevel level) {
@@ -727,7 +728,7 @@ public final class HiveLeaderSpeciesManager {
     /** 初探种：15 生物质把准星指向的裂兽变成虫巢节点。 */
     private static void convertRipper(ServerPlayer player) {
         if (state(player).species() != HiveLeaderSpecies.ONESENT) {
-            player.displayClientMessage(Component.literal("只有初探种可以使用裂兽转化")
+            player.displayClientMessage(Component.translatable("epca.species.convert.only_onesent")
                     .withStyle(ChatFormatting.RED), false);
             return;
         }
@@ -735,7 +736,7 @@ public final class HiveLeaderSpeciesManager {
 
         Ripper ripper = pickRipper(player);
         if (ripper == null) {
-            player.displayClientMessage(Component.literal("准星没有指向裂兽")
+            player.displayClientMessage(Component.translatable("epca.species.convert.no_target")
                     .withStyle(ChatFormatting.RED), false);
             return;
         }
@@ -743,15 +744,16 @@ public final class HiveLeaderSpeciesManager {
 
         int points = BiomassManager.getBiomassPoints(player);
         if (points < CONVERT_RIPPER_BIOMASS_COST) {
-            player.displayClientMessage(Component.literal(
-                            "生物质不足：转化裂兽需要 " + CONVERT_RIPPER_BIOMASS_COST + "，当前 " + points)
+            player.displayClientMessage(Component.translatable(
+                            "epca.species.convert.not_enough_biomass",
+                            CONVERT_RIPPER_BIOMASS_COST, points)
                     .withStyle(ChatFormatting.RED), false);
             return;
         }
 
         BlockPos pos = ripper.blockPosition();
         if (!HiveNodeRules.canCreateNaturalNode(level, pos)) {
-            player.displayClientMessage(Component.literal("该区块的虫巢节点已达上限")
+            player.displayClientMessage(Component.translatable("epca.species.convert.node_limit")
                     .withStyle(ChatFormatting.RED), false);
             return;
         }
@@ -767,15 +769,15 @@ public final class HiveLeaderSpeciesManager {
                 pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D,
                 16, 0.4D, 0.4D, 0.4D, 0.05D);
 
-        player.displayClientMessage(Component.literal(
-                        "裂兽 → 虫巢节点（消耗 " + CONVERT_RIPPER_BIOMASS_COST + " 生物质）")
+        player.displayClientMessage(Component.translatable(
+                        "epca.species.convert.success", CONVERT_RIPPER_BIOMASS_COST)
                 .withStyle(ChatFormatting.LIGHT_PURPLE), true);
     }
 
     /** 重塑种：3 生物质 → 15 秒力量 I / 迅捷 I / 饱和 I。 */
     private static void applyReshapeBuff(ServerPlayer player) {
         if (state(player).species() != HiveLeaderSpecies.RESHAPE) {
-            player.displayClientMessage(Component.literal("只有重塑种可以使用该增益")
+            player.displayClientMessage(Component.translatable("epca.species.buff.only_reshape")
                     .withStyle(ChatFormatting.RED), false);
             return;
         }
@@ -783,8 +785,9 @@ public final class HiveLeaderSpeciesManager {
 
         int points = BiomassManager.getBiomassPoints(player);
         if (points < RESHAPE_BUFF_BIOMASS_COST) {
-            player.displayClientMessage(Component.literal(
-                            "生物质不足：该增益需要 " + RESHAPE_BUFF_BIOMASS_COST + "，当前 " + points)
+            player.displayClientMessage(Component.translatable(
+                            "epca.species.buff.not_enough_biomass",
+                            RESHAPE_BUFF_BIOMASS_COST, points)
                     .withStyle(ChatFormatting.RED), false);
             return;
         }
@@ -800,8 +803,8 @@ public final class HiveLeaderSpeciesManager {
         player.addEffect(new MobEffectInstance(MobEffects.SATURATION,
                 RESHAPE_BUFF_DURATION_TICKS, 0, false, true, true));
 
-        player.displayClientMessage(Component.literal(
-                        "重塑增益：力量 I / 迅捷 I / 饱和 I（消耗 " + RESHAPE_BUFF_BIOMASS_COST + " 生物质）")
+        player.displayClientMessage(Component.translatable(
+                        "epca.species.buff.success", RESHAPE_BUFF_BIOMASS_COST)
                 .withStyle(ChatFormatting.LIGHT_PURPLE), true);
     }
 
@@ -862,7 +865,8 @@ public final class HiveLeaderSpeciesManager {
         HiveLeaderReshapeAdaptation.sanitize(player, state);
 
         if (resolveSpecies(player, state, counts)) {
-            sendSpeciesMessage(player, Component.literal("特化种阶：" + state.species().displayName())
+            sendSpeciesMessage(player, Component.translatable(
+                            "epca.species.message.changed", state.species().displayName())
                     .withStyle(ChatFormatting.LIGHT_PURPLE));
         }
         boolean modelVisible = OrganModelDisplay.isVisible(player);
@@ -902,11 +906,11 @@ public final class HiveLeaderSpeciesManager {
     // ===================== 调试 / 读数 =====================
 
     public static String describe(Player player) {
-        if (player == null) return "无";
+        if (player == null) return "None";
         HiveLeaderSpeciesState state = state(player);
         OrganSpeciesCounts counts = currentCounts(player);
-        return state.species().displayName() + "（击杀 " + state.kills() + "，"
-                + counts.describe() + "，最小伤害 " + state.species().minimumDamage()
-                + "，伤害适应 " + HiveLeaderReshapeAdaptation.describe(player, state) + "）";
+        return state.species().displayName().getString() + " (kills " + state.kills() + ", "
+                + counts.describe() + ", min damage " + state.species().minimumDamage()
+                + ", damage adaptation " + HiveLeaderReshapeAdaptation.describe(player, state) + ")";
     }
 }
