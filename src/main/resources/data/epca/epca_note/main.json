@@ -1,0 +1,35 @@
+{
+  "parent_tabs": [
+    {
+      "child_tabs": [
+        {
+          "content": "",
+          "id": "onesent",
+          "name": "lang:epca.tab.child.onesent"
+        },
+        {
+          "content": "",
+          "id": "infested",
+          "name": "lang:epca.tab.child.infested"
+        },
+        {
+          "content": "",
+          "id": "poverty",
+          "name": "lang:epca.tab.child.poverty"
+        },
+        {
+          "content": "",
+          "id": "reshape",
+          "name": "lang:epca.tab.child.reshape"
+        },
+        {
+          "content": "",
+          "id": "link",
+          "name": "lang:epca.tab.child.link"
+        }
+      ],
+      "id": "main_tab",
+      "name": "lang:epca.tab.parent.main_tab"
+    }
+  ]
+}

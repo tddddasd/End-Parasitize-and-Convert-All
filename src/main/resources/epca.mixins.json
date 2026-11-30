@@ -1,0 +1,51 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "org.tdddd.epca.impl.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "epca.refmap.json",
+  "mixins": [
+    "common.AbstractVillagerMixin",
+    "common.BeaconBlockEntityMixin",
+    "common.BeaconMenuAccessor",
+    "common.BeaconMenuMixin",
+    "common.CactusBlockMixin",
+    "common.EnchantmentMenuAccessor",
+    "common.EnchantmentMenuMixin",
+    "common.LightningRodBlockMixin",
+    "common.LivingEntityMixin",
+    "common.MerchantOfferMixin",
+    "common.MilkBucketItemMixin",
+    "common.MobMixin",
+    "common.ParasiteAiThrottleMixin",
+    "common.PointedDripstoneBlockMixin",
+    "common.SugarCaneBlockMixin",
+    "common.LevelRainMixin",
+    "common.LevelChunkLikeBiomeMixin"
+  ],
+  "client": [
+    "client.BiomeColorsMixin",
+    "client.BlockColorsMixin",
+    "client.CreateWorldScreenMixin",
+    "client.FogRendererDevourMixin",
+    "client.GameRendererShaderLayerMixin",
+    "client.ItemRendererShaderLayerMixin",
+    "client.ItemRendererTwitchMixin",
+    "client.LightningBoltRendererAccessor",
+    "client.LightningBoltRendererMixin",
+    "client.LivingEntityRendererTintMixin",
+    "client.LivingEntityRendererOrganFaceMixin",
+    "client.ModelPartOrganFaceMixin",
+    "client.ModelPartCubeOrganFaceMixin",
+    "client.ParasiteOcclusionMixin",
+    "client.ClientLevelSkyMixin",
+    "client.VideoSettingsScreenAccessor",
+    "client.VideoSettingsScreenMixin",
+    "client.ProjectileHitPartMixin",
+    "client.HiveRtsCameraMixin",
+    "client.HiveRtsHandMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

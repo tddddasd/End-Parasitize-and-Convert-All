@@ -1,0 +1,13 @@
+{
+  "type": "eej:soul_fire_purification",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "eej"
+    }
+  ],
+  "destroyed": true,
+  "ingredient": {
+    "item": "epca:infested_flesh"
+  }
+}

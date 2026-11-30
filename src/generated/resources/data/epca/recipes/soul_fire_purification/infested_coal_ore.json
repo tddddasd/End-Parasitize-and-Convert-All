@@ -1,0 +1,17 @@
+{
+  "type": "eej:soul_fire_purification",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "eej"
+    }
+  ],
+  "explode": {
+    "blindness_ticks": 100,
+    "fire": false,
+    "power": 4.0
+  },
+  "ingredient": {
+    "item": "epca:infested_coal_ore"
+  }
+}

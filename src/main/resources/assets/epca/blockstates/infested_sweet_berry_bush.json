@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "epca:block/infested_sweet_berry_bush_age1"
+    },
+    "age=1": {
+      "model": "epca:block/infested_sweet_berry_bush_age2"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "eej:soul_fire_purification",
+  "burn_chance": 0.7,
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "eej"
+    }
+  ],
+  "ingredient": {
+    "item": "epca:infested_flowering_leaves"
+  },
+  "results": [
+    {
+      "chance": 0.3,
+      "items": [
+        "minecraft:oak_leaves"
+      ]
+    }
+  ]
+}

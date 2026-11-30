@@ -1,0 +1,10 @@
+// 1.20.1	2026-11-28T16:51:16.9118117	Tags for minecraft:block mod id epca
+ebc89732ce220ef873603ff719e5d58217f07f07 data/minecraft/tags/blocks/fences.json
+57054807c9325959d937db99c279712ade57173b data/minecraft/tags/blocks/mineable/axe.json
+9e7b2fb76db94b11ab2f7d848c9d9334248ac907 data/minecraft/tags/blocks/mineable/hoe.json
+a557535dd6ed005c287c855ae97c989e40fc0f0e data/minecraft/tags/blocks/mineable/pickaxe.json
+ca4440643d9ca1d2adc27ba3590ed66e7a9e917b data/minecraft/tags/blocks/mineable/shovel.json
+d673766af4a38bab46044b5c98dded9b3fdbf1ae data/minecraft/tags/blocks/needs_iron_tool.json
+3afa107c822784c46a170460d775027b89379f0e data/minecraft/tags/blocks/needs_stone_tool.json
+35ee13d47a0c64c3b6c21b93e35b3fd1e047e275 data/minecraft/tags/blocks/walls.json
+ebc89732ce220ef873603ff719e5d58217f07f07 data/minecraft/tags/blocks/wooden_fences.json

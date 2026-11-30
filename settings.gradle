@@ -1,0 +1,21 @@
+pluginManagement {
+    repositories {
+        mavenLocal()
+        maven { url = "file:///G:/PCL/libraries" }
+        gradlePluginPortal()
+        maven {
+            name = 'MinecraftForge'
+            url = 'https://maven.minecraftforge.net/'
+        }
+    }
+}
+
+dependencyResolutionManagement {
+    repositories {
+        mavenLocal()
+        maven { url = "file:///G:/PCL/libraries" }
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'epca'

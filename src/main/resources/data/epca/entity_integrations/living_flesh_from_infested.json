@@ -1,0 +1,228 @@
+[
+  {
+  "entities": [
+    {
+      "entity": "epca:infested_zombie",
+      "requiredBiomassCount": 6
+    }
+  ],
+  "range": 1.0,
+  "time": 10,
+  "results": [
+    {
+      "entity": "epca:living_flesh_size0",
+      "count": 1
+    }
+  ]
+  },
+  {
+    "entities": [
+      {
+        "entity": "epca:infested_cow",
+        "requiredBiomassCount": 6
+      }
+    ],
+    "range": 1.0,
+    "time": 10,
+    "results": [
+      {
+        "entity": "epca:living_flesh_size0",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "entities": [
+      {
+        "entity": "epca:infested_drowned",
+        "requiredBiomassCount": 6
+      }
+    ],
+    "range": 1.0,
+    "time": 10,
+    "results": [
+      {
+        "entity": "epca:living_flesh_size0",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "entities": [
+      {
+        "entity": "epca:infested_husk",
+        "requiredBiomassCount": 6
+      }
+    ],
+    "range": 1.0,
+    "time": 10,
+    "results": [
+      {
+        "entity": "epca:living_flesh_size0",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "entities": [
+      {
+        "entity": "epca:infested_pig",
+        "requiredBiomassCount": 6
+      }
+    ],
+    "range": 1.0,
+    "time": 10,
+    "results": [
+      {
+        "entity": "epca:living_flesh_size0",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "entities": [
+      {
+        "entity": "epca:infested_pillager",
+        "requiredBiomassCount": 6
+      }
+    ],
+    "range": 1.0,
+    "time": 10,
+    "results": [
+      {
+        "entity": "epca:living_flesh_size0",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "entities": [
+      {
+        "entity": "epca:infested_sheep",
+        "requiredBiomassCount": 6
+      }
+    ],
+    "range": 1.0,
+    "time": 10,
+    "results": [
+      {
+        "entity": "epca:living_flesh_size0",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "entities": [
+      {
+        "entity": "epca:infested_villager",
+        "requiredBiomassCount": 6
+      }
+    ],
+    "range": 1.0,
+    "time": 10,
+    "results": [
+      {
+        "entity": "epca:living_flesh_size0",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "entities": [
+      {
+        "entity": "epca:infested_vindicator",
+        "requiredBiomassCount": 6
+      }
+    ],
+    "range": 1.0,
+    "time": 10,
+    "results": [
+      {
+        "entity": "epca:living_flesh_size0",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "entities": [
+      {
+        "entity": "epca:infested_wolf",
+        "requiredBiomassCount": 6
+      }
+    ],
+    "range": 1.0,
+    "time": 10,
+    "results": [
+      {
+        "entity": "epca:living_flesh_size0",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "entities": [
+      {
+        "entity": "epca:infested_zombie_villager",
+        "requiredBiomassCount": 6
+      }
+    ],
+    "range": 1.0,
+    "time": 10,
+    "results": [
+      {
+        "entity": "epca:living_flesh_size0",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "entities": [
+      {
+        "entity": "epca:infested_fox",
+        "requiredBiomassCount": 6
+      }
+    ],
+    "range": 1.0,
+    "time": 10,
+    "results": [
+      {
+        "entity": "epca:living_flesh_size0",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "entities": [
+      {
+        "entity": "#epca:infested_small",
+        "minCount": 7,
+        "maxCount": 7
+      }
+    ],
+    "range": 5.0,
+    "time": 100,
+    "results": [
+      {
+        "entity": "epca:living_flesh_size0",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "entities": [
+      {
+        "entity": "#epca:infested_medium",
+        "minCount": 7,
+        "maxCount": 7
+      }
+    ],
+    "range": 5.0,
+    "time": 100,
+    "results": [
+      {
+        "entity": "epca:living_flesh_size1",
+        "count": 1
+      }
+    ]
+  }
+]
