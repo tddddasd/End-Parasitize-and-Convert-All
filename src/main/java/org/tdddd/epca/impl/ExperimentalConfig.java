@@ -7,6 +7,7 @@ public final class ExperimentalConfig {
     public static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
     public static final ForgeConfigSpec SPEC;
     public static final ForgeConfigSpec.BooleanValue DISABLE_PARASITE_OCCLUSION;
+    public static final ForgeConfigSpec.BooleanValue SHOW_STUCK_ARROWS_ON_MOBS;
 
     static {
         BUILDER.comment(ConfigLayout.section("experimental", "Experimental",
@@ -16,6 +17,10 @@ public final class ExperimentalConfig {
         DISABLE_PARASITE_OCCLUSION = BUILDER
                 .comment(ConfigLayout.value("Set to false to restore line-of-sight culling for parasites. [default: true]"))
                 .define("disableParasiteOcclusion", true);
+
+        SHOW_STUCK_ARROWS_ON_MOBS = BUILDER
+                .comment(ConfigLayout.value("Show bone arrows stuck in living mobs, not just players. [default: true]"))
+                .define("showStuckArrowsOnMobs", true);
 
         BUILDER.pop();
         SPEC = BUILDER.build();

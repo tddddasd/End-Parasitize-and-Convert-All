@@ -260,8 +260,6 @@ public class InfestedSkeleton extends InfestedMob implements RangedAttackMob, IA
         double d2 = target.getZ() - worldLocatorPos.z;
         double horizontalDist = Math.sqrt(d0 * d0 + d2 * d2);
         arrow.shoot(d0, d1 + horizontalDist * 0.2D, d2, ARROW_SPEED, 0.5F);
-        arrow.setYRot(this.getYRot());
-        arrow.yRotO = this.getYRot();
 
         if (getVariant() == Variant.FIRED) {
             arrow.setRemainingFireTicks(600);

@@ -65,14 +65,33 @@ public class Ripper extends PathfinderMob implements GeoEntity, Enemy {
 
     @Override
     public boolean onClimbable() {
-        if (this.climbCooldown > 0) {
+        if (this.climbCooldown > 0 || this.isBlockedAbove()) {
             return false;
         }
-        return this.isNearWall() && this.getTarget() != null;
+        LivingEntity target = this.getTarget();
+        if (target == null) {
+            return false;
+        }
+        double dy = target.getY() - this.getY();
+        if (this.onGround()) {
+            if (dy <= 0.5D) {
+                return false;
+            }
+        } else if (dy < -1.0D) {
+            return false;
+        }
+        return this.isNearWall();
     }
 
     public boolean isClimbing() {
         return this.onClimbable();
+    }
+
+    public boolean canWallAssist() {
+        return this.climbCooldown <= 0
+                && this.getTarget() != null
+                && this.getTarget().getY() - this.getY() > 0.5D
+                && !this.isBlockedAbove();
     }
 
     @Override
@@ -83,7 +102,26 @@ public class Ripper extends PathfinderMob implements GeoEntity, Enemy {
                 this.move(MoverType.SELF, this.getDeltaMovement());
                 this.setDeltaMovement(this.getDeltaMovement().scale(0.8D));
             } else if (this.onClimbable() && !this.onGround()) {
-                this.setDeltaMovement(this.getDeltaMovement().x, 0.2, this.getDeltaMovement().z);
+                Vec3 motion = this.getDeltaMovement();
+                double pushX = motion.x;
+                double pushZ = motion.z;
+                if (this.nearWallDir != null) {
+                    pushX += this.nearWallDir.getStepX() * CLIMB_WALL_PUSH;
+                    pushZ += this.nearWallDir.getStepZ() * CLIMB_WALL_PUSH;
+                }
+                this.setDeltaMovement(pushX, CLIMB_UP_SPEED, pushZ);
+            } else if (!this.onGround()
+                    && this.nearWallDir != null
+                    && !this.isBlockedAbove()
+                    && this.getY() >= this.nearWallTopY - 0.45D
+                    && this.getY() <= this.nearWallTopY + 0.75D
+                    && this.getTarget() != null
+                    && this.getTarget().getY() - this.getY() > -0.5D) {
+                Vec3 motion = this.getDeltaMovement();
+                this.setDeltaMovement(
+                        motion.x + this.nearWallDir.getStepX() * CLIMB_WALL_PUSH,
+                        Math.max(motion.y, CLIMB_UP_SPEED),
+                        motion.z + this.nearWallDir.getStepZ() * CLIMB_WALL_PUSH);
             }
         }
         super.travel(travelVector);
@@ -119,7 +157,13 @@ public class Ripper extends PathfinderMob implements GeoEntity, Enemy {
     private int stepSoundDelay = 0;
     private int jumpCooldown = 0;
     private static final int CLIMB_COOLDOWN_TICKS = 200;
+    private static final int CLIMB_JUMP_COOLDOWN_TICKS = 20;
+    private static final double CLIMB_UP_SPEED = 0.2D;
+    private static final double CLIMB_WALL_PUSH = 0.18D;
     private int climbCooldown = 0;
+    private int climbJumpCooldown = 0;
+    private Direction nearWallDir = null;
+    private double nearWallTopY = Double.NEGATIVE_INFINITY;
 
     private static final int EVADE_NON_LEADER_MAX_RIPPER_COUNT = 3;
 
@@ -272,7 +316,6 @@ public class Ripper extends PathfinderMob implements GeoEntity, Enemy {
 
     static class ClimbTowardsTargetGoal extends Goal {
         private final Ripper ripper;
-        private BlockPos wallBase;
         private int cooldown;
 
         public ClimbTowardsTargetGoal(Ripper ripper) {
@@ -283,52 +326,47 @@ public class Ripper extends PathfinderMob implements GeoEntity, Enemy {
         @Override
         public boolean canUse() {
             LivingEntity target = ripper.getTarget();
-            if (target == null || !target.isAlive()) return false;
-            if (target.getY() - ripper.getY() < 1.5) return false;
-            if (ripper.isNearWall()) return false;
-            if (--cooldown > 0) return false;
-            cooldown = 10;
-            return findClimbableWall();
-        }
-
-        private boolean findClimbableWall() {
-            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-
-            for (int dx = -5; dx <= 5; dx++) {
-                for (int dz = -5; dz <= 5; dz++) {
-                    pos.set(ripper.blockPosition().offset(dx, 0, dz));
-                    BlockState state = ripper.level().getBlockState(pos);
-                    if (state.isSolid() && ripper.level().getBlockState(pos.above()).isAir()) {
-
-                        wallBase = pos.immutable();
-                        return true;
-                    }
-                }
+            if (target == null || !target.isAlive()) {
+                return false;
             }
-            return false;
+            if (target.getY() - ripper.getY() < 1.5D) {
+                return false;
+            }
+            if (ripper.distanceToSqr(target) < 2.25D) {
+                return false;
+            }
+            if (--cooldown > 0) {
+                return false;
+            }
+            cooldown = 10;
+            return true;
         }
 
         @Override
         public void start() {
-            if (wallBase != null) {
+            ripper.getNavigation().stop();
+        }
 
-                Vec3 targetPos = new Vec3(wallBase.getX() + 0.5, wallBase.getY(), wallBase.getZ() + 0.5);
-                ripper.getNavigation().moveTo(targetPos.x, targetPos.y, targetPos.z, 1.2);
+        @Override
+        public void tick() {
+            LivingEntity target = ripper.getTarget();
+            if (target != null) {
+                ripper.getMoveControl().setWantedPosition(
+                        target.getX(), ripper.getY(), target.getZ(), 1.2D);
             }
         }
 
         @Override
         public boolean canContinueToUse() {
-
-            return !ripper.isNearWall() &&
-                    ripper.getTarget() != null &&
-                    ripper.getTarget().isAlive() &&
-                    !ripper.getNavigation().isDone();
+            LivingEntity target = ripper.getTarget();
+            return target != null
+                    && target.isAlive()
+                    && target.getY() - ripper.getY() > -0.5D
+                    && ripper.distanceToSqr(target) > 1.0D;
         }
 
         @Override
         public void stop() {
-            wallBase = null;
             ripper.getNavigation().stop();
         }
     }
@@ -344,6 +382,23 @@ public class Ripper extends PathfinderMob implements GeoEntity, Enemy {
         if (this.climbCooldown > 0) {
             this.climbCooldown--;
         }
+        if (this.climbJumpCooldown > 0) {
+            this.climbJumpCooldown--;
+        }
+
+        if (!this.level().isClientSide
+                && this.climbJumpCooldown <= 0
+                && this.climbCooldown <= 0
+                && !this.isBlockedAbove()
+                && this.onGround()
+                && this.isNearWall()
+                && this.getTarget() != null
+                && this.getTarget().getY() - this.getY() > 0.5D) {
+            Vec3 dm = this.getDeltaMovement();
+            this.setDeltaMovement(dm.x, 0.42D, dm.z);
+            this.hasImpulse = true;
+            this.climbJumpCooldown = CLIMB_JUMP_COOLDOWN_TICKS;
+        }
 
         if (!this.level().isClientSide
                 && this.climbCooldown <= 0
@@ -351,10 +406,13 @@ public class Ripper extends PathfinderMob implements GeoEntity, Enemy {
                 && this.getTarget() != null
                 && !this.onGround()
                 && this.isBlockedAbove()) {
-            this.climbCooldown = CLIMB_COOLDOWN_TICKS;
-            Vec3 dm = this.getDeltaMovement();
-            if (dm.y > 0) {
-                this.setDeltaMovement(dm.x, 0, dm.z);
+            boolean purposefulClimb = this.getTarget().getY() - this.getY() > 0.5D;
+            if (!purposefulClimb) {
+                this.climbCooldown = CLIMB_COOLDOWN_TICKS;
+                Vec3 dm = this.getDeltaMovement();
+                if (dm.y > 0) {
+                    this.setDeltaMovement(dm.x, 0, dm.z);
+                }
             }
         }
 
@@ -1069,20 +1127,31 @@ public class Ripper extends PathfinderMob implements GeoEntity, Enemy {
 
     private boolean isNearWall() {
         AABB bb = this.getBoundingBox();
-        AABB expanded = bb.inflate(0.05);
+        AABB expanded = bb.inflate(0.25D, 0.0D, 0.25D);
+        BlockPos base = this.blockPosition();
 
         for (Direction dir : Direction.Plane.HORIZONTAL) {
-            BlockPos neighbor = this.blockPosition().relative(dir);
-            BlockState state = this.level().getBlockState(neighbor);
-            if (state.isSolid()) {
+            for (int dy = 0; dy <= 1; dy++) {
+                BlockPos neighbor = base.relative(dir).above(dy);
+                BlockState state = this.level().getBlockState(neighbor);
+                if (!state.isSolid()) {
+                    continue;
+                }
                 VoxelShape shape = state.getCollisionShape(this.level(), neighbor);
-                if (!shape.isEmpty()) {
-                    AABB wallBox = shape.bounds().move(neighbor.getX(), neighbor.getY(), neighbor.getZ());
-                    if (expanded.intersects(wallBox)) {
-                        return true;
-                    }
+                if (shape.isEmpty()) {
+                    continue;
+                }
+                AABB wallBox = shape.bounds().move(neighbor.getX(), neighbor.getY(), neighbor.getZ());
+                if (expanded.intersects(wallBox)) {
+                    this.nearWallDir = dir;
+                    this.nearWallTopY = neighbor.getY() + 1.0D;
+                    return true;
                 }
             }
+        }
+        if (this.onGround()) {
+            this.nearWallDir = null;
+            this.nearWallTopY = Double.NEGATIVE_INFINITY;
         }
         return false;
     }
@@ -1097,14 +1166,12 @@ public class Ripper extends PathfinderMob implements GeoEntity, Enemy {
             boolean isMoving = event.isMoving();
             if (isLeaping()) {
                 event.getController().setAnimation(RawAnimation.begin().thenLoop("pounce_flying"));
+            } else if (this.isClimbing()) {
+                event.getController().setAnimation(RawAnimation.begin().thenLoop("climb"));
+            } else if (isMoving) {
+                event.getController().setAnimation(RawAnimation.begin().thenLoop("walk"));
             } else {
-                if (isMoving) {
-                    event.getController().setAnimation(RawAnimation.begin().thenLoop("walk"));
-                } else if (this.isNearWall() && !this.onGround()) {
-                    event.getController().setAnimation(RawAnimation.begin().thenLoop("climb"));
-                } else {
-                    event.getController().setAnimation(RawAnimation.begin().thenLoop("idle"));
-                }
+                event.getController().setAnimation(RawAnimation.begin().thenLoop("idle"));
             }
             return PlayState.CONTINUE;
         });

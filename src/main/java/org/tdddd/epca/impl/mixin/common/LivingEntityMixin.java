@@ -1,11 +1,13 @@
 package org.tdddd.epca.impl.mixin.common;
 
 import net.minecraft.core.BlockPos;
+import org.spongepowered.asm.mixin.Unique;
 import org.tdddd.epca.impl.events.ParasiteEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -20,19 +22,30 @@ import org.tdddd.epca.impl.ModConfig;
 import org.tdddd.epca.impl.overworld.difficulty.DifficultyEffects;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
 import org.tdddd.epca.impl.overworld.registry.blocks.block.*;
+import org.tdddd.epca.impl.overworld.registry.entities.entity.onesent.Ripper;
 import org.tdddd.epca.impl.overworld.registry.items.item.KillStick;
 import org.tdddd.epca.impl.utils.ShieldProtectionHelper;
+import org.tdddd.epca.impl.utils.entity.StuckArrowData;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
-    private static final ThreadLocal<Boolean> applyingCustomParaCurse = ThreadLocal.withInitial(() -> false);
+    @Unique
+    private static final ThreadLocal<Boolean> epca$applyingCustomParaCurse = ThreadLocal.withInitial(() -> false);
+
+    @Inject(method = "defineSynchedData", at = @At("TAIL"))
+    private void onDefineSynchedData(CallbackInfo ci) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        if (!self.getEntityData().hasItem(StuckArrowData.BONE_ARROWS)) {
+            self.getEntityData().define(StuckArrowData.BONE_ARROWS, 0);
+        }
+    }
 
     @Inject(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;)Z",
             at = @At("HEAD"),
             cancellable = true)
     private void onAddEffect(MobEffectInstance effectInstance, CallbackInfoReturnable<Boolean> cir) {
 
-        if (applyingCustomParaCurse.get()) {
+        if (epca$applyingCustomParaCurse.get()) {
             return;
         }
 
@@ -51,7 +64,7 @@ public abstract class LivingEntityMixin {
         if (level.isClientSide()) return;
 
         // 创造 / 旁观模式玩家完全豁免「虫咒缚身」
-        if (self instanceof Player player && isCreativeOrSpectator(player)) {
+        if (self instanceof Player player && epca$isCreativeOrSpectator(player)) {
             cir.setReturnValue(false);
             cir.cancel();
             return;
@@ -69,7 +82,7 @@ public abstract class LivingEntityMixin {
             self.removeEffect(ModEffects.PARA_CURSE.get());
         }
 
-        applyingCustomParaCurse.set(true);
+        epca$applyingCustomParaCurse.set(true);
         try {
 
             MobEffectInstance customParaCurse = new MobEffectInstance(
@@ -82,7 +95,7 @@ public abstract class LivingEntityMixin {
 
             self.getPersistentData().putBoolean("PARA_CURSE", true);
         } finally {
-            applyingCustomParaCurse.set(false);
+            epca$applyingCustomParaCurse.set(false);
         }
     }
 
@@ -91,7 +104,7 @@ public abstract class LivingEntityMixin {
             cancellable = true)
     private void onAddEffectWithSource(MobEffectInstance effectInstance, Entity source, CallbackInfoReturnable<Boolean> cir) {
 
-        if (applyingCustomParaCurse.get()) {
+        if (epca$applyingCustomParaCurse.get()) {
             return;
         }
 
@@ -110,7 +123,7 @@ public abstract class LivingEntityMixin {
         if (level.isClientSide()) return;
 
         // 创造 / 旁观模式玩家完全豁免「虫咒缚身」
-        if (self instanceof Player player && isCreativeOrSpectator(player)) {
+        if (self instanceof Player player && epca$isCreativeOrSpectator(player)) {
             cir.setReturnValue(false);
             cir.cancel();
             return;
@@ -128,7 +141,7 @@ public abstract class LivingEntityMixin {
             self.removeEffect(ModEffects.PARA_CURSE.get());
         }
 
-        applyingCustomParaCurse.set(true);
+        epca$applyingCustomParaCurse.set(true);
         try {
             MobEffectInstance customParaCurse = new MobEffectInstance(
                     ModEffects.PARA_CURSE.get(),
@@ -139,7 +152,7 @@ public abstract class LivingEntityMixin {
             self.addEffect(customParaCurse);
             self.getPersistentData().putBoolean("PARA_CURSE", true);
         } finally {
-            applyingCustomParaCurse.set(false);
+            epca$applyingCustomParaCurse.set(false);
         }
     }
 
@@ -147,15 +160,16 @@ public abstract class LivingEntityMixin {
      * 创造模式与旁观模式玩家不受「虫咒缚身」影响。
      */
     @org.spongepowered.asm.mixin.Unique
-    private static boolean isCreativeOrSpectator(Player player) {
+    private static boolean epca$isCreativeOrSpectator(Player player) {
         return player.isCreative() || player.isSpectator();
     }
 
-    private static final ThreadLocal<Boolean> processingSetHealth = ThreadLocal.withInitial(() -> false);
+    @Unique
+    private static final ThreadLocal<Boolean> epca$processingSetHealth = ThreadLocal.withInitial(() -> false);
 
     @Inject(method = "setHealth", at = @At("HEAD"), cancellable = true)
     private void onSetHealth(float newHealth, CallbackInfo ci) {
-        if (processingSetHealth.get()) return;
+        if (epca$processingSetHealth.get()) return;
 
         LivingEntity self = (LivingEntity) (Object) this;
         float oldHealth = self.getHealth();
@@ -163,19 +177,18 @@ public abstract class LivingEntityMixin {
         if (newHealth < oldHealth) {
             float damage = oldHealth - newHealth;
 
-            if (self instanceof Player) {
-                Player player = (Player) self;
+            if (self instanceof Player player) {
                 if (KillStick.hasAlayavijnanaItem(player)) {
                     LivingEntity target = KillStick.findLowestHealthEntity(player, 8.0);
                     if (target != null) {
 
                         target.hurt(player.damageSources().generic(), damage);
 
-                        processingSetHealth.set(true);
+                        epca$processingSetHealth.set(true);
                         try {
                             self.setHealth(oldHealth);
                         } finally {
-                            processingSetHealth.set(false);
+                            epca$processingSetHealth.set(false);
                         }
                         ci.cancel();
                         return;
@@ -191,33 +204,33 @@ public abstract class LivingEntityMixin {
             float remainingDamage = ShieldProtectionHelper.applyShieldPool(self, damage);
             if (remainingDamage <= 0) {
 
-                processingSetHealth.set(true);
+                epca$processingSetHealth.set(true);
                 try {
                     self.setHealth(oldHealth);
                 } finally {
-                    processingSetHealth.set(false);
+                    epca$processingSetHealth.set(false);
                 }
                 ci.cancel();
                 return;
             } else if (remainingDamage < damage) {
 
                 float actualNewHealth = oldHealth - remainingDamage;
-                processingSetHealth.set(true);
+                epca$processingSetHealth.set(true);
                 try {
                     self.setHealth(actualNewHealth);
                 } finally {
-                    processingSetHealth.set(false);
+                    epca$processingSetHealth.set(false);
                 }
                 ci.cancel();
                 return;
             } else {
 
-                processingSetHealth.set(true);
+                epca$processingSetHealth.set(true);
                 try {
 
                     self.setHealth(newHealth);
                 } finally {
-                    processingSetHealth.set(false);
+                    epca$processingSetHealth.set(false);
                 }
                 ci.cancel();
                 return;
@@ -225,22 +238,44 @@ public abstract class LivingEntityMixin {
         }
     }
 
-    private static boolean isClimbableWall(BlockState state) {
+    @Unique
+    private static boolean epca$hasSolidAbove(LivingEntity entity) {
+        AABB bb = entity.getBoundingBox();
+        int blockY = Mth.ceil(bb.maxY);
+        int minX = Mth.floor(bb.minX + 0.01);
+        int maxX = Mth.floor(bb.maxX - 0.01);
+        int minZ = Mth.floor(bb.minZ + 0.01);
+        int maxZ = Mth.floor(bb.maxZ - 0.01);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+
+        for (int x = minX; x <= maxX; x++) {
+            for (int z = minZ; z <= maxZ; z++) {
+                pos.set(x, blockY, z);
+                BlockState state = entity.level().getBlockState(pos);
+                if (state.isSolid() && !state.getCollisionShape(entity.level(), pos).isEmpty()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    @Unique
+    private static boolean epca$isClimbableWall(BlockState state) {
         Block block = state.getBlock();
 
-        if (block instanceof InfestedSandstoneWall || block instanceof InfestedStoneWall ||
+        return block instanceof InfestedSandstoneWall || block instanceof InfestedStoneWall ||
                 block instanceof InfestedStoneBricksWall || block instanceof InfestedCobblestoneWall ||
-                block instanceof InfestedPlanksFence) {
-            return true;
-        }
-
-        return false;
+                block instanceof InfestedPlanksFence;
     }
 
     @Inject(method = "aiStep", at = @At("TAIL"))
     private void onAiStep(CallbackInfo ci) {
         LivingEntity self = (LivingEntity) (Object) this;
         if (!(ParasiteEvents.isParasiteByTagOrInterface(self))) return;
+        if (!self.horizontalCollision) return;
+        if (self instanceof Ripper ripper && !ripper.canWallAssist()) return;
+        if (epca$hasSolidAbove(self)) return;
 
         AABB box = self.getBoundingBox();
         Level level = self.level();
@@ -248,7 +283,7 @@ public abstract class LivingEntityMixin {
         BlockPos max = new BlockPos((int) Math.floor(box.maxX), (int) Math.floor(box.maxY), (int) Math.floor(box.maxZ));
         boolean touchingClimbable = false;
         for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
-            if (isClimbableWall(level.getBlockState(pos))) {
+            if (epca$isClimbableWall(level.getBlockState(pos))) {
                 touchingClimbable = true;
                 break;
             }
