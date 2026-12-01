@@ -44,9 +44,9 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
 
-public abstract class AbstractBiomassMob extends PathfinderMob implements GeoEntity, Enemy {
+public abstract class BiomassMob extends PathfinderMob implements GeoEntity, Enemy {
     private static final EntityDataAccessor<Integer> TICK_COUNT =
-            SynchedEntityData.defineId(AbstractBiomassMob.class, EntityDataSerializers.INT);
+            SynchedEntityData.defineId(BiomassMob.class, EntityDataSerializers.INT);
 
     private static final RawAnimation SPAWN_ANIMATION = RawAnimation.begin().thenPlay("spawn");
     private static final RawAnimation BOOM_ANIMATION = RawAnimation.begin().thenPlay("boom");
@@ -61,7 +61,7 @@ public abstract class AbstractBiomassMob extends PathfinderMob implements GeoEnt
     private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
     private final boolean medium;
 
-    protected AbstractBiomassMob(EntityType<? extends AbstractBiomassMob> type, Level level, boolean medium) {
+    protected BiomassMob(EntityType<? extends BiomassMob> type, Level level, boolean medium) {
         super(type, level);
         this.medium = medium;
         this.xpReward = 0;
@@ -263,12 +263,12 @@ public abstract class AbstractBiomassMob extends PathfinderMob implements GeoEnt
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<AbstractBiomassMob>(
+        controllers.add(new AnimationController<BiomassMob>(
                 this, "controller", EpcaGeoAnimations.GEO_TRANSITION_TICKS, this::predicate));
     }
 
-    private PlayState predicate(AnimationState<AbstractBiomassMob> event) {
-        AnimationController<AbstractBiomassMob> controller = event.getController();
+    private PlayState predicate(AnimationState<BiomassMob> event) {
+        AnimationController<BiomassMob> controller = event.getController();
         int currentTick = this.entityData.get(TICK_COUNT);
         int spawnAnimationDuration = medium ? 10 : 15;
 

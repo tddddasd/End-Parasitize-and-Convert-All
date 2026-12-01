@@ -4,7 +4,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.level.Level;
 
-public class BiomassSmall extends AbstractBiomassMob {
+public class BiomassSmall extends BiomassMob {
     public BiomassSmall(EntityType<? extends BiomassSmall> type, Level level) {
         super(type, level, false);
     }

@@ -21,7 +21,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
-public abstract class AbstractThrownSpear extends AbstractArrow {
+
+public abstract class ThrownSpearEntity extends AbstractArrow {
     private final ItemStack spearItem;
     private final boolean wasCreativeThrower;
     private final float customGravity;
@@ -29,8 +30,8 @@ public abstract class AbstractThrownSpear extends AbstractArrow {
     private boolean dealtDamage = false;
     private int returnTimer = 0;
 
-    protected AbstractThrownSpear(EntityType<? extends AbstractThrownSpear> type, Level level,
-                                  Item defaultItem, float customGravity, float baseDamage) {
+    protected ThrownSpearEntity(EntityType<? extends ThrownSpearEntity> type, Level level,
+                                Item defaultItem, float customGravity, float baseDamage) {
         super(type, level);
         this.spearItem = new ItemStack(defaultItem);
         this.customGravity = customGravity;
@@ -39,9 +40,9 @@ public abstract class AbstractThrownSpear extends AbstractArrow {
         this.wasCreativeThrower = false;
     }
 
-    protected AbstractThrownSpear(EntityType<? extends AbstractThrownSpear> type, Level level,
-                                  LivingEntity shooter, ItemStack stack, boolean isCreative,
-                                  float customGravity, float baseDamage) {
+    protected ThrownSpearEntity(EntityType<? extends ThrownSpearEntity> type, Level level,
+                                LivingEntity shooter, ItemStack stack, boolean isCreative,
+                                float customGravity, float baseDamage) {
         super(type, shooter, level);
         this.spearItem = stack.copy();
         this.customGravity = customGravity;

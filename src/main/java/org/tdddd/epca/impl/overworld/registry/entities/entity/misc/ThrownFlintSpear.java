@@ -7,7 +7,7 @@ import net.minecraft.world.level.Level;
 import org.tdddd.epca.impl.overworld.registry.ModEntities;
 import org.tdddd.epca.impl.overworld.registry.ModItems;
 
-public class ThrownFlintSpear extends AbstractThrownSpear {
+public class ThrownFlintSpear extends ThrownSpearEntity {
     private static final float GRAVITY = 0.0425f;
     private static final float BASE_DAMAGE = 7.0f;
 
