@@ -5,7 +5,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.phys.AABB;
 import org.tdddd.epca.impl.ModConfig;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.link.BeckonEntity;
 
@@ -77,9 +76,5 @@ public final class BeckonSpawnRules {
             return level.canSeeSky(corePos.above());
         }
         return true;
-    }
-
-    public static <T extends Entity> int countEntities(ServerLevel level, AABB area, Class<T> type) {
-        return level.getEntitiesOfClass(type, area, Entity::isAlive).size();
     }
 }

@@ -34,6 +34,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.tdddd.epca.impl.client.entity.EpcaGeoAnimations;
 import org.tdddd.epca.impl.events.ParasiteEvents;
+import org.tdddd.epca.impl.overworld.data.BeckonArmy;
 import org.tdddd.epca.impl.overworld.data.BeckonChunkAccess;
 import org.tdddd.epca.impl.overworld.data.BeckonSpawnRules;
 import org.tdddd.epca.impl.overworld.data.EntityBiomassCountManager;
@@ -52,6 +53,7 @@ import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.Objects;
+import java.util.UUID;
 
 
 public abstract class BeckonEntity extends PathfinderMob implements GeoEntity, Enemy {
@@ -93,7 +95,6 @@ public abstract class BeckonEntity extends PathfinderMob implements GeoEntity, E
     private static final int PLACE_CORE_RADIUS_MAX = 32;
     private static final int PLACE_CORE_NEARBY_RADIUS = 16;
     private static final int PLACE_CORE_ATTEMPTS = 100;
-    private static final int SUMMON_AREA_RADIUS = 32;
     private static final int DISABLED_SUMMON_COOLDOWN = 100;
 
     private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
@@ -542,8 +543,7 @@ public abstract class BeckonEntity extends PathfinderMob implements GeoEntity, E
 
     protected void applySummoning(ServerLevel level, int maxActiveMobs, int summonLimit,
                                   int cooldownSeconds, EntityType<?> biomassType,
-                                  Class<? extends Entity> biomassClass, double spawnRadius,
-                                  int biomassCost) {
+                                  double spawnRadius, int biomassCost) {
         if (!hasTargets || attackCooldown > 0) {
             return;
         }
@@ -551,8 +551,12 @@ public abstract class BeckonEntity extends PathfinderMob implements GeoEntity, E
             attackCooldown = DISABLED_SUMMON_COOLDOWN;
             return;
         }
+        if (EntityBiomassCountManager.getCurrentBiomassCount(this) < biomassCost) {
+            attackCooldown = 20;
+            return;
+        }
 
-        if (countActiveBiomass(level, biomassClass) >= maxActiveMobs) {
+        if (BeckonArmy.countActiveGroups(level, this.getUUID()) >= maxActiveMobs) {
             attackCooldown = 20;
             return;
         }
@@ -566,14 +570,6 @@ public abstract class BeckonEntity extends PathfinderMob implements GeoEntity, E
         } else {
             attackCooldown = 20;
         }
-    }
-
-    private int countActiveBiomass(ServerLevel level, Class<? extends Entity> biomassClass) {
-        return BeckonSpawnRules.countEntities(
-                level,
-                new AABB(this.blockPosition()).inflate(SUMMON_AREA_RADIUS),
-                biomassClass
-        );
     }
 
     private void spawnBiomass(EntityType<?> biomassType, double spawnRadius, int biomassCost) {
@@ -595,6 +591,7 @@ public abstract class BeckonEntity extends PathfinderMob implements GeoEntity, E
         int current = EntityBiomassCountManager.getCurrentBiomassCount(this);
         EntityBiomassCountManager.setBiomassCount(this, Math.max(0, current - biomassCost));
         biomass.setPos(x, y, z);
+        BeckonArmy.mark(biomass, this.getUUID(), UUID.randomUUID());
         if (biomass instanceof LivingEntity livingBiomass) {
             ParasiteEvents.markBiomassSpawned(livingBiomass);
         }

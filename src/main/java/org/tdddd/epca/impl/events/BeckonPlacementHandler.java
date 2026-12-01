@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.tdddd.epca.impl.ModConfig;
 import org.tdddd.epca.impl.network.ModNetwork;
 import org.tdddd.epca.impl.network.packet.s2c.BiomassSyncPacket;
 import org.tdddd.epca.impl.overworld.data.BeckonSpawnRules;
@@ -24,8 +25,6 @@ import org.tdddd.epca.impl.epca;
 @Mod.EventBusSubscriber(modid = epca.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class BeckonPlacementHandler {
     private static final long COOLDOWN_TICKS = 60 * 20;
-    private static final int BECKON_COST = 15;
-    private static final int ADD_KILL_COST = 1;
 
     @SubscribeEvent
     public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
@@ -49,9 +48,10 @@ public class BeckonPlacementHandler {
             if (!state.isCollisionShapeFullBlock(level, pos)) return;
 
             int points = BiomassManager.getBiomassPoints(player);
-            if (points < BECKON_COST) {
+            int coreCost = ModConfig.BECKON_PLAYER_CORE_PLACEMENT_BIOMASS_COST.get();
+            if (points < coreCost) {
                 player.displayClientMessage(Component.translatable(
-                        "epca.beckon.need_biomass", BECKON_COST), true);
+                        "epca.beckon.need_biomass", coreCost), true);
                 return;
             }
 
@@ -69,7 +69,7 @@ public class BeckonPlacementHandler {
 
             level.setBlock(pos, ModBlocks.BECKON_CORE.get().defaultBlockState(), 3);
 
-            BiomassManager.addBiomassPoints(player, -BECKON_COST);
+            BiomassManager.addBiomassPoints(player, -coreCost);
             ModNetwork.sendToPlayer((ServerPlayer) player,
                     new BiomassSyncPacket(true, BiomassManager.getBiomassPoints(player)));
 
@@ -81,13 +81,14 @@ public class BeckonPlacementHandler {
 
         if (block instanceof BeckonCore) {
             int points = BiomassManager.getBiomassPoints(player);
-            if (points < ADD_KILL_COST) {
+            int addCost = ModConfig.BECKON_PLAYER_CORE_ADD_BIOMASS_COST.get();
+            if (points < addCost) {
                 return;
             }
 
             if (level.getBlockEntity(pos) instanceof BeckonCoreBlockEntity be) {
                 be.addBiomassCount(1);
-                BiomassManager.addBiomassPoints(player, -ADD_KILL_COST);
+                BiomassManager.addBiomassPoints(player, -addCost);
                 ModNetwork.sendToPlayer((ServerPlayer) player,
                         new BiomassSyncPacket(true, BiomassManager.getBiomassPoints(player)));
                 event.setCanceled(true);
