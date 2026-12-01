@@ -23,6 +23,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.tdddd.epca.impl.ModConfig;
+import org.tdddd.epca.impl.MobStatsConfig;
 import org.tdddd.epca.impl.overworld.difficulty.DifficultyEffects;
 import org.tdddd.epca.impl.overworld.difficulty.DifficultyLevel;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.infested.InfestedFox;
@@ -119,6 +120,14 @@ public class ParaCurseEffect extends MobEffect implements RemovableEffect {
     @Override
     public void applyEffectTick(LivingEntity entity, int amplifier) {
         Level level = entity.level();
+
+        if (ModConfig.isCurseImmune(entity)) {
+            if (!level.isClientSide) {
+                entity.removeEffect(ModEffects.PARA_CURSE.get());
+                entity.getPersistentData().remove("PARA_CURSE");
+            }
+            return;
+        }
 
         if (level.isClientSide) {
             if (level.getGameTime() % PARTICLE_SPAWN_INTERVAL == 0) {
@@ -230,8 +239,15 @@ public class ParaCurseEffect extends MobEffect implements RemovableEffect {
         if (ModConfig.isInConversionModImmunityWhitelist(entity)) {
             return;
         }
+        if (ModConfig.isInfectableMobDisabled(entity)) {
+            return;
+        }
 
         if ((entity instanceof Player) || ParasiteHelper.isParasite(entity)) {
+            return;
+        }
+
+        if (!MobStatsConfig.canConvert(entity)) {
             return;
         }
 
@@ -308,6 +324,10 @@ public class ParaCurseEffect extends MobEffect implements RemovableEffect {
                                                  CompoundTag nbt,
                                                  boolean isSmallEntity,
                                                  boolean isLargeEntity) {
+        if (rule != null && rule.generic_target) {
+            return new ConversionPlan(null, true, isSmallEntity, isLargeEntity);
+        }
+
         boolean isFinsConversion = hasFinsNearby(entity) && entity.hasEffect(ModEffects.PARA_CURSE.get());
         if (isFinsConversion && rule != null && rule.fins_to != null && !rule.fins_to.isEmpty()) {
             return new ConversionPlan(rule.fins_to, false, isSmallEntity, isLargeEntity);
@@ -488,7 +508,7 @@ public class ParaCurseEffect extends MobEffect implements RemovableEffect {
             } catch (Exception e) {
                 // 不再静默吞掉：转化失败要能在日志里看到（以前这里空的 catch 让“某某生物不转化”无从排查）
                 org.tdddd.epca.impl.epca.LOGGER.error(
-                        "[epca] 转化 " + entity.getType() + " -> " + target + " 失败", e);
+                        "[epca] failed to convert " + entity.getType() + " -> " + target, e);
             }
         }
     }
@@ -617,7 +637,7 @@ public class ParaCurseEffect extends MobEffect implements RemovableEffect {
     }
 
     private boolean isImmuneEntity(LivingEntity entity) {
-        return ModConfig.isInConversionModImmunityWhitelist(entity);
+        return ModConfig.isCurseImmune(entity) || ModConfig.isInConversionModImmunityWhitelist(entity);
     }
 
     private void spreadEffect(LivingEntity source, int amplifier) {

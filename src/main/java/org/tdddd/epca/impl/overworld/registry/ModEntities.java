@@ -19,6 +19,7 @@ import org.tdddd.epca.impl.overworld.registry.entities.entity.poverty.*;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.reshape.ReshapeLongarms;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.reshape.ReshapeYelloweye;
 import org.tdddd.epca.impl.epca;
+import org.tdddd.epca.impl.MobStatRegistry;
 import java.util.function.Supplier;
 
 public class ModEntities {
@@ -42,6 +43,7 @@ public class ModEntities {
             EntityType.EntityFactory<T> factory,
             MobCategory category, int trackingRange,
             Supplier<AttributeSupplier> attributes) {
+        MobStatRegistry.register(name, attributes);
         return ENTITIES.register(name, () -> {
             EntityType<T> type = EntityType.Builder.of(factory, category)
                     .sized(width, height).clientTrackingRange(trackingRange).build(name);
@@ -56,6 +58,7 @@ public class ModEntities {
             EntityType.EntityFactory<T> factory,
             MobCategory category, int trackingRange,
             Supplier<AttributeSupplier> attributes) {
+        MobStatRegistry.register(name, attributes);
         return ENTITIES.register(name, () -> {
             EntityType<T> type = EntityType.Builder.of(factory, category)
                     .sized(width, height).clientTrackingRange(trackingRange).build(name);
@@ -69,6 +72,7 @@ public class ModEntities {
             EntityType.EntityFactory<T> factory,
             MobCategory category, int trackingRange,
             Supplier<AttributeSupplier> attributes) {
+        MobStatRegistry.register(name, attributes);
         return ENTITIES.register(name, () -> {
             EntityType<T> type = EntityType.Builder.of(factory, category)
                     .sized(width, height).clientTrackingRange(trackingRange).build(name);
@@ -161,11 +165,11 @@ public class ModEntities {
     public static final RegistryObject<EntityType<WalkingDrownedHead>> WALKING_DROWNED_HEAD =
             registerMobWithCustomModel("walking_drowned_head", "walking_zombie_head", "walking_drowned_head", "walking_zombie_head", 0.8F, 0.8F, WalkingDrownedHead::new, MobCategory.MONSTER, 12, WalkingDrownedHead::setAttributes);
     public static final RegistryObject<EntityType<InfestedPillager>> INFESTED_PILLAGER =
-            registerMobWithCustomModel("infested_pillager", "infested_villager", "infested_pillager", "infested_villager", 0.7F, 1.8F, InfestedPillager::new, MobCategory.MONSTER, 12, InfestedPillager::setAttributes);
+            registerMobWithCustomModel("infested_pillager", "infested_pillager", "infested_pillager", "infested_villager", 0.7F, 1.8F, InfestedPillager::new, MobCategory.MONSTER, 12, InfestedPillager::setAttributes);
     public static final RegistryObject<EntityType<WalkingPillagerHead>> WALKING_PILLAGER_HEAD =
             registerMobWithCustomModel("walking_pillager_head", "walking_villager_head", "walking_pillager_head", "walking_villager_head", 0.8F, 0.8F, WalkingPillagerHead::new, MobCategory.MONSTER, 12, WalkingPillagerHead::setAttributes);
     public static final RegistryObject<EntityType<InfestedVindicator>> INFESTED_VINDICATOR =
-            registerMobWithCustomModel("infested_vindicator", "infested_villager", "infested_vindicator", "infested_villager", 0.7F, 1.8F, InfestedVindicator::new, MobCategory.MONSTER, 12, InfestedVindicator::setAttributes);
+            registerMobWithCustomModel("infested_vindicator", "infested_vindicator", "infested_vindicator", "infested_villager", 0.7F, 1.8F, InfestedVindicator::new, MobCategory.MONSTER, 12, InfestedVindicator::setAttributes);
     public static final RegistryObject<EntityType<WalkingVindicatorHead>> WALKING_VINDICATOR_HEAD =
             registerMobWithCustomModel("walking_vindicator_head", "walking_villager_head", "walking_vindicator_head", "walking_villager_head", 0.8F, 0.8F, WalkingVindicatorHead::new, MobCategory.MONSTER, 12, WalkingVindicatorHead::setAttributes);
     public static final RegistryObject<EntityType<WalkingVillagerHead>> WALKING_VILLAGER_HEAD =
@@ -240,7 +244,7 @@ public class ModEntities {
     public static final RegistryObject<EntityType<InfestedVillager>> INFESTED_VILLAGER =
             registerMobWithRender("infested_villager", 0.7F, 1.8F, InfestedVillager::new, MobCategory.MONSTER, 12, InfestedVillager::setAttributes);
     public static final RegistryObject<EntityType<InfestedZombieVillager>> INFESTED_ZOMBIE_VILLAGER =
-            registerMobWithCustomModel("infested_zombie_villager", "infested_villager", "infested_zombie_villager", "infested_villager", 0.7F, 1.8F, InfestedZombieVillager::new, MobCategory.MONSTER, 12, InfestedZombieVillager::setAttributes);
+            registerMobWithCustomModel("infested_zombie_villager", "infested_zombie_villager", "infested_villager", "infested_villager", 0.7F, 1.8F, InfestedZombieVillager::new, MobCategory.MONSTER, 12, InfestedZombieVillager::setAttributes);
     public static final RegistryObject<EntityType<InfestedWolf>> INFESTED_WOLF =
             registerMobWithRender("infested_wolf", 0.8F, 0.9F, InfestedWolf::new, MobCategory.MONSTER, 12, InfestedWolf::setAttributes);
     public static final RegistryObject<EntityType<InfestedEnderman>> INFESTED_ENDERMAN =

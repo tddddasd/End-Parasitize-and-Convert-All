@@ -1,6 +1,5 @@
 package org.tdddd.epca.impl.overworld.registry.entities.entity.onesent;
 
-
 import net.minecraft.core.BlockPos;
 import org.tdddd.epca.impl.events.ParasiteEvents;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -125,10 +124,6 @@ public class Fins extends PathfinderMob implements GeoEntity, Enemy {
         this.xpReward = 5;
 
         this.navigation = new WaterBoundPathNavigation(this, level);
-    }
-
-        public boolean canPassThroughInfestedLeaves() {
-        return true;
     }
 
     private static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(
@@ -702,11 +697,6 @@ public class Fins extends PathfinderMob implements GeoEntity, Enemy {
             return false;
         }
         return super.canRide(entity);
-    }
-
-    @Override
-    public void die(DamageSource source) {
-        super.die(source);
     }
 
         public void onKillEntity(LivingEntity killedEntity) {

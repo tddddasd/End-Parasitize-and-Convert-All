@@ -8,7 +8,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.Level;
 import org.tdddd.epca.impl.overworld.data.EvolutionDataStorage;
 import org.tdddd.epca.impl.overworld.data.EvolutionManager;
 
@@ -66,15 +65,11 @@ public class EvolutionCommand {
         int points = manager.getPoints();
         int stage = manager.getStage();
 
-        Component message = Component.literal("[世界侵蚀度] 当前维度: " + manager.getDimensionName() +
-                "\n侵蚀点数: " + points +
-                ", 阶段: " + stage);
-
-        if (stage >= 0) {
-            message = message.copy().append(" (")
-                    .append(EvolutionManager.getStageDisplayName(stage))
-                    .append(")");
-        }
+        Component message = stage >= 0
+                ? Component.translatable("commands.epca.evolution.status.named",
+                        manager.getDimensionName(), points, stage, EvolutionManager.getStageDisplayName(stage))
+                : Component.translatable("commands.epca.evolution.status",
+                        manager.getDimensionName(), points, stage);
 
         Component finalMessage = message;
         context.getSource().sendSuccess(() -> finalMessage, false);
@@ -90,11 +85,14 @@ public class EvolutionCommand {
         manager.setPoints(points);
         int newStage = manager.getStage();
 
-        context.getSource().sendSuccess(() -> Component.literal("[世界侵蚀度] 已将 " + manager.getDimensionName() +
-                        " 的侵蚀点数从 " + oldPoints +
-                        " 设置为 " + points +
-                        (newStage != oldStage ? " (阶段变化: " + oldStage + " → " + newStage + ")" : "")),
-                true);
+        Component message = Component.translatable("commands.epca.evolution.setpoints",
+                manager.getDimensionName(), oldPoints, points);
+        if (newStage != oldStage) {
+            message = message.copy().append(Component.translatable(
+                    "commands.epca.evolution.stage_changed", oldStage, newStage));
+        }
+        Component finalMessage = message;
+        context.getSource().sendSuccess(() -> finalMessage, true);
         return 1;
     }
 
@@ -104,8 +102,8 @@ public class EvolutionCommand {
 
         if (stage >= 11) {
             manager.setOverriddenStage(stage);
-            context.getSource().sendSuccess(() -> Component.literal("[世界侵蚀度] 已将 " + manager.getDimensionName() +
-                            " 的侵蚀阶段强制设置为 " + stage),
+            context.getSource().sendSuccess(() -> Component.translatable(
+                            "commands.epca.evolution.setstage.forced", manager.getDimensionName(), stage),
                     true);
             return 0;
         } else {
@@ -113,17 +111,22 @@ public class EvolutionCommand {
             int[] thresholds = EvolutionManager.STAGE_THRESHOLDS;
             int index = stage + 2;
             if (index < 0 || index >= thresholds.length) {
-                context.getSource().sendFailure(Component.literal("[世界侵蚀度] 无效的阶段值: " + stage));
+                context.getSource().sendFailure(Component.translatable(
+                        "commands.epca.evolution.invalid_stage", stage));
                 return 0;
             }
             int requiredPoints = thresholds[index];
             int oldStage = manager.getStage();
             manager.setPoints(requiredPoints);
             int newStage = manager.getStage();
-            context.getSource().sendSuccess(() -> Component.literal("[世界侵蚀度] 已将 " + manager.getDimensionName() +
-                            " 的侵蚀阶段设置为 " + stage + " (对应侵蚀点数: " + requiredPoints + ")" +
-                            (newStage != oldStage ? " (侵蚀阶段变化: " + oldStage + " → " + newStage + ")" : "")),
-                    true);
+            Component message = Component.translatable("commands.epca.evolution.setstage",
+                    manager.getDimensionName(), stage, requiredPoints);
+            if (newStage != oldStage) {
+                message = message.copy().append(Component.translatable(
+                        "commands.epca.evolution.stage_changed", oldStage, newStage));
+            }
+            Component finalMessage = message;
+            context.getSource().sendSuccess(() -> finalMessage, true);
             return 0;
         }
     }
@@ -137,13 +140,17 @@ public class EvolutionCommand {
         manager.addPoints(points);
         int newStage = manager.getStage();
 
-        context.getSource().sendSuccess(() -> Component.literal("[世界侵蚀度] 已为 " + manager.getDimensionName() +
-                        " " + (points >= 0 ? "增加" : "减少") +
-                        " " + Math.abs(points) +
-                        " 侵蚀点数\n旧侵蚀点数: " + oldPoints +
-                        " → 新侵蚀点数: " + manager.getPoints() +
-                        (newStage != oldStage ? " (阶段变化: " + oldStage + " → " + newStage + ")" : "")),
-                true);
+        String key = points >= 0
+                ? "commands.epca.evolution.add"
+                : "commands.epca.evolution.remove";
+        Component message = Component.translatable(key,
+                Math.abs(points), manager.getDimensionName(), oldPoints, manager.getPoints());
+        if (newStage != oldStage) {
+            message = message.copy().append(Component.translatable(
+                    "commands.epca.evolution.stage_changed", oldStage, newStage));
+        }
+        Component finalMessage = message;
+        context.getSource().sendSuccess(() -> finalMessage, true);
         return 0;
     }
 
@@ -152,9 +159,8 @@ public class EvolutionCommand {
         EvolutionDataStorage storage = EvolutionDataStorage.get(targetLevel);
         storage.resetDimension(targetLevel.dimension());
         storage.clearOverriddenStage(targetLevel.dimension());
-        context.getSource().sendSuccess(() -> Component.literal("[世界侵蚀度] 已重置 " +
-                        getDimensionName(targetLevel) +
-                        " 的侵蚀度状态为默认值"),
+        context.getSource().sendSuccess(() -> Component.translatable(
+                        "commands.epca.evolution.reset", EvolutionManager.getDimensionName(targetLevel)),
                 true);
         return 0;
     }
@@ -164,29 +170,23 @@ public class EvolutionCommand {
         EvolutionDataStorage storage = EvolutionDataStorage.get(overworld);
         storage.resetAllDimensions();
         storage.getOverriddenDimensions().forEach(storage::clearOverriddenStage);
-        context.getSource().sendSuccess(() -> Component.literal("[世界侵蚀度] 已重置所有维度的侵蚀度状态为默认值"),
+        context.getSource().sendSuccess(() -> Component.translatable("commands.epca.evolution.reset_all"),
                 true);
         return 0;
     }
 
     private static int showThresholds(CommandContext<CommandSourceStack> context) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("[世界侵蚀度] 侵蚀度阶段阈值:\n");
+        Component message = Component.translatable("commands.epca.evolution.thresholds.header");
 
         int[] thresholds = EvolutionManager.STAGE_THRESHOLDS;
         for (int i = 0; i < thresholds.length; i++) {
             int stage = i - 2;
-            sb.append("阶段 ").append(stage).append(": ≥ ").append(thresholds[i]).append("\n");
+            message = message.copy().append(Component.translatable(
+                    "commands.epca.evolution.thresholds.line", stage, thresholds[i]));
         }
 
-        context.getSource().sendSuccess(() -> Component.literal(sb.toString()), false);
+        Component finalMessage = message;
+        context.getSource().sendSuccess(() -> finalMessage, false);
         return 0;
-    }
-
-    private static String getDimensionName(ServerLevel level) {
-        if (level.dimension().equals(Level.OVERWORLD)) return "主世界";
-        if (level.dimension().equals(Level.NETHER)) return "下界";
-        if (level.dimension().equals(Level.END)) return "末地";
-        return level.dimension().location().toString();
     }
 }

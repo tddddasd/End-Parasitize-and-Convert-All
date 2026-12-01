@@ -79,7 +79,7 @@ public final class SkyRuptureEffect {
         patternOffsetY = random.nextFloat() * 64.0f;
 
         org.tdddd.epca.impl.epca.LOGGER.info(
-                "[epca-render] 世界结界破损触发：阶段 {} → 天黑 {}s + 破裂 {}s（共 {}s），破损程度 {}",
+                "[epca-render] sky rupture triggered: stage {} -> darkness {}s + rupture {}s (total {}s), break amount {}",
                 newStage, String.format("%.1f", darkSeconds), String.format("%.1f", ruptureSeconds),
                 String.format("%.1f", durationSeconds), String.format("%.2f", breakAmount));
     }

@@ -1,4 +1,5 @@
 package org.tdddd.epca.impl.overworld.registry.entities.entity.infested;
+import org.tdddd.epca.impl.overworld.registry.entities.ai.BreakLightSourceGoal;
 
 import net.minecraft.core.Holder;
 import org.tdddd.epca.impl.events.ParasiteEvents;
@@ -9,7 +10,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.network.PacketDistributor;
 import org.tdddd.epca.impl.client.entity.EpcaGeoAnimations;
 import org.tdddd.epca.impl.client.entity.IGlowRenderable;
 import org.tdddd.epca.impl.client.entity.IHeadRotatable;
@@ -41,15 +41,12 @@ import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.entity.vehicle.Minecart;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.tdddd.epca.impl.epca;
-import org.tdddd.epca.impl.overworld.registry.ModBlocks;
 import org.tdddd.epca.impl.overworld.data.CarryConfigManager;
 import org.tdddd.epca.impl.overworld.data.EvolutionManager;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
@@ -59,10 +56,7 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.GoToBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PlaceBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
 import org.tdddd.yawning_neko_api.damages.ModDamageTypes;
-import org.tdddd.yawning_neko_api.data.DamageAdaptation;
-import org.tdddd.yawning_neko_api.data.DamageAdaptationConfig;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
@@ -70,13 +64,11 @@ import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
 import org.tdddd.epca.impl.overworld.registry.ModParticles;
 import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
-import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.*;
 import org.tdddd.epca.impl.utils.EntityHealthUtils;
 
-public class InfestedEnderman extends PathfinderMob implements GeoEntity, Enemy , IHeadRotatable, IGlowRenderable {
-    private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
+public class InfestedEnderman extends InfestedMob implements GeoEntity, Enemy , IHeadRotatable, IGlowRenderable {
     private int arayaBuffTimer = 0;
     private int damageIncreaseTimer = 0;
     private boolean hasTriggeredFiftyPercent = false;
@@ -119,7 +111,6 @@ public class InfestedEnderman extends PathfinderMob implements GeoEntity, Enemy 
     );
     private double baseSpeed = 0.35D;
     private double chaseSpeed = 0.45D;
-    private int floatingTime;
 
     private Entity carriedEntity;
     private static final EntityDataAccessor<Integer> DATA_CARRIED_ENTITY_ID = SynchedEntityData.defineId(InfestedEnderman.class, EntityDataSerializers.INT);
@@ -203,10 +194,6 @@ public class InfestedEnderman extends PathfinderMob implements GeoEntity, Enemy 
         }
     }
 
-        public boolean canPassThroughInfestedLeaves() {
-        return true;
-    }
-
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
@@ -278,6 +265,7 @@ public class InfestedEnderman extends PathfinderMob implements GeoEntity, Enemy 
     @Override
     protected void registerGoals() {
         super.registerGoals();
+        this.goalSelector.addGoal(3, new BreakLightSourceGoal(this));
         this.goalSelector.addGoal(0, new PickUpParasiteGoal());
         this.goalSelector.addGoal(1, new PlacePassengerGoal());
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0D, true));
@@ -422,7 +410,7 @@ public class InfestedEnderman extends PathfinderMob implements GeoEntity, Enemy 
                                 serverLevel.getServer().getTickCount() + delay,
                                 () -> {
                                     spawnRemainsBlocksAt(serverLevel, deathPos, RandomSource.create(seed));
-                                    spawnBuglins(serverLevel, deathPos, RandomSource.create(seed));
+                                    spawnBuglins(serverLevel, deathPos, RandomSource.create(seed), ModEntities.INFESTED_ENDERMITE.get());
                                 }
                         ));
 
@@ -464,7 +452,7 @@ this.discard();
             }
         }
 
-        updateFloating();
+        updateSharedWaterFloating();
 
         if (this.teleportCooldown > 0) this.teleportCooldown--;
 
@@ -979,10 +967,7 @@ this.discard();
 
         if (isCharging) return false;
 
-        if (source.getEntity() instanceof LivingEntity attacker) {
-            if (ParasiteEvents.shouldIgnoreDamageFrom(this, attacker)) return false;
-        }
-        if (isFakingDeath() || isInvulnerable()) return false;
+        if (isCommonHurtCancelled(source)) return false;
 
         boolean unstable = this.getVariant() == Variant.UNSTABLE;
 
@@ -995,9 +980,7 @@ this.discard();
             else { reboundProjectile(projectile); return false; }
         }
 
-        if (!this.level().isClientSide && source.getEntity() instanceof LivingEntity attacker) {
-            ParasiteEvents.onAttacked(this, attacker);
-        }
+        notifyAttackedBy(source);
 
         if (!this.level().isClientSide && unstable
                 && (source.getEntity() instanceof LivingEntity || source.getDirectEntity() instanceof Projectile)) {
@@ -1148,11 +1131,8 @@ this.discard();
         projectile.setDeltaMovement(vec3.scale(-1.0));
     }
 
-        public void onKillEntity(LivingEntity killedEntity) {
-        if (!this.level().isClientSide) {
-            ParasiteEvents.onKillEntity(this, killedEntity);
-            this.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 0, false, false, true));
-        }
+    public void onKillEntity(LivingEntity killedEntity) {
+        applyCommonKillReward(killedEntity);
     }
 
     @Override
@@ -1467,21 +1447,7 @@ this.discard();
             return;
         }
 
-        DamageAdaptationConfig config = DamageAdaptation.getEntityConfig(this);
-        if (config != null) {
-            int minKills = 0;
-            if (minKills > 0) {
-                int currentDeaths = 0;
-                if (false) {
-                    ;
-
-                    this.deathTime = 0;
-                    this.setHealth(this.getMaxHealth());
-                    this.clearFire();
-                    return;
-                }
-            }
-        }
+        
 
         if (this.isOnFire()) {
 
@@ -1523,109 +1489,6 @@ this.discard();
         this.setTarget(null);
         this.setPose(Pose.DYING);
         this.entityData.set(DATA_IS_FAKING_DEATH, true);
-    }
-
-    @Override
-    public boolean isPickable() {
-        return !isFakingDeath();
-    }
-
-    @Override
-    public boolean isPushable() {
-        return !isFakingDeath();
-    }
-
-    private static void spawnBuglins(ServerLevel level, BlockPos pos, RandomSource random) {
-        for (int i = 0; i < 3; i++) {
-            EntityType<?> buglinType = ModEntities.INFESTED_ENDERMITE.get();
-            Entity buglin = buglinType.create(level);
-            if (buglin != null) {
-                double offsetX = random.nextDouble() - 0.5;
-                double offsetY = random.nextDouble() * 0.5;
-                double offsetZ = random.nextDouble() - 0.5;
-                buglin.setPos(pos.getX() + 0.5 + offsetX, pos.getY() + offsetY, pos.getZ() + 0.5 + offsetZ);
-                if (buglin instanceof LivingEntity) {
-                    ((LivingEntity) buglin).setDeltaMovement(
-                            (random.nextDouble() - 0.5) * 0.1,
-                            random.nextDouble() * 0.1,
-                            (random.nextDouble() - 0.5) * 0.1
-                    );
-                }
-                level.addFreshEntity(buglin);
-            }
-        }
-    }
-
-    private static void spawnRemainsBlocksAt(ServerLevel level, BlockPos deathPos, RandomSource rand) {
-        if (level.isClientSide || deathPos == null) return;
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        placeRemainsBlock(level, deathPos, pos, rand, ModBlocks.INFESTED_REMAINS_LARGE.get().defaultBlockState(), 1);
-        int mediumCount = rand.nextInt(3) + 2;
-        placeRemainsBlock(level, deathPos, pos, rand, ModBlocks.INFESTED_REMAINS_MEDIUM.get().defaultBlockState(), mediumCount);
-        int smallCount = rand.nextInt(3) + 2;
-        placeRemainsBlock(level, deathPos, pos, rand, ModBlocks.INFESTED_REMAINS_SMALL.get().defaultBlockState(), smallCount);
-    }
-
-    private static void placeRemainsBlock(Level level, BlockPos deathPos, BlockPos.MutableBlockPos pos,
-                                          RandomSource rand, BlockState state, int count) {
-        for (int i = 0; i < count; i++) {
-            double offsetX = (rand.nextDouble() - 0.5) * 5;
-            double offsetZ = (rand.nextDouble() - 0.5) * 5;
-            int offsetY = -rand.nextInt(3);
-            pos.set(deathPos.getX() + offsetX, deathPos.getY() + 1 + offsetY, deathPos.getZ() + offsetZ);
-            if (level.isEmptyBlock(pos)) {
-                BlockPos below = pos.below();
-                BlockState belowState = level.getBlockState(below);
-                if (belowState.isFaceSturdy(level, below, Direction.UP)) {
-                    level.setBlock(pos, state, 3);
-                }
-            }
-        }
-    }
-
-    private void updateFloating() {
-        if (this.isInWater()) {
-            Vec3 vec3 = this.getDeltaMovement();
-            if (vec3.y < 0.0D) {
-                this.setDeltaMovement(vec3.x, Math.max(vec3.y * 0.8D, -0.05D), vec3.z);
-            }
-            this.floatingTime++;
-            if (this.floatingTime > 10) {
-                this.setDeltaMovement(this.getDeltaMovement().add(0.0D, 0.4D, 0.0D));
-                this.floatingTime = 0;
-            }
-        } else {
-            this.floatingTime = 0;
-        }
-    }
-
-    @Override
-    public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi() && this.isInWater()) {
-            this.moveRelative(0.01F, travelVector);
-            this.move(MoverType.SELF, this.getDeltaMovement());
-            this.setDeltaMovement(this.getDeltaMovement().scale(0.9D));
-        } else {
-            super.travel(travelVector);
-        }
-    }
-
-    @Override
-    public boolean startRiding(Entity vehicle, boolean force) {
-
-        if (vehicle instanceof Entity && (vehicle instanceof Boat || vehicle instanceof Minecart)) {
-            return false;
-        }
-        return super.startRiding(vehicle, force);
-    }
-
-    @Override
-    protected boolean canRide(Entity entity) {
-
-        if (entity instanceof Entity && (entity instanceof Boat || entity instanceof Minecart)) {
-            return false;
-        }
-        return super.canRide(entity);
     }
 
     @Override
@@ -1686,26 +1549,12 @@ this.discard();
         return levelAccessor.getMaxLocalRawBrightness(pos) < 8;
     }
 
-    @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
-        return factory;
-    }
-
     public ResourceLocation getTextureResource() {
         switch (getVariant()) {
             case UNSTABLE:
                 return new ResourceLocation("epca", "textures/entity/infested_enderman_unstable.png");
             default:
                 return new ResourceLocation("epca", "textures/entity/infested_enderman.png");
-        }
-    }
-
-    private void triggerDismemberment() {
-        try {
-            Class.forName("me.ichun.mods.mobdismemberment.common.MobDismemberment")
-                    .getMethod("trigger", net.minecraft.world.entity.LivingEntity.class)
-                    .invoke(null, this);
-        } catch (Throwable ignored) {
         }
     }
 

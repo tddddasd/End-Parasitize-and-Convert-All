@@ -8,6 +8,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.registries.ForgeRegistries;
+import org.tdddd.epca.impl.ModConfig;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -30,6 +31,8 @@ public class EntityConversionManager implements ResourceManagerReloadListener {
         public Map<String, Object> nbt_conditions;
         public int priority = 0;
 
+        public boolean generic_target = false;
+
         public Boolean meat_particles;
 
         public boolean shouldSpawnMeatParticles() {
@@ -47,7 +50,7 @@ public class EntityConversionManager implements ResourceManagerReloadListener {
                         EntityConversionRule rule = readRule(stream);
                         if (rule == null || rule.from == null || rule.from.isEmpty()) {
                             org.tdddd.epca.impl.epca.LOGGER.warn(
-                                    "[epca] 实体转化规则 {} 缺少 from 字段，已跳过", resourceLocation);
+                                    "[epca] entity conversion rule {} has no from field; skipped", resourceLocation);
                             return;
                         }
                         ResourceLocation fromLocation = new ResourceLocation(rule.from);
@@ -57,7 +60,8 @@ public class EntityConversionManager implements ResourceManagerReloadListener {
                         // 规则文件解析失败必须留痕：以前这里只 printStackTrace，BOM 之类的文件会被静默丢掉，
                         // 表现为“某个生物永远不转化”（例如史莱姆）
                         org.tdddd.epca.impl.epca.LOGGER.error(
-                                "[epca] 实体转化规则 " + resourceLocation + " 解析失败，该生物将不会转化", e);
+                                "[epca] failed to parse entity conversion rule " + resourceLocation
+                                        + "; that mob will not convert", e);
                     }
                 });
 
@@ -82,6 +86,23 @@ public class EntityConversionManager implements ResourceManagerReloadListener {
     }
 
     public static EntityConversionRule getConversionRule(ResourceLocation entityType, CompoundTag nbt) {
+        if (ModConfig.isInfectableMobDisabled(entityType)) {
+            return null;
+        }
+        if (ModConfig.hasCustomInfectableRule(entityType)) {
+            EntityConversionRule custom = new EntityConversionRule();
+            custom.from = entityType.toString();
+            String target = ModConfig.getCustomInfectableTarget(entityType);
+            if (target != null && !target.isEmpty()) {
+                custom.to = target;
+                custom.fins_to = target;
+                custom.mozzie_to = target;
+            } else {
+                custom.generic_target = true;
+            }
+            return custom;
+        }
+
         List<EntityConversionRule> rules = CONVERSION_RULES.get(entityType);
         if (rules != null) {
 

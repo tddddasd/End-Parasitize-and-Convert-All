@@ -24,7 +24,7 @@ public class BloodyClock extends Item {
             int stage = EvolutionManager.getStageForDimension(level);
             int points = EvolutionManager.getPointsForDimension(level);
 
-            Component message = Component.literal("侵蚀阶段" + stage + " [侵蚀点数" + points + "]");
+            Component message = Component.translatable("epca.evolution.clock", stage, points);
 
             serverPlayer.displayClientMessage(message, true);
         }

@@ -1,6 +1,7 @@
 package org.tdddd.epca.impl.mixin.client;
 
 import net.minecraft.client.Minecraft;
+import org.tdddd.epca.impl.ExperimentalConfig;
 import org.tdddd.epca.impl.events.ParasiteEvents;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.world.entity.Entity;
@@ -20,6 +21,9 @@ public abstract class ParasiteOcclusionMixin {
     private void epca$cullHiddenParasite(Entity entity, net.minecraft.client.renderer.culling.Frustum frustum,
                                          double camX, double camY, double camZ,
                                          CallbackInfoReturnable<Boolean> cir) {
+        if (ExperimentalConfig.DISABLE_PARASITE_OCCLUSION.get()) {
+            return;
+        }
         if (!ParasiteEvents.isParasiteEntity(entity)) {
             return;
         }

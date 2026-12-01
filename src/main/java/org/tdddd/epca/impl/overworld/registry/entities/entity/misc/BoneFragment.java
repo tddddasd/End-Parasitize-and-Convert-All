@@ -32,16 +32,6 @@ public class BoneFragment extends ThrowableProjectile {
     protected void defineSynchedData() {}
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-    }
-
-    @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-    }
-
-    @Override
     public void tick() {
         super.tick();
 

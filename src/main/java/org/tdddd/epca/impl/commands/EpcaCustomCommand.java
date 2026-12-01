@@ -56,19 +56,20 @@ public class EpcaCustomCommand {
             default -> null;
         };
         if (newBase == null) {
-            ctx.getSource().sendFailure(Component.literal("无效的难度，可选: easy, normal, expert, master"));
+            ctx.getSource().sendFailure(Component.translatable("commands.epca.custom.invalid_difficulty"));
             return 0;
         }
 
         ServerLevel level = ctx.getSource().getLevel();
         WorldDifficultyData data = WorldDifficultyData.get(level);
         if (data.getDifficulty() != DifficultyLevel.CUSTOM) {
-            ctx.getSource().sendFailure(Component.literal("当前世界不是自定义难度"));
+            ctx.getSource().sendFailure(Component.translatable("commands.epca.custom.not_custom"));
             return 0;
         }
 
         data.setCustomBaseDifficulty(newBase);
-        ctx.getSource().sendSuccess(() -> Component.literal("已设置自定义难度基础难度为: " + newBase.getName()), true);
+        ctx.getSource().sendSuccess(() -> Component.translatable(
+                "commands.epca.custom.difficulty_set", newBase.getName()), true);
         return 1;
     }
 
@@ -77,12 +78,13 @@ public class EpcaCustomCommand {
         ServerLevel level = ctx.getSource().getLevel();
         WorldDifficultyData data = WorldDifficultyData.get(level);
         if (data.getDifficulty() != DifficultyLevel.CUSTOM) {
-            ctx.getSource().sendFailure(Component.literal("当前世界不是自定义难度"));
+            ctx.getSource().sendFailure(Component.translatable("commands.epca.custom.not_custom"));
             return 0;
         }
 
         data.setCustomSpawnRate(rate);
-        ctx.getSource().sendSuccess(() -> Component.literal("已设置寄生体刷怪速率为: " + rate + " 倍"), true);
+        ctx.getSource().sendSuccess(() -> Component.translatable(
+                "commands.epca.custom.spawnrate_set", rate), true);
         return 1;
     }
 
@@ -91,20 +93,19 @@ public class EpcaCustomCommand {
         ServerLevel level = ctx.getSource().getLevel();
         WorldDifficultyData data = WorldDifficultyData.get(level);
         if (data.getDifficulty() != DifficultyLevel.CUSTOM) {
-            ctx.getSource().sendFailure(Component.literal("当前世界不是自定义难度"));
+            ctx.getSource().sendFailure(Component.translatable("commands.epca.custom.not_custom"));
             return 0;
         }
 
         data.setCustomRewardEnabled(enabled);
-        ctx.getSource().sendSuccess(() -> Component.literal("已" + (enabled ? "启用" : "禁用") + "奖励机制"), true);
+        ctx.getSource().sendSuccess(() -> Component.translatable(enabled
+                ? "commands.epca.custom.reward_enabled"
+                : "commands.epca.custom.reward_disabled"), true);
         return 1;
     }
 
     private static int showHelp(CommandContext<CommandSourceStack> ctx) {
-        ctx.getSource().sendSuccess(() -> Component.literal("epca_custom 指令用法：\n" +
-                "  /epca_custom difficulty <easy|normal|expert|master>   - 设置基础难度\n" +
-                "  /epca_custom spawnrate <0~5>                         - 设置寄生体刷怪速率\n" +
-                "  /epca_custom reward <true|false>                     - 开关奖励机制"), false);
+        ctx.getSource().sendSuccess(() -> Component.translatable("commands.epca.custom.help"), false);
         return 1;
     }
 }

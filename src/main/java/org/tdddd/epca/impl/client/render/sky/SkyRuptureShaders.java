@@ -77,12 +77,12 @@ public final class SkyRuptureShaders {
                         uRayForward = shader.getUniform("rayForward");
                         uRayRight = shader.getUniform("rayRight");
                         uRayUp = shader.getUniform("rayUp");
-                        epca.LOGGER.info("[epca-render] 世界结界破损着色器已加载");
+                        epca.LOGGER.info("[epca-render] sky rupture shader loaded");
                     }
             );
         } catch (IOException e) {
             throw new RuntimeException(
-                    "EPCA: 加载世界结界破损着色器失败，请检查 assets/" + epca.MODID + "/shaders/core/sky_rupture.*", e);
+                    "EPCA: failed to load the sky rupture shader; check assets/" + epca.MODID + "/shaders/core/sky_rupture.*", e);
         }
     }
 
@@ -100,7 +100,7 @@ public final class SkyRuptureShaders {
             COSMIC_UVS[i * 4 + 2] = sprite.getU1();
             COSMIC_UVS[i * 4 + 3] = sprite.getV1();
         }
-        epca.LOGGER.info("[epca-render] 已解析 {} 个结界星点 sprite", SPRITE_COUNT);
+        epca.LOGGER.info("[epca-render] resolved {} cosmic sprites", SPRITE_COUNT);
     }
 
     private static volatile Method markSpriteActiveMethod;

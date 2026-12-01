@@ -713,7 +713,7 @@ public class EPCANoteScreen extends Screen {
 
         if (!unlocked) {
             // 未解锁：连“要消耗什么”都不透露，直接一行同样长度的乱码
-            String hint = t("epca.note.detail.locked_hint", "详细数据未解锁");
+            String hint = t("epca.note.detail.locked_hint", "Details locked");
             for (FormattedCharSequence line : font.split(obfuscated(hint), leftAreaW)) {
                 elements.add(new TextLine(line, PAGE_TEXT));
             }
@@ -733,16 +733,16 @@ public class EPCANoteScreen extends Screen {
         List<RenderElement> elements = new ArrayList<>();
         EPCANoteEntryStats.Detail detail = EPCANoteEntryStats.detailFor(entry.entityId);
 
-        addWrappedText(elements, t("epca.note.detail.header", "详细数据："), PAGE_TEXT);
-        addWrappedText(elements, t("epca.note.detail.health", "基础生命值：%s", detail.health), PAGE_TEXT);
-        addWrappedText(elements, t("epca.note.detail.armor", "基础护甲值：%s", detail.armor), PAGE_TEXT);
-        addWrappedText(elements, t("epca.note.detail.attack", "基础攻击伤害：%s", detail.attack), PAGE_TEXT);
+        addWrappedText(elements, t("epca.note.detail.header", "Details:"), PAGE_TEXT);
+        addWrappedText(elements, t("epca.note.detail.health", "Base Health: %s", detail.health), PAGE_TEXT);
+        addWrappedText(elements, t("epca.note.detail.armor", "Base Armor: %s", detail.armor), PAGE_TEXT);
+        addWrappedText(elements, t("epca.note.detail.attack", "Base Attack Damage: %s", detail.attack), PAGE_TEXT);
         if (detail.hasAdaptation) {
-            addWrappedText(elements, t("epca.note.detail.adaptation", "伤害适应性：有"), PAGE_TEXT);
+            addWrappedText(elements, t("epca.note.detail.adaptation", "Damage Adaptation: Yes"), PAGE_TEXT);
         }
         if (!detail.variants.isEmpty()) {
             addWrappedText(elements,
-                    t("epca.note.detail.variants", "变种：%s", String.join("/", detail.variants)), PAGE_TEXT);
+                    t("epca.note.detail.variants", "Variants: %s", String.join("/", detail.variants)), PAGE_TEXT);
         }
         elements.add(new LootRowElement(detail.drops));
         return elements;
@@ -1963,7 +1963,7 @@ public class EPCANoteScreen extends Screen {
             for (EPCANoteDetailCosts.Cost cost : this.costs) {
                 parts.add(t("epca.note.detail.cost.part", "%s %s", cost.count(), cost.displayName()));
             }
-            String shown = t("epca.note.detail.cost", "消耗 %s 解锁", String.join(joiner, parts));
+            String shown = t("epca.note.detail.cost", "Unlock with %s", String.join(joiner, parts));
             if (font.width(shown) > leftAreaW) {
                 shown = fit(font, shown, leftAreaW);
             }
@@ -1982,7 +1982,7 @@ public class EPCANoteScreen extends Screen {
         List<Component> tooltip() {
             List<Component> lines = new ArrayList<>(costs.size());
             for (EPCANoteDetailCosts.Cost cost : costs) {
-                lines.add(Component.literal(t("epca.note.detail.cost.tooltip", "消耗 %s × %s",
+                lines.add(Component.literal(t("epca.note.detail.cost.tooltip", "Costs %s x %s",
                         cost.count(), cost.displayName())));
             }
             return lines;
@@ -2011,8 +2011,8 @@ public class EPCANoteScreen extends Screen {
 
         LootRowElement(List<EPCANoteEntryStats.Drop> drops) {
             this.drops = drops == null ? List.of() : List.copyOf(drops);
-            this.label = t("epca.note.detail.drops", "掉落物：");
-            this.emptyText = t("epca.note.detail.drops.empty", "无");
+            this.label = t("epca.note.detail.drops", "Drops: ");
+            this.emptyText = t("epca.note.detail.drops.empty", "None");
             layoutSlots();
         }
 

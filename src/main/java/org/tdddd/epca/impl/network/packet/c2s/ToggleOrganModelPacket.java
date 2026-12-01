@@ -35,9 +35,9 @@ public class ToggleOrganModelPacket {
 
             boolean visible = OrganModelDisplay.toggle(sender);
             OrganModelDisplay.broadcast(sender);
-            sender.displayClientMessage(Component.literal(visible
-                    ? "内器官模型：显示"
-                    : "内器官模型：隐藏"), true);
+            sender.displayClientMessage(Component.translatable(visible
+                    ? "epca.organ_gui.model.shown"
+                    : "epca.organ_gui.model.hidden"), true);
         });
         context.setPacketHandled(true);
     }

@@ -1,5 +1,7 @@
 package org.tdddd.epca.impl.overworld.data.organ;
 
+import net.minecraft.network.chat.Component;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -39,29 +41,29 @@ public final class OrganSlotGroup {
     public static final int TORSO_INNER_COLUMNS = 5;
 
     public static final OrganSlotGroup HEAD =
-            new OrganSlotGroup("head", "头部", OrganSlotKind.PURPLE, 2, 1, 2, HEAD_FIRST);
+            new OrganSlotGroup("head", OrganSlotKind.PURPLE, 2, 1, 2, HEAD_FIRST);
 
     public static final OrganSlotGroup TORSO =
-            new OrganSlotGroup("torso", "躯干", OrganSlotKind.PURPLE, 2, 1, 2, TORSO_FIRST);
+            new OrganSlotGroup("torso", OrganSlotKind.PURPLE, 2, 1, 2, TORSO_FIRST);
 
     public static final OrganSlotGroup LEFT_ARM =
-            new OrganSlotGroup("left_arm", "左臂", OrganSlotKind.RED_LIMB_INNER, 3, 3, 1, LEFT_ARM_FIRST);
+            new OrganSlotGroup("left_arm", OrganSlotKind.RED_LIMB_INNER, 3, 3, 1, LEFT_ARM_FIRST);
 
     public static final OrganSlotGroup RIGHT_ARM =
-            new OrganSlotGroup("right_arm", "右臂", OrganSlotKind.RED_LIMB_INNER, 3, 3, 1, RIGHT_ARM_FIRST);
+            new OrganSlotGroup("right_arm", OrganSlotKind.RED_LIMB_INNER, 3, 3, 1, RIGHT_ARM_FIRST);
 
     public static final OrganSlotGroup LEFT_LEG =
-            new OrganSlotGroup("left_leg", "左腿", OrganSlotKind.RED_LIMB_INNER, 3, 3, 1, LEFT_LEG_FIRST);
+            new OrganSlotGroup("left_leg", OrganSlotKind.RED_LIMB_INNER, 3, 3, 1, LEFT_LEG_FIRST);
 
     public static final OrganSlotGroup RIGHT_LEG =
-            new OrganSlotGroup("right_leg", "右腿", OrganSlotKind.RED_LIMB_INNER, 3, 3, 1, RIGHT_LEG_FIRST);
+            new OrganSlotGroup("right_leg", OrganSlotKind.RED_LIMB_INNER, 3, 3, 1, RIGHT_LEG_FIRST);
 
     public static final OrganSlotGroup TORSO_INNER =
-            new OrganSlotGroup("torso_inner", "躯干内部", OrganSlotKind.RED_TORSO_INNER,
+            new OrganSlotGroup("torso_inner", OrganSlotKind.RED_TORSO_INNER,
                     15, TORSO_INNER_ROWS, TORSO_INNER_COLUMNS, TORSO_INNER_FIRST);
 
     public static final OrganSlotGroup HEAD_INNER =
-            new OrganSlotGroup("head_inner", "头部内部", OrganSlotKind.RED_HEAD_INNER,
+            new OrganSlotGroup("head_inner", OrganSlotKind.RED_HEAD_INNER,
                     4, HEAD_INNER_ROWS, HEAD_INNER_COLUMNS, HEAD_INNER_FIRST);
 
     public static final List<OrganSlotGroup> ALL = List.of(
@@ -90,17 +92,15 @@ public final class OrganSlotGroup {
     }
 
     private final String id;
-    private final String displayName;
     private final OrganSlotKind kind;
     private final int size;
     private final int rows;
     private final int columns;
     private final int firstIndex;
 
-    private OrganSlotGroup(String id, String displayName, OrganSlotKind kind,
+    private OrganSlotGroup(String id, OrganSlotKind kind,
                            int size, int rows, int columns, int firstIndex) {
         this.id = id;
-        this.displayName = displayName;
         this.kind = kind;
         this.size = size;
         this.rows = rows;
@@ -112,8 +112,8 @@ public final class OrganSlotGroup {
         return id;
     }
 
-    public String displayName() {
-        return displayName;
+    public Component displayName() {
+        return Component.translatable("epca.organ_gui.group." + id);
     }
 
     public OrganSlotKind kind() {
@@ -167,7 +167,7 @@ public final class OrganSlotGroup {
     public int globalIndex(int localIndex) {
         if (localIndex < 0 || localIndex >= size) {
             throw new IndexOutOfBoundsException(
-                    "组 " + id + " 的局部下标越界: " + localIndex + " (size=" + size + ")");
+                    "Organ slot group " + id + " local index out of bounds: " + localIndex + " (size=" + size + ")");
         }
         return firstIndex + localIndex;
     }

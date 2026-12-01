@@ -8,6 +8,7 @@ import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraftforge.registries.ForgeRegistries;
+import org.tdddd.epca.impl.MobStatsConfig;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -41,11 +42,19 @@ public class EntityBiomassCountManager implements ResourceManagerReloadListener 
     }
 
     public static int getMaxBiomassCount(LivingEntity entity) {
+        int configured = MobStatsConfig.getBiomassValue(entity);
+        if (configured >= 0) {
+            return configured;
+        }
         String entityId = ForgeRegistries.ENTITY_TYPES.getKey(entity.getType()).toString();
         return MAX_BIOMASS_COUNTS.getOrDefault(entityId, 0);
     }
 
     public static int getMaxBiomassCount(String entityId) {
+        int configured = MobStatsConfig.getBiomassValue(entityId);
+        if (configured >= 0) {
+            return configured;
+        }
         return MAX_BIOMASS_COUNTS.getOrDefault(entityId, 0);
     }
 
@@ -73,6 +82,9 @@ public class EntityBiomassCountManager implements ResourceManagerReloadListener 
     }
 
     public static boolean hasBiomassCount(LivingEntity entity) {
+        if (MobStatsConfig.getBiomassValue(entity) >= 0) {
+            return true;
+        }
         String entityId = ForgeRegistries.ENTITY_TYPES.getKey(entity.getType()).toString();
         return MAX_BIOMASS_COUNTS.containsKey(entityId);
     }

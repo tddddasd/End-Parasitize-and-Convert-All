@@ -1,6 +1,5 @@
 package org.tdddd.epca.impl.overworld.registry.entities.entity.infested;
 
-
 import net.minecraft.core.BlockPos;
 import org.tdddd.epca.impl.events.ParasiteEvents;
 import net.minecraft.core.Direction;
@@ -25,8 +24,6 @@ import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.entity.vehicle.Minecart;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,19 +38,17 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.GoToBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PlaceBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
 import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
-import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
 import java.util.Optional;
 
-public class WalkingEndermanHead extends PathfinderMob implements GeoEntity, Enemy, IGlowRenderable {
+public class WalkingEndermanHead extends WalkingHeadEntity implements GeoEntity, Enemy, IGlowRenderable {
 
     @Override
     public ResourceLocation getGlowTexture() {
@@ -87,14 +82,12 @@ public class WalkingEndermanHead extends PathfinderMob implements GeoEntity, Ene
 
     private Entity carriedEntity;
 
-    private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
     private int ambientSoundTime;
     private static final int MIN_AMBIENT_SOUND_DELAY = 5 * 20;
     private static final int MAX_AMBIENT_SOUND_DELAY = 8 * 20;
-    private int floatingTime;
 
     public WalkingEndermanHead(EntityType<? extends PathfinderMob> type, Level level) {
-        super(type, level);
+        super(type, level, false);
         this.xpReward = 8;
         this.ambientSoundTime = this.random.nextInt(MIN_AMBIENT_SOUND_DELAY, MAX_AMBIENT_SOUND_DELAY);
         this.navigation = new GroundPathNavigation(this, level);
@@ -107,6 +100,15 @@ public class WalkingEndermanHead extends PathfinderMob implements GeoEntity, Ene
             } else {
                 this.setVariant(Variant.UNSTABLE);
             }
+        }
+    }
+
+    @Override
+    public void travel(Vec3 travelVector) {
+        if (this.isEffectiveAi() && this.isInWater()) {
+            applyWaterTravel(travelVector);
+        } else {
+            super.travel(travelVector);
         }
     }
 
@@ -185,7 +187,7 @@ public class WalkingEndermanHead extends PathfinderMob implements GeoEntity, Ene
             }
         }
 
-        updateFloating();
+        updateSharedWaterFloating();
     }
 
     private boolean attemptTeleportAndPlace(LivingEntity target) {
@@ -551,33 +553,6 @@ public class WalkingEndermanHead extends PathfinderMob implements GeoEntity, Ene
         super.die(source);
     }
 
-    private void updateFloating() {
-        if (this.isInWater()) {
-            Vec3 vec3 = this.getDeltaMovement();
-            if (vec3.y < 0.0D) {
-                this.setDeltaMovement(vec3.x, Math.max(vec3.y * 0.8D, -0.05D), vec3.z);
-            }
-            this.floatingTime++;
-            if (this.floatingTime > 10) {
-                this.setDeltaMovement(this.getDeltaMovement().add(0.0D, 0.4D, 0.0D));
-                this.floatingTime = 0;
-            }
-        } else {
-            this.floatingTime = 0;
-        }
-    }
-
-    @Override
-    public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi() && this.isInWater()) {
-            this.moveRelative(0.01F, travelVector);
-            this.move(MoverType.SELF, this.getDeltaMovement());
-            this.setDeltaMovement(this.getDeltaMovement().scale(0.9D));
-        } else {
-            super.travel(travelVector);
-        }
-    }
-
     @Override
     protected boolean isAffectedByFluids() {
         return true;
@@ -631,15 +606,6 @@ public class WalkingEndermanHead extends PathfinderMob implements GeoEntity, Ene
                 this.setVariant(Variant.DEFAULT);
             }
         }
-    }
-
-        public boolean canPassThroughInfestedLeaves() {
-        return true;
-    }
-
-    @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
-        return factory;
     }
 
     public static boolean checkWalkingEndermanHeadSpawnRules(
@@ -886,24 +852,6 @@ public class WalkingEndermanHead extends PathfinderMob implements GeoEntity, Ene
             }
             placeAttempts++;
         }
-    }
-
-    @Override
-    public boolean startRiding(Entity vehicle, boolean force) {
-
-        if (vehicle instanceof Entity && (vehicle instanceof Boat || vehicle instanceof Minecart)) {
-            return false;
-        }
-        return super.startRiding(vehicle, force);
-    }
-
-    @Override
-    protected boolean canRide(Entity entity) {
-
-        if (entity instanceof Entity && (entity instanceof Boat || entity instanceof Minecart)) {
-            return false;
-        }
-        return super.canRide(entity);
     }
 
     public ResourceLocation getTextureResource() {

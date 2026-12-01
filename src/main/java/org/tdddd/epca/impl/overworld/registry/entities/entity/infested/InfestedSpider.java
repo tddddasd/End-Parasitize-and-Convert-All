@@ -1,6 +1,5 @@
 package org.tdddd.epca.impl.overworld.registry.entities.entity.infested;
 
-
 import net.minecraft.core.BlockPos;
 import org.tdddd.epca.impl.events.ParasiteEvents;
 import net.minecraft.core.Direction;
@@ -35,7 +34,6 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
@@ -68,19 +66,17 @@ import org.tdddd.epca.impl.utils.EntityHealthUtils;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.WebAwareRangedAttackGoal;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
-import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.UUID;
 
-public class InfestedSpider extends PathfinderMob implements GeoEntity, Enemy, RangedAttackMob {
+public class InfestedSpider extends InfestedMob implements GeoEntity, Enemy, RangedAttackMob {
 
     public static final double SPIDER_WALK_SPEED = 0.15D;
 
@@ -215,8 +211,6 @@ public class InfestedSpider extends PathfinderMob implements GeoEntity, Enemy, R
     private static final String VARIANT_TAG = "Variant";
     private static final String CLIMB_AGGRO_TAG = "ClimbAggro";
     private static final String WEB_MISS_STREAK_TAG = "WebMissStreak";
-
-    private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
 
     private int webCooldown;
     private int pounceCooldown;
@@ -702,7 +696,6 @@ public class InfestedSpider extends PathfinderMob implements GeoEntity, Enemy, R
         tickPendingWebShot();
         tickClimbAggro();
 
-
         boolean chasing = this.getTarget() != null;
         setRunning(chasing && this.getDeltaMovement().horizontalDistanceSqr() > 0.0025D);
 
@@ -966,16 +959,6 @@ public class InfestedSpider extends PathfinderMob implements GeoEntity, Enemy, R
         super.die(source);
     }
 
-    @Override
-    public boolean isPickable() {
-        return !isFakingDeath();
-    }
-
-    @Override
-    public boolean isPushable() {
-        return !isFakingDeath();
-    }
-
     public boolean isFakingDeath() {
         return this.entityData.get(DATA_IS_FAKING_DEATH);
     }
@@ -1079,15 +1062,6 @@ this.discard();
     protected void playStepSound(BlockPos pos, BlockState state) {
 
         this.playSound(SoundEvents.SPIDER_STEP, 0.05F, 1.0F);
-    }
-
-    @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
-        return this.factory;
-    }
-
-        public boolean canPassThroughInfestedLeaves() {
-        return true;
     }
 
     public static boolean checkInfestedSpiderSpawnRules(EntityType<InfestedSpider> entityType,
@@ -1195,15 +1169,6 @@ this.discard();
 
                 spider.getNavigation().moveTo(target.getX(), target.getY(), target.getZ(), 1.0D);
             }
-        }
-    }
-
-    private void triggerDismemberment() {
-        try {
-            Class.forName("me.ichun.mods.mobdismemberment.common.MobDismemberment")
-                    .getMethod("trigger", net.minecraft.world.entity.LivingEntity.class)
-                    .invoke(null, this);
-        } catch (Throwable ignored) {
         }
     }
 

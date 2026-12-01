@@ -1,6 +1,7 @@
 package org.tdddd.epca.impl.overworld.registry.entities.ai;
 
 import net.minecraft.server.level.ServerLevel;
+import org.tdddd.epca.impl.MobStatsConfig;
 import org.tdddd.epca.impl.events.ParasiteEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -24,17 +25,23 @@ public class PriorityTargetGoal extends Goal {
     private LivingEntity target;
 
     public PriorityTargetGoal(Mob mob, double range) {
-        this(mob, () -> range);
+        this(mob, () -> range, true);
     }
 
-    /**
-     * 范围可随实体状态变化（例如单实体 + Size 驱动的虫染史莱姆，索敌范围随体型变化）。
-     */
     public PriorityTargetGoal(Mob mob, java.util.function.DoubleSupplier range) {
+        this(mob, range, false);
+    }
+
+    private PriorityTargetGoal(Mob mob, java.util.function.DoubleSupplier range, boolean absolute) {
         this.mob = mob;
 
-        this.targetSearchRange = range;
-        this.targetConditions = TargetingConditions.forCombat().range(range.getAsDouble());
+        this.targetSearchRange = () -> {
+            double value = range.getAsDouble();
+            return absolute
+                    ? MobStatsConfig.getAttributeValue(mob, "follow_range", value)
+                    : value * MobStatsConfig.getAttributeScale(mob, "follow_range", 1.0D);
+        };
+        this.targetConditions = TargetingConditions.forCombat().range(this.targetSearchRange.getAsDouble());
         this.setFlags(EnumSet.of(Flag.TARGET));
     }
 

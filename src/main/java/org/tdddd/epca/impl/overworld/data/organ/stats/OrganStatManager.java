@@ -143,7 +143,8 @@ public final class OrganStatManager implements ResourceManagerReloadListener {
                         readItemFile(root.getAsJsonObject(), fallbackItemId(location),
                                 newEntries, newIntervalOverrides);
                     } catch (Exception e) {
-                        System.err.println("[epca] 读取器官属性 JSON 失败: " + location + " -> " + e);
+                        org.tdddd.epca.impl.epca.LOGGER.warn(
+                                "[epca] failed to read organ stats JSON: {} -> {}", location, e.toString());
                     }
                 });
 
@@ -183,7 +184,8 @@ public final class OrganStatManager implements ResourceManagerReloadListener {
         for (Map.Entry<String, JsonElement> entry : root.entrySet()) {
             ResourceLocation itemId = ResourceLocation.tryParse(entry.getKey());
             if (itemId == null || !entry.getValue().isJsonObject()) {
-                System.err.println("[epca] 器官属性 JSON 顶层键不是合法物品 id: " + entry.getKey());
+                org.tdddd.epca.impl.epca.LOGGER.warn(
+                        "[epca] organ stats JSON top-level key is not a valid item id: {}", entry.getKey());
                 continue;
             }
             applyItem(itemId, entry.getValue().getAsJsonObject(), entriesOut, intervalOut);
@@ -210,8 +212,9 @@ public final class OrganStatManager implements ResourceManagerReloadListener {
                 JsonObject block = element.getAsJsonObject();
                 OrganSlotCondition condition = OrganSlotCondition.byId(asString(block.get("condition")));
                 if (condition == null) {
-                    System.err.println("[epca] 器官属性 JSON 的 slot_bonuses 条件不认识: "
-                            + itemId + " -> " + block.get("condition"));
+                    org.tdddd.epca.impl.epca.LOGGER.warn(
+                            "[epca] unknown slot_bonuses condition in organ stats JSON: {} -> {}",
+                            itemId, block.get("condition"));
                     continue;
                 }
 
@@ -261,7 +264,8 @@ public final class OrganStatManager implements ResourceManagerReloadListener {
             if (key == null || key.isBlank()) continue;
             Double value = asDouble(entry.getValue());
             if (value == null) {
-                System.err.println("[epca] 器官属性 damage_taken_add 的值不是数字: " + key);
+                org.tdddd.epca.impl.epca.LOGGER.warn(
+                        "[epca] organ stats damage_taken_add value is not a number: {}", key);
                 continue;
             }
             result.merge(key.trim(), value, Double::sum);
@@ -278,7 +282,8 @@ public final class OrganStatManager implements ResourceManagerReloadListener {
         ResourceLocation location = new ResourceLocation("epca", DIRECTORY + "/" + DEFAULTS_FILE + ".json");
         var resource = resourceManager.getResource(location);
         if (resource.isEmpty()) {
-            System.err.println("[epca] 找不到 " + location + "，器官读数使用内置默认值");
+            org.tdddd.epca.impl.epca.LOGGER.warn(
+                    "[epca] missing {}; organ readout uses built-in defaults", location);
             return OrganStatDefaults.FALLBACK;
         }
         try (InputStreamReader reader = new InputStreamReader(resource.get().open())) {
@@ -305,7 +310,8 @@ public final class OrganStatManager implements ResourceManagerReloadListener {
                     interval == null ? OrganStatDefaults.DEFAULT_INTERVAL_TICKS : interval,
                     damageTaken.isEmpty() ? OrganStatDefaults.FALLBACK.damageTaken() : damageTaken);
         } catch (Exception e) {
-            System.err.println("[epca] 读取 " + location + " 失败，器官读数使用内置默认值: " + e);
+            org.tdddd.epca.impl.epca.LOGGER.warn(
+                    "[epca] failed to read {}; organ readout uses built-in defaults: {}", location, e.toString());
             return OrganStatDefaults.FALLBACK;
         }
     }
@@ -349,7 +355,6 @@ public final class OrganStatManager implements ResourceManagerReloadListener {
     static boolean isFallbackKey(String key) {
         if (key == null || key.isBlank()) return true;
         String normalized = key.trim().toLowerCase(Locale.ROOT);
-        return normalized.equals("fallback") || normalized.equals("other")
-                || normalized.equals("*") || normalized.equals("其余") || normalized.equals("其余伤害");
+        return normalized.equals("fallback") || normalized.equals("other") || normalized.equals("*");
     }
 }

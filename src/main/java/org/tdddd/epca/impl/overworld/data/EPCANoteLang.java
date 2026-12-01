@@ -148,7 +148,7 @@ public final class EPCANoteLang {
                 }
             }
         } catch (Exception exception) {
-            epca.LOGGER.warn("[epca] 读取笔记拆分语言失败: {}", path, exception);
+            epca.LOGGER.warn("[epca] failed to read the note split language: {}", path, exception);
         }
         return out;
     }

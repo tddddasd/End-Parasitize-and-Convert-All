@@ -1,7 +1,11 @@
 package org.tdddd.epca.impl.client;
 
 import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -13,6 +17,7 @@ import net.minecraftforge.client.event.RegisterShadersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.tdddd.epca.impl.client.block.InfestedSweetBerryBushGlowRenderer;
 import org.tdddd.epca.impl.client.entity.EpcaGeoRenderer;
 import org.tdddd.epca.impl.client.entity.gas.GasCloudRenderType;
@@ -31,6 +36,8 @@ import java.util.Map;
 
 @Mod.EventBusSubscriber(modid = epca.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class ClientHandler {
+    private static final float ZOMBIE_VARIANT_SCALE = 1.0833F;
+
     @SubscribeEvent
     public static void onRegisterRenderers(final EntityRenderersEvent.RegisterRenderers event) {
 
@@ -41,6 +48,10 @@ public class ClientHandler {
             }
             @SuppressWarnings({"unchecked", "rawtypes"})
             EntityType rawType = type;
+            if (type == ModEntities.INFESTED_HUSK.get() || type == ModEntities.INFESTED_DROWNED.get()) {
+                event.registerEntityRenderer(rawType, ctx -> new EpcaGeoRenderer<>(ctx).withScale(ZOMBIE_VARIANT_SCALE));
+                continue;
+            }
             event.registerEntityRenderer(rawType, EpcaGeoRenderer::new);
         }
 
@@ -141,12 +152,26 @@ public class ClientHandler {
      * </ul>
      */
     @SubscribeEvent
+    @SuppressWarnings({"rawtypes", "unchecked"})
     public static void onAddLayers(EntityRenderersEvent.AddLayers event) {
-        for (String skin : event.getSkins()) {
-            net.minecraft.client.renderer.entity.player.PlayerRenderer renderer = event.getSkin(skin);
+        EntityRenderDispatcher dispatcher = event.getContext().getEntityRenderDispatcher();
+
+        for (EntityType<?> type : ForgeRegistries.ENTITY_TYPES.getValues()) {
+            EntityRenderer<?> renderer = event.getRenderer((EntityType) type);
             if (renderer == null) {
                 continue;
             }
+            if (renderer instanceof LivingEntityRenderer<?, ?> livingRenderer) {
+                livingRenderer.addLayer(new StuckArrowLayer<>((LivingEntityRenderer) livingRenderer, dispatcher));
+            }
+        }
+
+        for (String skin : event.getSkins()) {
+            PlayerRenderer renderer = event.getSkin(skin);
+            if (renderer == null) {
+                continue;
+            }
+            renderer.addLayer(new StuckArrowLayer<>(renderer, dispatcher));
             renderer.addLayer(new org.tdddd.epca.impl.client.organ.model.OrganModelRenderLayer(renderer));
         }
     }

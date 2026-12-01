@@ -36,6 +36,7 @@ import org.tdddd.eej.api.AltarBlockTags;
 import org.tdddd.epca.impl.network.ModNetwork;
 import org.tdddd.epca.impl.network.packet.s2c.InfestedSourcePacket;
 import org.tdddd.epca.impl.network.packet.s2c.SyncRitualAuraPacket;
+import org.tdddd.epca.impl.overworld.data.BeckonChunkAccess;
 import org.tdddd.epca.impl.overworld.data.HiveLeaderManager;
 import org.tdddd.epca.impl.overworld.registry.ModBlocks;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
@@ -131,15 +132,15 @@ public class BlockConversionManager {
     }
 
     public void convertPlantsInRangeForStageI(ServerLevel level, BlockPos center) {
-        convertPlantsInRange(level, center, stageIConfig.plant_radius);
+        convertPlantsInRange(level, center, stageIConfig.plant_radius, true);
     }
 
     public void scheduleLeavesConversionForStageI(ServerLevel level, BlockPos pos) {
-        scheduleLeavesConversion(level, pos, stageIConfig.leaves_interval, stageIConfig.leaves_radius);
+        scheduleLeavesConversion(level, pos, stageIConfig.leaves_interval, stageIConfig.leaves_radius, true);
     }
 
     public void convertNearbyLeavesForStageI(ServerLevel level, BlockPos center) {
-        convertNearbyLeaves(level, center, stageIConfig.leaves_radius);
+        convertNearbyLeaves(level, center, stageIConfig.leaves_radius, true);
     }
 
     public boolean convertBlockUsingStageIIConfig(ServerLevel level, BlockPos pos, BlockState state) {
@@ -152,15 +153,15 @@ public class BlockConversionManager {
     }
 
     public void convertPlantsInRangeForStageII(ServerLevel level, BlockPos center) {
-        convertPlantsInRange(level, center, stageIIConfig.plant_radius);
+        convertPlantsInRange(level, center, stageIIConfig.plant_radius, true);
     }
 
     public void scheduleLeavesConversionForStageII(ServerLevel level, BlockPos pos) {
-        scheduleLeavesConversion(level, pos, stageIIConfig.leaves_interval, stageIIConfig.leaves_radius);
+        scheduleLeavesConversion(level, pos, stageIIConfig.leaves_interval, stageIIConfig.leaves_radius, true);
     }
 
     public void convertNearbyLeavesForStageII(ServerLevel level, BlockPos center) {
-        convertNearbyLeaves(level, center, stageIIConfig.leaves_radius);
+        convertNearbyLeaves(level, center, stageIIConfig.leaves_radius, true);
     }
 
     public boolean convertBlockUsingGeneralConfig(ServerLevel level, BlockPos pos, BlockState state) {
@@ -173,15 +174,15 @@ public class BlockConversionManager {
     }
 
     public void convertPlantsInRangeForGeneral(ServerLevel level, BlockPos center) {
-        convertPlantsInRange(level, center, generalConfig.plant_radius);
+        convertPlantsInRange(level, center, generalConfig.plant_radius, false);
     }
 
     public void scheduleLeavesConversionForGeneral(ServerLevel level, BlockPos pos) {
-        scheduleLeavesConversion(level, pos, generalConfig.leaves_interval, generalConfig.leaves_radius);
+        scheduleLeavesConversion(level, pos, generalConfig.leaves_interval, generalConfig.leaves_radius, false);
     }
 
     public void convertNearbyLeavesForGeneral(ServerLevel level, BlockPos center) {
-        convertNearbyLeaves(level, center, generalConfig.leaves_radius);
+        convertNearbyLeaves(level, center, generalConfig.leaves_radius, false);
     }
 
     private boolean convertBlockUsingMap(ServerLevel level, BlockPos pos, BlockState state, Map<String, String> map, float hardnessMultiplier) {
@@ -444,7 +445,7 @@ public class BlockConversionManager {
         }
     }
 
-    private void convertPlantsInRange(ServerLevel level, BlockPos center, int radius) {
+    private void convertPlantsInRange(ServerLevel level, BlockPos center, int radius, boolean beckonScan) {
         boolean hasDoublePlant = false;
         int verticalRadius = radius;
         outer:
@@ -452,6 +453,9 @@ public class BlockConversionManager {
             for (int y = -radius; y <= radius; y++) {
                 for (int z = -radius; z <= radius; z++) {
                     BlockPos checkPos = center.offset(x, y, z);
+                    if (beckonScan && !BeckonChunkAccess.canRead(level, checkPos)) {
+                        continue;
+                    }
                     BlockState state = level.getBlockState(checkPos);
                     if (state.is(Blocks.TALL_GRASS) || state.is(Blocks.LARGE_FERN)) {
                         hasDoublePlant = true;
@@ -467,6 +471,9 @@ public class BlockConversionManager {
             for (int y = -verticalRadius; y <= verticalRadius; y++) {
                 for (int z = -radius; z <= radius; z++) {
                     BlockPos checkPos = center.offset(x, y, z);
+                    if (beckonScan && !BeckonChunkAccess.canRead(level, checkPos)) {
+                        continue;
+                    }
                     BlockState state = level.getBlockState(checkPos);
                     convertPlantAtPosition(level, checkPos, state);
                 }
@@ -511,14 +518,14 @@ public class BlockConversionManager {
         level.setBlock(pos, infestedVineState, 3);
     }
 
-    private void scheduleLeavesConversion(ServerLevel level, BlockPos pos, int interval, int radius) {
+    private void scheduleLeavesConversion(ServerLevel level, BlockPos pos, int interval, int radius, boolean beckonScan) {
         synchronized (leavesConversionQueue) {
             leavesConversionQueue.put(pos, new LeavesTask(interval, radius));
         }
-        convertNearbyLeaves(level, pos, radius);
+        convertNearbyLeaves(level, pos, radius, beckonScan);
     }
 
-    private void convertNearbyLeaves(ServerLevel level, BlockPos center, int radius) {
+    private void convertNearbyLeaves(ServerLevel level, BlockPos center, int radius, boolean beckonScan) {
         Set<BlockPos> visited = new HashSet<>();
         Queue<BlockPos> queue = new LinkedList<>();
         queue.add(center);
@@ -535,6 +542,9 @@ public class BlockConversionManager {
                         Math.abs(neighborPos.getZ() - center.getZ()) <= radius) {
 
                     visited.add(neighborPos);
+                    if (beckonScan && !BeckonChunkAccess.canRead(level, neighborPos)) {
+                        continue;
+                    }
                     BlockState neighborState = level.getBlockState(neighborPos);
 
                     if (isConvertibleLeaves(neighborState) &&

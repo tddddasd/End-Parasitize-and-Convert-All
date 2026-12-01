@@ -98,7 +98,7 @@ public record OrganSpeciesCounts(int infested, int onesent, int poverty, int res
     }
 
     public String describe() {
-        return "虫染=" + infested + " 初探=" + onesent + " 粗制=" + poverty
-                + " 重塑=" + reshape + " 连结=" + link + " 未分类=" + other;
+        return "infested=" + infested + " onesent=" + onesent + " poverty=" + poverty
+                + " reshape=" + reshape + " link=" + link + " other=" + other;
     }
 }

@@ -1,9 +1,8 @@
 package org.tdddd.epca.impl.overworld.registry.entities.entity.misc;
 
-import net.minecraft.util.Mth;
 import org.tdddd.epca.impl.events.ParasiteEvents;
-import net.minecraft.world.phys.Vec3;
 import org.tdddd.epca.impl.client.entity.IMotionAligned;
+import org.tdddd.epca.impl.utils.entity.StuckArrowData;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -42,21 +41,18 @@ public class BoneArrow extends AbstractArrow implements GeoEntity, IMotionAligne
         this.setBaseDamage(8.0F);
     }
 
+    public BoneArrow(Level level, double x, double y, double z) {
+        super(ModEntities.BONE_ARROW.get(), x, y, z, level);
+        this.setNoGravity(false);
+        this.setBaseDamage(8.0F);
+    }
+
     @Override
     public void tick() {
         super.tick();
         age++;
         if (age >= MAX_AGE && !this.level().isClientSide) {
             this.discard();
-        }
-
-        if (!this.inGround && age > 1) {
-            Vec3 dm = this.getDeltaMovement();
-            double horizontal = dm.horizontalDistance();
-            if (dm.lengthSqr() > 1.0E-6D) {
-                this.setYRot((float)(Mth.atan2(dm.x, dm.z) * (180F / Math.PI)));
-                this.setXRot((float)(Mth.atan2(dm.y, horizontal) * (180F / Math.PI)));
-            }
         }
     }
 
@@ -78,10 +74,14 @@ public class BoneArrow extends AbstractArrow implements GeoEntity, IMotionAligne
         boolean damageApplied = target.hurt(this.damageSources().arrow(this, shooter), 8.0F);
 
         if (damageApplied && target instanceof LivingEntity livingTarget) {
+            if (StuckArrowData.canStick(livingTarget)) {
+                StuckArrowData.add(livingTarget);
+            }
+
             applyParaCurseEffect(livingTarget);
 
-            if (target instanceof LivingEntity living && this.getPersistentData().getBoolean("InfestedFireArrow")) {
-                living.setRemainingFireTicks(160);
+            if (this.getPersistentData().getBoolean("InfestedFireArrow")) {
+                livingTarget.setRemainingFireTicks(160);
             }
         }
 
@@ -116,6 +116,11 @@ public class BoneArrow extends AbstractArrow implements GeoEntity, IMotionAligne
     @Override
     public Packet<ClientGamePacketListener> getAddEntityPacket() {
         return NetworkHooks.getEntitySpawningPacket(this);
+    }
+
+    @Override
+    public boolean usesReversedForwardAxis() {
+        return true;
     }
 
     @Override

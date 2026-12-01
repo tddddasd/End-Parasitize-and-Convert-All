@@ -24,23 +24,25 @@ public final class OrganSlotUnlock {
 
     public static Result tryUnlock(Player player, HiveLeaderOrganData data, int index) {
         if (player == null || data == null) {
-            return Result.failure("数据不可用");
+            return Result.failure(Component.translatable("epca.organ_gui.unlock.error.no_data"));
         }
         OrganSlotGroup group = data.groupOf(index);
         if (group == null) {
-            return Result.failure("槽位不存在");
+            return Result.failure(Component.translatable("epca.organ_gui.unlock.error.slot_missing"));
         }
         if (!group.kind().needsUnlock()) {
-            return Result.failure(group.displayName() + "槽位本来就已解锁");
+            return Result.failure(Component.translatable(
+                    "epca.organ_gui.unlock.error.already_unlocked", group.displayName()));
         }
         if (data.isUnlocked(index)) {
-            return Result.failure("该槽位已解锁");
+            return Result.failure(Component.translatable("epca.organ_gui.unlock.error.unlocked"));
         }
 
         int cost = unlockCost(group);
         int points = BiomassManager.getBiomassPoints(player);
         if (points < cost) {
-            return Result.failure("生物质点数不足（需要 " + cost + "，当前 " + points + "）");
+            return Result.failure(Component.translatable(
+                    "epca.organ_gui.unlock.error.not_enough_biomass", cost, points));
         }
 
         BiomassManager.addBiomassPoints(player, -cost);
@@ -54,18 +56,20 @@ public final class OrganSlotUnlock {
 
     public static void sendFailure(Player player, Result result) {
         if (player != null && result != null && !result.success()) {
-            player.displayClientMessage(Component.literal(result.reason()), true);
+            player.displayClientMessage(result.reason(), true);
         }
     }
 
-    public record Result(boolean success, int cost, int remainingPoints, String reason) {
+    public record Result(boolean success, int cost, int remainingPoints, Component reason) {
 
         public static Result success(int cost, int remainingPoints) {
-            return new Result(true, cost, remainingPoints, "");
+            return new Result(true, cost, remainingPoints, Component.empty());
         }
 
-        public static Result failure(String reason) {
-            return new Result(false, 0, -1, reason == null ? "解锁失败" : reason);
+        public static Result failure(Component reason) {
+            return new Result(false, 0, -1, reason == null
+                    ? Component.translatable("epca.organ_gui.unlock.error.failed")
+                    : reason);
         }
     }
 }

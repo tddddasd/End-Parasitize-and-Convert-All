@@ -1,6 +1,5 @@
 package org.tdddd.epca.impl.overworld.registry.entities.entity.onesent;
 
-
 import net.minecraft.core.BlockPos;
 import org.tdddd.epca.impl.events.ParasiteEvents;
 import net.minecraft.server.level.ServerLevel;
@@ -59,10 +58,6 @@ public class Mozzie extends PathfinderMob implements GeoEntity, Enemy {
         this.moveControl = new FlyingMoveControl(this, 20, true);
 
         this.navigation = new FlyingPathNavigation(this, level);
-    }
-
-        public boolean canPassThroughInfestedLeaves() {
-        return true;
     }
 
     public static AttributeSupplier setAttributes() {
@@ -415,11 +410,6 @@ this.goalSelector.addGoal(5, new GoToBeckonCoreGoal(this));
     ) {
 
         return level.getMaxLocalRawBrightness(pos) < 0;
-    }
-
-    @Override
-    public void die(DamageSource source) {
-        super.die(source);
     }
 
         public void onKillEntity(LivingEntity killedEntity) {

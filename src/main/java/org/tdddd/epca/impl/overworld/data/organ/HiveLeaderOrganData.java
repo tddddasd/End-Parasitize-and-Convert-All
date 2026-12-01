@@ -93,7 +93,7 @@ public final class HiveLeaderOrganData {
 
     public HiveLeaderOrganData(int size) {
         if (size <= 0) {
-            throw new IllegalArgumentException("器官槽位数量必须为正: " + size);
+            throw new IllegalArgumentException("Organ slot count must be positive: " + size);
         }
         this.size = size;
         this.items = new ItemStack[size];
@@ -226,7 +226,7 @@ public final class HiveLeaderOrganData {
 
     private void checkIndex(int index) {
         if (index < 0 || index >= size) {
-            throw new IndexOutOfBoundsException("器官槽位下标越界: " + index + " (size=" + size + ")");
+            throw new IndexOutOfBoundsException("Organ slot index out of bounds: " + index + " (size=" + size + ")");
         }
     }
 

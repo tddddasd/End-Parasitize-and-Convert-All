@@ -21,7 +21,7 @@ public class ParasiteFriendlyHandler {
             return;
         }
 
-        if (target != null && ModConfig.isInImmunityWhitelist(target)) {
+        if (target != null && ModConfig.isParasiteTargetExcluded(target)) {
 
             if (entity instanceof Mob) {
                 ((Mob) entity).setTarget(null);

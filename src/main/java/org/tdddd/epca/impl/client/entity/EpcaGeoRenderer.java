@@ -32,11 +32,13 @@ public class EpcaGeoRenderer<T extends Entity & GeoAnimatable> extends GeoEntity
     public EpcaGeoRenderer(EntityRendererProvider.Context renderManager) {
         super(renderManager, new EpcaGeoModel<>());
         addRenderLayer(new OuterLayerDelegate());
+        addLayerProvider(new StuckArrowGeoLayerProvider(renderManager.getEntityRenderDispatcher()));
     }
 
     public EpcaGeoRenderer(EntityRendererProvider.Context renderManager, GeoModel<T> model) {
         super(renderManager, model);
         addRenderLayer(new OuterLayerDelegate());
+        addLayerProvider(new StuckArrowGeoLayerProvider(renderManager.getEntityRenderDispatcher()));
     }
 
     public void addLayerProvider(IGeoLayerProvider provider) {
@@ -84,6 +86,9 @@ public class EpcaGeoRenderer<T extends Entity & GeoAnimatable> extends GeoEntity
     }
 
     private void applyMotionAlignedRotation(T entity, PoseStack poseStack) {
+        if (entity instanceof IMotionAligned aligned && aligned.usesReversedForwardAxis()) {
+            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+        }
         double mx = entity.getDeltaMovement().x;
         double my = entity.getDeltaMovement().y;
         double mz = entity.getDeltaMovement().z;

@@ -2,6 +2,7 @@ package org.tdddd.epca.impl.events;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -12,6 +13,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.tdddd.epca.impl.network.ModNetwork;
 import org.tdddd.epca.impl.network.packet.s2c.BiomassSyncPacket;
+import org.tdddd.epca.impl.overworld.data.BeckonSpawnRules;
 import org.tdddd.epca.impl.overworld.data.BiomassManager;
 import org.tdddd.epca.impl.overworld.data.HiveLeaderManager;
 import org.tdddd.epca.impl.overworld.registry.ModBlocks;
@@ -48,13 +50,20 @@ public class BeckonPlacementHandler {
 
             int points = BiomassManager.getBiomassPoints(player);
             if (points < BECKON_COST) {
-                player.displayClientMessage(Component.literal("需" + BECKON_COST + "生物质点数"), true);
+                player.displayClientMessage(Component.translatable(
+                        "epca.beckon.need_biomass", BECKON_COST), true);
                 return;
             }
 
             long lastPlace = player.getPersistentData().getLong("BeckonPlaceCooldown");
             long now = level.getGameTime();
             if (now - lastPlace < COOLDOWN_TICKS) {
+                return;
+            }
+
+            if (!(level instanceof ServerLevel serverLevel)
+                    || !BeckonSpawnRules.canPlaceCore(serverLevel, pos)) {
+                player.displayClientMessage(Component.translatable("epca.message.beckon_spawn_blocked"), true);
                 return;
             }
 
@@ -65,7 +74,7 @@ public class BeckonPlacementHandler {
                     new BiomassSyncPacket(true, BiomassManager.getBiomassPoints(player)));
 
             player.getPersistentData().putLong("BeckonPlaceCooldown", now);
-            player.displayClientMessage(Component.literal("已放置召唤柱核心"), true);
+            player.displayClientMessage(Component.translatable("epca.beckon.core_placed"), true);
             event.setCanceled(true);
             return;
         }

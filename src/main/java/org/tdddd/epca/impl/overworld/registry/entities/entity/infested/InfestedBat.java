@@ -1,8 +1,6 @@
 package org.tdddd.epca.impl.overworld.registry.entities.entity.infested;
 
-
 import net.minecraft.core.BlockPos;
-import org.tdddd.epca.impl.events.ParasiteEvents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -15,13 +13,10 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.entity.vehicle.Minecart;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -36,16 +31,12 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.FollowTargetGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.GoToBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PlaceBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
-import org.tdddd.yawning_neko_api.data.DamageAdaptation;
-import org.tdddd.yawning_neko_api.data.DamageAdaptationConfig;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
-import software.bernie.geckolib.util.GeckoLibUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -53,8 +44,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.EnumSet;
 import org.tdddd.epca.impl.utils.EntityHealthUtils;
 
-public class InfestedBat extends PathfinderMob implements GeoEntity, Enemy {
-    private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
+public class InfestedBat extends InfestedMob implements GeoEntity, Enemy {
     private static final EntityDataAccessor<Boolean> DATA_IS_FAKING_DEATH =
             SynchedEntityData.defineId(InfestedBat.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_IS_INVULNERABLE =
@@ -91,6 +81,11 @@ public class InfestedBat extends PathfinderMob implements GeoEntity, Enemy {
         super(type, level);
         this.xpReward = 4;
         this.setNoGravity(true);
+    }
+
+    @Override
+    protected boolean usesSimpleWaterTravel() {
+        return false;
     }
 
     public static AttributeSupplier setAttributes() {
@@ -199,12 +194,7 @@ public class InfestedBat extends PathfinderMob implements GeoEntity, Enemy {
         if (source.is(DamageTypes.FALL)) {
             return false;
         }
-        if (source.getEntity() instanceof LivingEntity attacker) {
-            if (ParasiteEvents.shouldIgnoreDamageFrom(this, attacker)) {
-                return false;
-            }
-        }
-        if (isFakingDeath() || isInvulnerable()) {
+        if (isCommonHurtCancelled(source)) {
             return false;
         }
 
@@ -212,23 +202,13 @@ public class InfestedBat extends PathfinderMob implements GeoEntity, Enemy {
             this.wasHurtDuringSuck = true;
         }
 
-        if (!this.level().isClientSide && source.getEntity() instanceof LivingEntity attacker) {
-            ParasiteEvents.onAttacked(this, attacker);
-        }
+        notifyAttackedBy(source);
 
         return super.hurt(source, amount);
     }
 
-        public void onKillEntity(LivingEntity killedEntity) {
-        if (!this.level().isClientSide) {
-            ParasiteEvents.onKillEntity(this, killedEntity);
-            this.addEffect(new MobEffectInstance(
-                    MobEffects.REGENERATION,
-                    60,
-                    0,
-                    false, false, true
-            ));
-        }
+    public void onKillEntity(LivingEntity killedEntity) {
+        applyCommonKillReward(killedEntity);
     }
 
     private void triggerFakeDeath(DamageSource source) {
@@ -245,37 +225,13 @@ public class InfestedBat extends PathfinderMob implements GeoEntity, Enemy {
     }
 
     @Override
-    public boolean isPickable() {
-        return !isFakingDeath();
-    }
-
-    @Override
-    public boolean isPushable() {
-        return !isFakingDeath();
-    }
-
-    @Override
     public void die(DamageSource source) {
         if (isFakingDeath()) {
             super.die(source);
             return;
         }
 
-        DamageAdaptationConfig config = DamageAdaptation.getEntityConfig(this);
-        if (config != null) {
-            int minKills = 0;
-            if (minKills > 0) {
-                int currentDeaths = 0;
-                if (false) {
-                    ;
-
-                    this.deathTime = 0;
-                    this.setHealth(this.getMaxHealth());
-                    this.clearFire();
-                    return;
-                }
-            }
-        }
+        
 
         if (this.isOnFire()) {
             super.die(source);
@@ -404,22 +360,6 @@ this.discard();
         }
     }
 
-    @Override
-    public boolean startRiding(Entity vehicle, boolean force) {
-        if (vehicle instanceof Boat || vehicle instanceof Minecart) {
-            return false;
-        }
-        return super.startRiding(vehicle, force);
-    }
-
-    @Override
-    protected boolean canRide(Entity entity) {
-        if (entity instanceof Boat || entity instanceof Minecart) {
-            return false;
-        }
-        return super.canRide(entity);
-    }
-
     public static boolean checkInfestedBatSpawnRules(
             EntityType<InfestedBat> entityType,
             ServerLevelAccessor levelAccessor,
@@ -448,11 +388,6 @@ this.discard();
             return true;
         }
         return true;
-    }
-
-    @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
-        return factory;
     }
 
     @Override
@@ -751,15 +686,6 @@ this.discard();
             return motion.scale(maxSpeed / len);
         }
         return motion;
-    }
-
-    private void triggerDismemberment() {
-        try {
-            Class.forName("me.ichun.mods.mobdismemberment.common.MobDismemberment")
-                    .getMethod("trigger", net.minecraft.world.entity.LivingEntity.class)
-                    .invoke(null, this);
-        } catch (Throwable ignored) {
-        }
     }
 
 }

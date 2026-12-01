@@ -6,6 +6,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.tdddd.epca.impl.overworld.data.BeckonChunkAccess;
 import org.tdddd.epca.impl.overworld.registry.ModBlocks;
 import org.tdddd.epca.impl.overworld.registry.blocks.block.entity.BeckonCoreBlockEntity;
 import org.tdddd.epca.impl.overworld.data.EntityBiomassCountManager;
@@ -41,6 +42,9 @@ public class GoToBeckonCoreGoal extends Goal {
             for (int dz = -48; dz <= 48; dz++) {
                 for (int dy = -16; dy <= 16; dy++) {
                     BlockPos checkPos = entityPos.offset(dx, dy, dz);
+                    if (!BeckonChunkAccess.canRead(level, checkPos)) {
+                        continue;
+                    }
                     if (level.getBlockState(checkPos).getBlock() == ModBlocks.BECKON_CORE.get()) {
                         double dist = entityPos.distSqr(checkPos);
                         if (dist < nearestDistSq) {
@@ -88,6 +92,7 @@ public class GoToBeckonCoreGoal extends Goal {
 
         if (EntityBiomassCountManager.getCurrentBiomassCount(entity) <= 0) return false;
         Level level = entity.level();
+        if (!BeckonChunkAccess.canRead(level, corePos)) return false;
         if (!(level.getBlockEntity(corePos) instanceof BeckonCoreBlockEntity be)) return false;
         if (be.isGenerating() || be.getBiomassCount() >= 64) return false;
 

@@ -156,7 +156,7 @@ public class NegativeDamageCommand {
         }
 
         if (successCount == 0 && !targets.isEmpty()) {
-            source.sendFailure(Component.translatable("commands.negativedamage.no_valid_entities"));
+            source.sendFailure(Component.translatable("commands.negativedamage.no_entities"));
         }
 
         return successCount;

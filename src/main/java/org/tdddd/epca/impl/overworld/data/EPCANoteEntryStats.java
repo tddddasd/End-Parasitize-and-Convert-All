@@ -420,7 +420,7 @@ public final class EPCANoteEntryStats {
             }
         }
         if (parsed.isEmpty()) {
-            epca.LOGGER.debug("[epca] 笔记：读不到 YNA 实体适应性映射文件，伤害适应性判定回退为“无”");
+            epca.LOGGER.debug("[epca] note: could not read the YNA entity adaptation mapping; damage adaptation falls back to none");
         }
         bundledAdaptationMapping = Collections.unmodifiableMap(parsed);
         return bundledAdaptationMapping;

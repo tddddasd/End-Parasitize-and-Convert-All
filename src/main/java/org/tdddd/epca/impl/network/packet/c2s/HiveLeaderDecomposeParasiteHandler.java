@@ -54,7 +54,7 @@ public final class HiveLeaderDecomposeParasiteHandler {
                 points, 0.5D, 0.5D, 0.5D, 0.05D);
 
         BiomassEventHandler.addPointsAndSync(player, points);
-        player.displayClientMessage(Component.literal("分解寄生体：+" + points + " 生物质点数"), true);
+        player.displayClientMessage(Component.translatable("epca.biomass.decompose", points), true);
     }
 
     @Nullable

@@ -39,7 +39,7 @@ public class RequestOpenHiveLeaderOrgansPacket {
             }
             if (!HiveLeaderManager.isHiveLeader(sender.getUUID())) {
                 sender.displayClientMessage(
-                        net.minecraft.network.chat.Component.literal("只有领巢者才能打开器官界面"), true);
+                        net.minecraft.network.chat.Component.translatable("epca.organ_gui.error.not_leader"), true);
                 return;
             }
 

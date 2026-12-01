@@ -51,16 +51,24 @@ public class EpcaAltarInteractionHandler implements AltarInteractionHandler {
             }
             AltarStructure data = altarBlock.findAltarStructure(level, pos);
             if (data == null || data.allPositions.isEmpty()) {
-                player.displayClientMessage(Component.literal("当前方块不属于任何有效祭坛结构"), false);
+                player.displayClientMessage(Component.translatable(
+                        "epca.altar.invalid_structure"), false);
                 return InteractionResult.SUCCESS;
             }
-            String status = data.isValid ? "有效" : "无效";
-            player.displayClientMessage(Component.literal("总祭台数: " + data.pedestalCount), false);
-            player.displayClientMessage(Component.literal("有物品的祭台数: " + data.pedestalsWithItem), false);
-            player.displayClientMessage(Component.literal("总点数: " + data.totalPoints), false);
-            player.displayClientMessage(Component.literal("状态: " + status), false);
+            Component status = Component.translatable(data.isValid
+                    ? "epca.altar.valid"
+                    : "epca.altar.invalid");
+            player.displayClientMessage(Component.translatable(
+                    "epca.altar.pedestals", data.pedestalCount), false);
+            player.displayClientMessage(Component.translatable(
+                    "epca.altar.pedestals_with_item", data.pedestalsWithItem), false);
+            player.displayClientMessage(Component.translatable(
+                    "epca.altar.total_points", data.totalPoints), false);
+            player.displayClientMessage(Component.translatable(
+                    "epca.altar.status", status), false);
             if (!data.isValid && data.invalidReason != null) {
-                player.displayClientMessage(Component.literal("原因: " + data.invalidReason), false);
+                player.displayClientMessage(Component.translatable(
+                        "epca.altar.reason", data.invalidReason), false);
             }
             return InteractionResult.SUCCESS;
         }
