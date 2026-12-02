@@ -31,6 +31,7 @@ public class BeckonCoreBlockEntity extends BlockEntity
     private static final String BIOMASS_COUNT_KEY = "biomassCount";
     private static final String GENERATION_TIMER_KEY = "generationTimer";
     private static final String IS_GENERATING_KEY = "isGenerating";
+    private static final String LAST_GAIN_TICK_KEY = "lastGainTick";
 
     private static final int IDLE_DEGRADE_TICKS = 5 * 60 * 20;
 
@@ -75,6 +76,7 @@ public class BeckonCoreBlockEntity extends BlockEntity
         this.biomassCount = Math.min(tag.getInt(BIOMASS_COUNT_KEY), MAX_BIOMASS_COUNT);
         this.generationTimer = tag.getInt(GENERATION_TIMER_KEY);
         this.isGenerating = tag.getBoolean(IS_GENERATING_KEY);
+        this.lastGainTick = tag.contains(LAST_GAIN_TICK_KEY) ? tag.getLong(LAST_GAIN_TICK_KEY) : Long.MIN_VALUE;
     }
 
     @Override
@@ -83,6 +85,7 @@ public class BeckonCoreBlockEntity extends BlockEntity
         tag.putInt(BIOMASS_COUNT_KEY, this.biomassCount);
         tag.putInt(GENERATION_TIMER_KEY, this.generationTimer);
         tag.putBoolean(IS_GENERATING_KEY, this.isGenerating);
+        tag.putLong(LAST_GAIN_TICK_KEY, this.lastGainTick);
     }
 
     private void absorbKills(ServerLevel level) {
@@ -160,9 +163,8 @@ public class BeckonCoreBlockEntity extends BlockEntity
             be.setChanged();
             if (be.generationTimer <= 0) {
                 BlockPos spawnPos = pos.above();
-                if (BeckonSpawnRules.canSpawnBeckon(serverLevel, spawnPos)) {
-                    be.spawnBeckon(serverLevel);
-                } else {
+                if (!BeckonSpawnRules.canSpawnBeckon(serverLevel, spawnPos)
+                        || !be.spawnBeckon(serverLevel)) {
                     be.generationTimer = 5 * 20;
                     be.setChanged();
                 }
@@ -170,9 +172,9 @@ public class BeckonCoreBlockEntity extends BlockEntity
         }
     }
 
-    private void spawnBeckon(ServerLevel level) {
+    private boolean spawnBeckon(ServerLevel level) {
         BlockPos above = this.worldPosition.above();
-        if (!level.getBlockState(above).isAir()) return;
+        if (!level.getBlockState(above).isAir()) return false;
 
         int stageIThreshold = org.tdddd.epca.impl.ModConfig.BECKON_CORE_STAGE_I_THRESHOLD.get();
         int stageIIMin = Math.max(stageIThreshold + 1,
@@ -215,6 +217,8 @@ public class BeckonCoreBlockEntity extends BlockEntity
 
         if (beckon != null) {
             EntityBiomassCountManager.setBiomassCount(beckon, remainingKills);
+        } else {
+            return false;
         }
 
         BlockConversionManager conversionManager = BlockConversionManager.getInstance();
@@ -271,6 +275,7 @@ public class BeckonCoreBlockEntity extends BlockEntity
         }
 
         level.setBlock(this.worldPosition, ModBlocks.INFESTED_DIRT.get().defaultBlockState(), 3);
+        return true;
     }
 
     public void addBiomassCount(int amount) {

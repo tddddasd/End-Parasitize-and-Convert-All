@@ -13,15 +13,13 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import org.tdddd.epca.impl.ModConfig;
 import org.tdddd.epca.impl.overworld.data.BeckonSpawnRules;
+import org.tdddd.epca.impl.overworld.data.EvolutionManager;
 import org.tdddd.epca.impl.overworld.registry.ModEntities;
-import org.tdddd.epca.impl.overworld.registry.entities.entity.poverty.BiomassSmall;
 
 public class StageIBeckon extends BeckonEntity {
     private static final int GROWTH_INTERVAL = 300;
     private static final int GROWTH_AMOUNT = 3;
     private static final int MAX_KILLS = 64;
-    private static final int BIOMASS_COST = 1;
-    private static final int PLACE_CORE_COST = 15;
     private static final int AREA_CONVERSION_SPHERE_RADIUS = 18;
 
     public StageIBeckon(EntityType<? extends PathfinderMob> type, Level level) {
@@ -102,16 +100,15 @@ public class StageIBeckon extends BeckonEntity {
                 ModConfig.BECKON_STAGE_I_SUMMON_LIMIT.get(),
                 ModConfig.BECKON_STAGE_I_SUMMON_COOLDOWN_SECONDS.get(),
                 ModEntities.BIOMASS_SMALL.get(),
-                BiomassSmall.class,
                 0.5D,
-                BIOMASS_COST
+                ModConfig.BECKON_STAGE_I_SUMMON_BIOMASS_COST.get()
         );
     }
 
     @Override
     protected void afterTick() {
         updateAutoGrowth(GROWTH_INTERVAL, GROWTH_AMOUNT, MAX_KILLS);
-        tryPlaceCoreWithCost(PLACE_CORE_COST);
+        tryPlaceCoreWithCost(ModConfig.BECKON_CORE_PLACEMENT_BIOMASS_COST.get());
     }
 
     public static boolean checkStageIBeckonSpawnRules(
@@ -121,7 +118,8 @@ public class StageIBeckon extends BeckonEntity {
             BlockPos pos,
             RandomSource random
     ) {
-        return BeckonSpawnRules.canNaturallySpawn(level, pos)
+        return EvolutionManager.getStageForDimension(level.getLevel()) >= 3
+                && BeckonSpawnRules.canNaturallySpawn(level, pos)
                 && level.getMaxLocalRawBrightness(pos) < 0;
     }
 }

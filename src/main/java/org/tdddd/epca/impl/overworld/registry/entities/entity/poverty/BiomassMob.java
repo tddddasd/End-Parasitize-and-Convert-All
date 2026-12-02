@@ -28,6 +28,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import org.tdddd.epca.impl.MobStatsConfig;
 import org.tdddd.epca.impl.client.entity.EpcaGeoAnimations;
 import org.tdddd.epca.impl.events.ParasiteEvents;
+import org.tdddd.epca.impl.overworld.data.BeckonArmy;
 import org.tdddd.epca.impl.overworld.data.BiomassSpawnConfig;
 import org.tdddd.epca.impl.overworld.data.BiomassSpawnManager;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
@@ -43,6 +44,7 @@ import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
+import java.util.UUID;
 
 public abstract class BiomassMob extends PathfinderMob implements GeoEntity, Enemy {
     private static final EntityDataAccessor<Integer> TICK_COUNT =
@@ -219,6 +221,8 @@ public abstract class BiomassMob extends PathfinderMob implements GeoEntity, Ene
             return;
         }
 
+        UUID owner = BeckonArmy.ownerOf(this);
+        UUID group = BeckonArmy.groupOf(this);
         for (int i = 0; i < count; i++) {
             Entity entity = type.create(this.level());
             if (!(entity instanceof LivingEntity living)) {
@@ -228,6 +232,9 @@ public abstract class BiomassMob extends PathfinderMob implements GeoEntity, Ene
 
             living.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
             setLifeTime(living, selected.getLifeTime());
+            if (owner != null && group != null) {
+                BeckonArmy.mark(living, owner, group);
+            }
 
             if (selected.getEffects() != null) {
                 for (BiomassSpawnConfig.EffectEntry effectEntry : selected.getEffects()) {

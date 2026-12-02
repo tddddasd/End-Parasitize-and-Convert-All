@@ -20,18 +20,16 @@ import org.tdddd.epca.impl.ModConfig;
 import org.tdddd.epca.impl.overworld.data.BeckonChunkAccess;
 import org.tdddd.epca.impl.overworld.data.BeckonSpawnRules;
 import org.tdddd.epca.impl.overworld.data.EntityBiomassCountManager;
+import org.tdddd.epca.impl.overworld.data.EvolutionManager;
 import org.tdddd.epca.impl.overworld.registry.ModBlocks;
 import org.tdddd.epca.impl.overworld.registry.ModEntities;
 import org.tdddd.epca.impl.overworld.registry.ModParticles;
 import org.tdddd.epca.impl.overworld.registry.blocks.block.entity.BeckonCoreBlockEntity;
-import org.tdddd.epca.impl.overworld.registry.entities.entity.poverty.BiomassMedium;
 
 public class StageIIBeckon extends BeckonEntity {
     private static final int GROWTH_INTERVAL = 300;
     private static final int GROWTH_AMOUNT = 7;
     private static final int MAX_KILLS = 128;
-    private static final int BIOMASS_COST = 3;
-    private static final int PLACE_CORE_COST = 15;
     private static final int GIVE_CORE_POINTS_AMOUNT = 3;
     private static final int GIVE_CORE_POINTS_INTERVAL = 300;
     private static final int AREA_CONVERSION_SPHERE_RADIUS = 27;
@@ -82,7 +80,7 @@ public class StageIIBeckon extends BeckonEntity {
     @Override
     protected void convertGroundBlock(ServerLevel level, BlockPos groundPos) {
         conversionManager.convertBlockUsingStageIIConfig(level, groundPos, level.getBlockState(groundPos));
-        conversionManager.convertPlantsInRangeForStageI(level, groundPos);
+        conversionManager.convertPlantsInRangeForStageII(level, groundPos);
     }
 
     @Override
@@ -115,7 +113,7 @@ public class StageIIBeckon extends BeckonEntity {
         super.convertOneBlockByContact();
 
         updateAutoGrowth(GROWTH_INTERVAL, GROWTH_AMOUNT, MAX_KILLS);
-        tryPlaceCoreWithCost(PLACE_CORE_COST);
+        tryPlaceCoreWithCost(ModConfig.BECKON_CORE_PLACEMENT_BIOMASS_COST.get());
 
         if (EntityBiomassCountManager.getCurrentBiomassCount(this) >= MAX_KILLS && !hasTargets()) {
             if (--giveCorePointsTimer <= 0) {
@@ -135,9 +133,8 @@ public class StageIIBeckon extends BeckonEntity {
                 ModConfig.BECKON_STAGE_II_SUMMON_LIMIT.get(),
                 ModConfig.BECKON_STAGE_II_SUMMON_COOLDOWN_SECONDS.get(),
                 ModEntities.BIOMASS_MEDIUM.get(),
-                BiomassMedium.class,
                 0.75D,
-                BIOMASS_COST
+                ModConfig.BECKON_STAGE_II_SUMMON_BIOMASS_COST.get()
         );
     }
 
@@ -246,7 +243,8 @@ public class StageIIBeckon extends BeckonEntity {
             BlockPos pos,
             RandomSource random
     ) {
-        return BeckonSpawnRules.canNaturallySpawn(level, pos)
+        return EvolutionManager.getStageForDimension(level.getLevel()) >= 3
+                && BeckonSpawnRules.canNaturallySpawn(level, pos)
                 && level.getMaxLocalRawBrightness(pos) < 0;
     }
 }

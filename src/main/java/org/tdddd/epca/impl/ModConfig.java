@@ -95,13 +95,18 @@ public class ModConfig {
     public static final ForgeConfigSpec.BooleanValue BECKON_LOAD_CHUNKS;
     public static final ForgeConfigSpec.IntValue BECKON_CORE_STAGE_I_THRESHOLD;
     public static final ForgeConfigSpec.IntValue BECKON_CORE_STAGE_II_MIN_BIOMASS;
+    public static final ForgeConfigSpec.IntValue BECKON_CORE_PLACEMENT_BIOMASS_COST;
+    public static final ForgeConfigSpec.IntValue BECKON_PLAYER_CORE_PLACEMENT_BIOMASS_COST;
+    public static final ForgeConfigSpec.IntValue BECKON_PLAYER_CORE_ADD_BIOMASS_COST;
     public static final ForgeConfigSpec.IntValue BECKON_MAX_PER_DIMENSION;
     public static final ForgeConfigSpec.IntValue BECKON_MAX_PER_CHUNK;
     public static final ForgeConfigSpec.IntValue BECKON_STAGE_I_SUMMON_COOLDOWN_SECONDS;
     public static final ForgeConfigSpec.IntValue BECKON_STAGE_I_SUMMON_LIMIT;
+    public static final ForgeConfigSpec.IntValue BECKON_STAGE_I_SUMMON_BIOMASS_COST;
     public static final ForgeConfigSpec.IntValue BECKON_STAGE_I_MAX_ACTIVE_MOBS;
     public static final ForgeConfigSpec.IntValue BECKON_STAGE_II_SUMMON_COOLDOWN_SECONDS;
     public static final ForgeConfigSpec.IntValue BECKON_STAGE_II_SUMMON_LIMIT;
+    public static final ForgeConfigSpec.IntValue BECKON_STAGE_II_SUMMON_BIOMASS_COST;
     public static final ForgeConfigSpec.IntValue BECKON_STAGE_II_MAX_ACTIVE_MOBS;
     static {
         BUILDER.comment(ConfigLayout.section("configuration_general", "General configuration",
@@ -226,6 +231,18 @@ public class ModConfig {
                         "  Keep this above the Stage I threshold. [default: 56]"))
                 .defineInRange("beckonCoreStageIIMinBiomass", 56, 1, 128);
 
+        BECKON_CORE_PLACEMENT_BIOMASS_COST = BUILDER
+                .comment(ConfigLayout.value("Biomass a beckon spends to place a new beckon core. [default: 15]"))
+                .defineInRange("beckonCorePlacementBiomassCost", 15, 0, 1000);
+
+        BECKON_PLAYER_CORE_PLACEMENT_BIOMASS_COST = BUILDER
+                .comment(ConfigLayout.value("Player biomass points spent to place a beckon core. [default: 15]"))
+                .defineInRange("beckonPlayerCorePlacementBiomassCost", 15, 0, 1000);
+
+        BECKON_PLAYER_CORE_ADD_BIOMASS_COST = BUILDER
+                .comment(ConfigLayout.value("Player biomass points spent to add 1 biomass to a beckon core. [default: 1]"))
+                .defineInRange("beckonPlayerCoreAddBiomassCost", 1, 0, 1000);
+
         BECKON_MAX_PER_DIMENSION = BUILDER
                 .comment(ConfigLayout.value("Maximum number of living beckons per dimension. [default: 100]"))
                 .defineInRange("beckonMaxPerDimension", 100, 1, Integer.MAX_VALUE);
@@ -242,8 +259,14 @@ public class ModConfig {
                 .comment(ConfigLayout.value("Summons before a Stage I beckon cools down. Set to 0 to disable summoning. [default: 4]"))
                 .defineInRange("beckonStageISummonLimit", 4, 0, 10000);
 
+        BECKON_STAGE_I_SUMMON_BIOMASS_COST = BUILDER
+                .comment(ConfigLayout.value("Biomass consumed by each Stage I summon. [default: 1]"))
+                .defineInRange("beckonStageISummonBiomassCost", 1, 0, 1000);
+
         BECKON_STAGE_I_MAX_ACTIVE_MOBS = BUILDER
-                .comment(ConfigLayout.value("Maximum number of beckon parasites active near a Stage I beckon. [default: 4]"))
+                .comment(ConfigLayout.value("Maximum number of active summon groups near a Stage I beckon.",
+                        "  Each biomass and every mob it transforms into counts as one group;",
+                        "  only mobs spawned by this beckon are counted. [default: 4]"))
                 .defineInRange("beckonStageIMaxActiveMobs", 4, 0, 100);
 
         BECKON_STAGE_II_SUMMON_COOLDOWN_SECONDS = BUILDER
@@ -254,8 +277,14 @@ public class ModConfig {
                 .comment(ConfigLayout.value("Summons before a Stage II beckon cools down. Set to 0 to disable summoning. [default: 3]"))
                 .defineInRange("beckonStageIISummonLimit", 3, 0, 10000);
 
+        BECKON_STAGE_II_SUMMON_BIOMASS_COST = BUILDER
+                .comment(ConfigLayout.value("Biomass consumed by each Stage II summon. [default: 3]"))
+                .defineInRange("beckonStageIISummonBiomassCost", 3, 0, 1000);
+
         BECKON_STAGE_II_MAX_ACTIVE_MOBS = BUILDER
-                .comment(ConfigLayout.value("Maximum number of beckon parasites active near a Stage II beckon. [default: 9]"))
+                .comment(ConfigLayout.value("Maximum number of active summon groups near a Stage II beckon.",
+                        "  Each biomass and every mob it transforms into counts as one group;",
+                        "  only mobs spawned by this beckon are counted. [default: 9]"))
                 .defineInRange("beckonStageIIMaxActiveMobs", 9, 0, 100);
 
         BUILDER.pop();
