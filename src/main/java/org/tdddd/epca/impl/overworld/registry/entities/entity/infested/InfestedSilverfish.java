@@ -2,9 +2,7 @@ package org.tdddd.epca.impl.overworld.registry.entities.entity.infested;
 
 import net.minecraft.core.BlockPos;
 import org.tdddd.epca.impl.events.ParasiteEvents;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
@@ -19,6 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.tdddd.epca.impl.client.entity.EpcaGeoAnimations;
+import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
 import org.tdddd.epca.impl.overworld.registry.blocks.InfestedBlockInterface;
 import org.tdddd.epca.impl.overworld.data.EvolutionManager;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.FollowTargetGoal;
@@ -119,37 +118,48 @@ public class InfestedSilverfish extends InfestedMob implements GeoEntity, Enemy 
             } else if (this.isNoGravity()) {
                 this.setNoGravity(false);
             }
-
+            tickStepSounds(ModSoundEvents.INFESTED_SILVERFISH_STEP.get());
             updateSharedWaterFloating();
         }
     }
 
+    protected void tickStepSounds(SoundEvent stepSound, int minDelay, int maxDelay, float volume) {
+        if (!this.level().isClientSide && this.onGround() && isMoving()) {
+            if (this.stepSoundDelay <= 0) {
+                this.playSound(stepSound, volume, 1.0F);
+                this.stepSoundDelay = minDelay + this.random.nextInt(maxDelay - minDelay + 1);
+            } else {
+                this.stepSoundDelay--;
+            }
+        } else {
+            if (this.stepSoundDelay > 0) this.stepSoundDelay--;
+        }
+    }
+
+    protected void tickStepSounds(SoundEvent stepSound) {
+        tickStepSounds(stepSound, 20, 30, 1.0F);
+    }
+
+    protected int stepSoundDelay = 0;
+
+    protected boolean isMoving() {
+        return this.getDeltaMovement().horizontalDistanceSqr() > 1.0E-6;
+    }
+
     public void playAmbientSound() {
         if (!this.isSilent() && this.random.nextInt(3) == 0) {
-
-            this.playSound(SoundEvents.SILVERFISH_AMBIENT, 0.95F, 0.8F);
+            this.playSound(ModSoundEvents.INFESTED_SILVERFISH_HISS.get(), 1.0F, 1.0F);
         }
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-
-        return SoundEvents.SILVERFISH_HURT;
+        return ModSoundEvents.INFESTED_SILVERFISH_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-
-        return SoundEvents.SILVERFISH_DEATH;
-    }
-
-    @Override
-    protected void playHurtSound(DamageSource source) {
-
-        SoundEvent soundevent = this.getHurtSound(source);
-        if (soundevent != null) {
-            this.playSound(soundevent, 0.95F, 0.8F);
-        }
+        return ModSoundEvents.INFESTED_SILVERFISH_DEATH.get();
     }
 
     @Override

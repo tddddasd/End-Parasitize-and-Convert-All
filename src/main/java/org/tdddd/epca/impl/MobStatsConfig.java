@@ -404,8 +404,8 @@ public final class MobStatsConfig {
                             "  -1 keeps the current lifetime behavior. [default: -1]"))
                     .defineInRange("lifetimeTicks", -1, -1, 1000000));
             if (GRIEFING_MOBS.contains(name)) {
-                GRIEFING_VALUES.put(name, builder.defineInList(
-                        "griefing", "default", List.of("default", "true", "false")));
+                GRIEFING_VALUES.put(name, builder.define("griefing", "default",
+                        value -> value instanceof String state && List.of("default", "true", "false").contains(state)));
             }
             if (!parasite) {
                 CAN_CONVERT_VALUES.put(name, builder
@@ -463,6 +463,14 @@ public final class MobStatsConfig {
     }
 
     public static synchronized void refresh() {
+        // Forge loads the spec only after the registry stage, but createAttributes() already calls
+        // refresh() while entities are being registered. Reading values that early works in
+        // production (the defaults are returned) and throws IllegalStateException in the dev
+        // environment, which aborted runData/runClient/runServer. Keep the snapshot seeded by
+        // loadDefaults() until ModConfigEvent arrives; epca#onModConfigChanged refreshes it then.
+        if (!SPEC.isLoaded()) {
+            return;
+        }
         double healthMultiplier = HEALTH_MULTIPLIER == null ? 1.0D : HEALTH_MULTIPLIER.get();
         double armorMultiplier = ARMOR_MULTIPLIER == null ? 1.0D : ARMOR_MULTIPLIER.get();
         double damageMultiplier = DAMAGE_MULTIPLIER == null ? 1.0D : DAMAGE_MULTIPLIER.get();

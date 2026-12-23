@@ -52,6 +52,8 @@
     "epca:walking_villager_head",
     "epca:walking_vindicator_head",
     "epca:walking_wolf_head",
-    "epca:walking_zombie_head"
+    "epca:walking_zombie_head",
+    "epca:biomass_small",
+    "epca:biomass_medium"
   ]
 }

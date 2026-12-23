@@ -213,6 +213,7 @@ public final class SoulProtectionHeartRenderer {
 
     public static void submit(LivingEntity entity, PoseStack poseStack, MultiBufferSource bufferSource,
                               float partialTick) {
+        if (org.tdddd.epca.impl.client.render.compat.IrisShaderCompat.shadowPass()) return;
         if (RENDER_EFFECT_ENABLED) {
             submitFlame(entity, poseStack, bufferSource, partialTick);
         }

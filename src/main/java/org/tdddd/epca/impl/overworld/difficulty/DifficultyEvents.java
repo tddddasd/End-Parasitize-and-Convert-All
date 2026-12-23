@@ -109,9 +109,7 @@ public class DifficultyEvents {
     }
 
     private static void applyBuffs(Player player) {
-
         player.addEffect(new MobEffectInstance(MobEffects.LUCK, BUFF_DURATION, 1, false, false, true));
-
         player.addEffect(new MobEffectInstance(ModEffects.SOUL_PROTECTION.get(), BUFF_DURATION, 1, false, false, true));
     }
 }

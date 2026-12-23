@@ -32,9 +32,7 @@ public class InfestedNetherseaBrandEventHandler {
             Class<?> clazz = Class.forName("net.mcreator.caerulaarbor.procedures.DeductPlayerSanityProcedure");
             deductMethod = clazz.getMethod("execute", Entity.class, double.class);
             sanityAvailable = true;
-        } catch (Exception e) {
-
-        }
+        } catch (Exception e) {}
     }
 
     private static void applySanityDamage(LivingEntity target, Level level, double amount) {
@@ -87,6 +85,7 @@ public class InfestedNetherseaBrandEventHandler {
             }
 
             removeEffect(player, "caerula_arbor", "frozen");
+            removeEffect(player, "caerula_arbor_reunite", "frozen");
             removeEffect(player, "epca", "deep_sneak");
 
             giveItem(player, new ItemStack(ModItems.RESHAPE_SHELL.get()));

@@ -1,7 +1,12 @@
 package org.tdddd.epca.impl.overworld.registry.entities.entity.misc;
 
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -23,12 +28,13 @@ import net.minecraft.world.phys.Vec3;
 
 
 public abstract class ThrownSpearEntity extends AbstractArrow {
-    private final ItemStack spearItem;
-    private final boolean wasCreativeThrower;
+    private static final EntityDataAccessor<Byte> LOYALTY =
+            SynchedEntityData.defineId(ThrownSpearEntity.class, EntityDataSerializers.BYTE);
+    private ItemStack spearItem;
     private final float customGravity;
     private final float baseDamage;
     private boolean dealtDamage = false;
-    private int returnTimer = 0;
+    private boolean returnSoundPlayed;
 
     protected ThrownSpearEntity(EntityType<? extends ThrownSpearEntity> type, Level level,
                                 Item defaultItem, float customGravity, float baseDamage) {
@@ -37,18 +43,19 @@ public abstract class ThrownSpearEntity extends AbstractArrow {
         this.customGravity = customGravity;
         this.baseDamage = baseDamage;
         this.setNoGravity(true);
-        this.wasCreativeThrower = false;
+        this.pickup = Pickup.DISALLOWED;
     }
 
     protected ThrownSpearEntity(EntityType<? extends ThrownSpearEntity> type, Level level,
                                 LivingEntity shooter, ItemStack stack, boolean isCreative,
                                 float customGravity, float baseDamage) {
         super(type, shooter, level);
-        this.spearItem = stack.copy();
+        this.spearItem = stack.copyWithCount(1);
         this.customGravity = customGravity;
         this.baseDamage = baseDamage;
         this.setNoGravity(true);
-        this.wasCreativeThrower = isCreative;
+        this.pickup = isCreative ? Pickup.CREATIVE_ONLY : Pickup.ALLOWED;
+        updateLoyalty();
 
         int fireAspect = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FIRE_ASPECT, spearItem);
         if (fireAspect > 0) {
@@ -57,46 +64,54 @@ public abstract class ThrownSpearEntity extends AbstractArrow {
     }
 
     @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(LOYALTY, (byte) 0);
+    }
+
+    private void updateLoyalty() {
+        entityData.set(LOYALTY, (byte) EnchantmentHelper.getLoyalty(spearItem));
+    }
+
+    @Override
     public void tick() {
-        if (this.returnTimer > 0) {
-            Entity owner = this.getOwner();
-            if (owner instanceof Player player && !this.level().isClientSide) {
-                if (!this.wasCreativeThrower) {
-                    if (!player.getInventory().add(this.spearItem)) {
-                        player.drop(this.spearItem, false);
-                    } else {
-                        this.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                                SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.2F, 1.0F);
-                    }
+        if (inGroundTime > 4) dealtDamage = true;
+        Entity owner = getOwner();
+        int loyalty = entityData.get(LOYALTY);
+        if (loyalty > 0 && (dealtDamage || isNoPhysics()) && owner != null) {
+            if (!owner.isAlive() || (owner instanceof ServerPlayer && owner.isSpectator())) {
+                if (!level().isClientSide && pickup == Pickup.ALLOWED) {
+                    spawnAtLocation(getPickupItem(), 0.1F);
                 }
-                this.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                        SoundEvents.TRIDENT_RETURN, SoundSource.PLAYERS, 1.0F, 1.0F);
-                this.discard();
+                discard();
                 return;
-            } else {
-                this.discard();
             }
-            return;
+            setNoPhysics(true);
+            Vec3 toOwner = owner.getEyePosition().subtract(position());
+            setPosRaw(getX(), getY() + toOwner.y * 0.015D * loyalty, getZ());
+            if (level().isClientSide) yOld = getY();
+            setDeltaMovement(getDeltaMovement().scale(0.95D).add(toOwner.normalize().scale(0.05D * loyalty)));
+            if (!returnSoundPlayed) {
+                playSound(SoundEvents.TRIDENT_RETURN, 10.0F, 1.0F);
+                returnSoundPlayed = true;
+            }
         }
         super.tick();
-
-        if (!this.isNoPhysics() && !this.inGround && this.returnTimer == 0) {
-            Vec3 motion = this.getDeltaMovement();
-            this.setDeltaMovement(motion.x, motion.y - this.customGravity, motion.z);
-        }
-
-        Vec3 motion = this.getDeltaMovement();
-        if (!(motion.x == 0 && motion.z == 0 && motion.y == 0) && !this.inGround && this.returnTimer == 0) {
-            float yaw = (float) (Math.atan2(motion.x, motion.z) * 180.0 / Math.PI);
-            float pitch = (float) (Math.atan2(motion.y, Math.sqrt(motion.x * motion.x + motion.z * motion.z)) * 180.0 / Math.PI);
-            this.setYRot(yaw);
-            this.setXRot(pitch);
+        // Only outbound spears use material gravity. After impact AbstractArrow applies gravity once.
+        if (!isNoPhysics() && !inGround && isNoGravity()) {
+            setDeltaMovement(getDeltaMovement().add(0.0D, -customGravity, 0.0D));
         }
     }
 
     @Override
+    protected EntityHitResult findHitEntity(Vec3 start, Vec3 end) {
+        return dealtDamage ? null : super.findHitEntity(start, end);
+    }
+
+    @Override
     protected void onHitEntity(EntityHitResult result) {
-        if (this.returnTimer > 0) return;
+        dealtDamage = true;
+        setNoGravity(false);
         Entity target = result.getEntity();
         Entity shooter = this.getOwner();
         float damage = this.baseDamage;
@@ -112,6 +127,7 @@ public abstract class ThrownSpearEntity extends AbstractArrow {
 
         DamageSource damagesource = shooter == null ? damageSources().thrown(this, this) : damageSources().thrown(this, shooter);
         if (target.hurt(damagesource, damage)) {
+            if (target.getType() == EntityType.ENDERMAN) return;
             if (target instanceof LivingEntity livingTarget) {
                 int fireAspect = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FIRE_ASPECT, spearItem);
                 if (fireAspect > 0) livingTarget.setSecondsOnFire(100);
@@ -123,82 +139,68 @@ public abstract class ThrownSpearEntity extends AbstractArrow {
                     }
                 }
             }
-            this.dealtDamage = true;
-
-            int loyalty = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.LOYALTY, spearItem);
-            if (loyalty > 0) {
-                this.returnTimer = 1;
-                this.setNoPhysics(true);
-                this.setNoGravity(true);
-                this.setDeltaMovement(Vec3.ZERO);
-                this.inGround = false;
-            } else {
-                this.setDeltaMovement(Vec3.ZERO);
-                this.setNoPhysics(false);
-                this.inGround = false;
-                this.pickup = Pickup.ALLOWED;
-                this.setNoGravity(false);
-                this.setPierceLevel((byte) 0);
-            }
         }
+        setDeltaMovement(getDeltaMovement().multiply(-0.01D, -0.1D, -0.01D));
+        playSound(SoundEvents.TRIDENT_HIT, 1.0F, 1.0F);
     }
 
     @Override
     protected void onHitBlock(BlockHitResult result) {
-        if (this.returnTimer > 0) return;
         super.onHitBlock(result);
 
-        if (!wasCreativeThrower && !spearItem.isEmpty()) {
+        if (!level().isClientSide && pickup == Pickup.ALLOWED && !spearItem.isEmpty()) {
             Entity shooter = this.getOwner();
             if (shooter instanceof Player player) {
                 spearItem.hurtAndBreak(2, player, (p) -> p.broadcastBreakEvent(p.getUsedItemHand()));
             } else {
                 spearItem.setDamageValue(spearItem.getDamageValue() + 2);
             }
-            if (spearItem.getDamageValue() >= spearItem.getMaxDamage()) {
+            if (spearItem.isEmpty() || spearItem.getDamageValue() >= spearItem.getMaxDamage()) {
                 this.discard();
                 return;
             }
-        }
-
-        int loyalty = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.LOYALTY, spearItem);
-        if (loyalty > 0 && !this.dealtDamage) {
-            this.returnTimer = 1;
-            this.setNoPhysics(true);
-            this.setNoGravity(true);
-            this.setDeltaMovement(Vec3.ZERO);
-            this.inGround = false;
-        } else {
-            this.pickup = Pickup.ALLOWED;
         }
     }
 
     @Override
     public ItemStack getPickupItem() {
-        return this.spearItem.copy();
+        return spearItem.copy();
     }
 
     @Override
     public void playerTouch(Player player) {
-        if (this.returnTimer > 0) return;
-
-        if (!this.level().isClientSide && this.pickup == Pickup.ALLOWED) {
-            if (this.wasCreativeThrower) return;
-            if (player.getInventory().add(this.spearItem)) {
-                this.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                        SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.2F, 1.0F);
-                this.discard();
-            }
-        }
+        if (ownedBy(player) || getOwner() == null) super.playerTouch(player);
     }
 
     @Override
-    public boolean isNoPhysics() {
-        return this.returnTimer > 0;
+    protected boolean tryPickup(Player player) {
+        return super.tryPickup(player) || (pickup == Pickup.ALLOWED && isNoPhysics()
+                && ownedBy(player) && player.getInventory().add(getPickupItem()));
     }
 
     @Override
-    protected boolean canHitEntity(Entity entity) {
-        return this.returnTimer == 0 && super.canHitEntity(entity);
+    public void tickDespawn() {
+        if (pickup != Pickup.ALLOWED || entityData.get(LOYALTY) <= 0) super.tickDespawn();
+    }
+
+    @Override
+    protected float getWaterInertia() { return 0.99F; }
+
+    @Override
+    protected SoundEvent getDefaultHitGroundSoundEvent() { return SoundEvents.TRIDENT_HIT_GROUND; }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("DealtDamage", dealtDamage);
+        tag.put("Spear", spearItem.save(new CompoundTag()));
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        dealtDamage = tag.getBoolean("DealtDamage");
+        if (tag.contains("Spear", 10)) spearItem = ItemStack.of(tag.getCompound("Spear"));
+        updateLoyalty();
     }
 }

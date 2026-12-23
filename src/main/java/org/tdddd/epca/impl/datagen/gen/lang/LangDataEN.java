@@ -18,24 +18,11 @@ public class LangDataEN extends LanguageProvider {
         add("gamerule.epca_hardnessConversionBlock.description", "When a block doesn't have a transformation configuration mapping, is it allowed to convert it into Infested Residue, Rocklike, or Plankslike blocks based on its hardness");
 
         add("tooltip.epca.max_damage_type", "Max Damage Type: %s (\u00d7%s)");
-        add("tooltip.epca.min_kill_count", "Min Kill Count: %d");
         add("tooltip.epca.broken_adaptation_time", "Broken Adaptation: %.1fs");
         add("tooltip.epca.adaptation_level", "Adaptation Level: %d/%d");
-        add("tooltip.epca.attack_count", "Hurt count: %d/%d");
-        add("tooltip.epca.block_count", "Block count: %d/%d");
-        add("tooltip.epca.player_attack_count", "Attack count: %d/%d");
-        add("tooltip.epca.module_description", "Module Information:");
-        add("tooltip.epca.defense", "Defense: %s");
-        add("tooltip.epca.attack", "Attack: %s");
-        add("tooltip.epca.biomass", "Consume: %s");
-        add("tooltip.epca.negative", "Negative: %s");
-        add("tooltip.epca.item_proficiency", "Proficiency: %d/%d [Damage Bonus +%s%%]");
 
         add("config.jade.plugin_epca.damage_adaptation_info", "Damage Adaptation Info");
         add("config.jade.plugin_epca.kill_count_info", "Kill Count Info");
-        add("config.jade.plugin_epca.unknown_health", "Unknown Health");
-
-        add("jade.epca.unknown_health", "Unknown");
 
         add("advancements.epca.root.description", "From the very moment adventurers step into this world, the outer gods cast a curse...");
         add("advancements.epca.root.title", "Start...");
@@ -47,16 +34,13 @@ public class LangDataEN extends LanguageProvider {
         add("biome.epca.parasite_biome", "Parasite Biome");
         add("generator.epca.cursed_world", "Cursed World");
 
-        add("item.epca.category.spawn_eggs", "\u00a7lSpawn Eggs");
-        add("item.epca.category.materials_gear", "\u00a7lMaterials & Gear");
-        add("item.epca.category.blocks", "\u00a7lBlocks");
         add("item.epca.category_onesent", "Category: Onesent");
         add("item.epca.category_poverty", "Category: Poverty");
         add("item.epca.category_infested", "Category: Infested");
         add("item.epca.category_reshape", "Category: Reshape");
         add("item.epca.category_link", "Category: Link");
 
-        add("epca.soul_fire_purification.recipes", "Soul Fire Purification recipes (type eej:soul_fire_purification)");
+        add("epca.soul_fire_purification.recipes", "Soul Fire Purification recipes");
 
         add("epca.tab.parent.main_tab", "Parasite Bestiary");
         add("epca.tab.child.onesent", "Onesent");
@@ -126,7 +110,6 @@ public class LangDataEN extends LanguageProvider {
         add("entity.epca.infested_spider_web_blood_projectile", "Infested Blood Spider Web Projectile");
         add("entity.epca.infested_cave_spider_web_projectile", "Infested Cave Spider Web Projectile");
         add("entity.epca.infested_bat", "Infested Bat");
-
         add("entity.epca.infested_spider", "Infested Spider");
         add("entity.epca.walking_spider_head", "Walking Spider Head");
 
@@ -160,11 +143,10 @@ public class LangDataEN extends LanguageProvider {
 
         add("epca.option.gib_limit", "Mob gib pieces");
         add("epca.option.gib_limit.max", "Max");
-        add("epca.option.gib_multiplier", "Gib multiplier (debug)");
+        add("epca.option.gib_multiplier", "Gib multiplier");
 
         add("effect.epca.infested_omen", "Infested Omen");
         add("epca.raid.bar", "Infested Raid - Wave %s/%s");
-        add("epca.raid.started", "An infested raid has begun!");
 
         add("item.epca.wooden_spear", "Wooden Spear");
         add("item.epca.stone_spear", "Stone Spear");
@@ -480,43 +462,6 @@ public class LangDataEN extends LanguageProvider {
         add("commands.epca.likebiome.none", "none");
         add("commands.epca.common.yes", "Yes");
         add("commands.epca.common.no", "No");
-        add("epca.organ_gui.error.organ_only", "This slot only accepts items tagged as Organ Part");
-        add("epca.organ_gui.error.torso_inner_requires_beckon", "A beckon within 7x7x7 blocks is required to modify torso inner slots");
-        add("epca.organ_gui.error.head_inner_requires_stage_ii", "A Stage II beckon within 7x7x7 blocks is required to modify head inner slots");
-        add("epca.organ_gui.error.inner_requires_beckon", "A beckon is required to modify this inner slot");
-        add("epca.organ_gui.error.not_leader", "Only a HiveLeader can open the organ screen");
-        add("epca.organ_gui.unlock.success", "%s slot unlocked (-%s biomass, %s remaining)");
-        add("epca.organ_gui.unlock.error.no_data", "Slot data is unavailable");
-        add("epca.organ_gui.unlock.error.slot_missing", "Slot does not exist");
-        add("epca.organ_gui.unlock.error.already_unlocked", "%s slot is already unlocked");
-        add("epca.organ_gui.unlock.error.unlocked", "This slot is already unlocked");
-        add("epca.organ_gui.unlock.error.not_enough_biomass", "Not enough biomass (need %s, have %s)");
-        add("epca.organ_gui.unlock.error.failed", "Unlock failed");
-        add("epca.organ_gui.model.shown", "Inner organ model: shown");
-        add("epca.organ_gui.model.hidden", "Inner organ model: hidden");
-        add("epca.species.infested", "Infested");
-        add("epca.species.onesent", "Onesent");
-        add("epca.species.poverty", "Poverty");
-        add("epca.species.reshape", "Reshape");
-        add("epca.organ_species.infested", "Infested");
-        add("epca.organ_species.onesent", "Onesent");
-        add("epca.organ_species.poverty", "Poverty");
-        add("epca.organ_species.reshape", "Reshape");
-        add("epca.organ_species.link", "Link");
-        add("epca.organ_species.other", "Other");
-        add("epca.species.message.changed", "Specialized species: %s");
-        add("epca.species.evolve.progress", "Evolution progress: %s/%s kills");
-        add("epca.species.evolve.not_enough_biomass", "Not enough biomass: evolving to Reshape requires %s, currently %s");
-        add("epca.species.evolve.complete", "Evolution complete: Reshape (consumed %s biomass)");
-        add("epca.species.convert.only_onesent", "Only Onesent can use Ripper conversion");
-        add("epca.species.convert.no_target", "No Ripper under the crosshair");
-        add("epca.species.convert.not_enough_biomass", "Not enough biomass: Ripper conversion requires %s, currently %s");
-        add("epca.species.convert.node_limit", "The Hive Node limit for this chunk has been reached");
-        add("epca.species.convert.success", "Ripper -> Hive Node (consumed %s biomass)");
-        add("epca.species.buff.only_reshape", "Only Reshape can use this buff");
-        add("epca.species.buff.not_enough_biomass", "Not enough biomass: this buff requires %s, currently %s");
-        add("epca.species.buff.success", "Reshape buff: Strength I / Speed I / Saturation I (consumed %s biomass)");
-        add("epca.jade.last_damage_type", "Last damage type: %s (level %s/%s)");
         add("epca.beckon.need_biomass", "Requires %s biomass");
         add("epca.beckon.core_placed", "Beckon core placed");
         add("epca.biomass.gained", "Gained %s biomass");
@@ -531,8 +476,6 @@ public class LangDataEN extends LanguageProvider {
         add("epca.altar.total_points", "Total points: %s");
         add("epca.altar.status", "Status: %s");
         add("epca.altar.reason", "Reason: %s");
-
-
 
         add("epca.stage.-2", "The world's barrier is intact and undamaged");
         add("epca.stage.-1", "The world's barrier is intact and undamaged");
@@ -560,158 +503,6 @@ public class LangDataEN extends LanguageProvider {
         add("epca.difficulty.legendary", "§5Legendary");
 
         add("key.category.epca", "E-PCA");
-        add("key.epca.switch_state", "Switch HiveLeader State");
-        add("key.epca.follow", "Follow Parasites");
-        add("key.epca.follow_cancel", "Cancel Follow Parasite");
-        add("key.categories.epca", "E-PCA");
-        add("key.epca.open_organs", "Open Nest Leader Organ GUI");
-        add("key.epca.open_hive_command", "Open Parasite Command Menu");
-        add("key.epca.hive_add_route_point", "Add Route Node (crosshair)");
-        add("key.epca.hive_finish_route", "Finish Editing & Issue Route");
-        add("key.epca.hive_rts_toggle", "Enter / Exit RTS HiveLeader View");
-        add("key.epca.hive_rts_move_mode", "RTS: Toggle Move-After Behaviour (Hold / Wander)");
-
-        add("epca.hive_rts.hud.title", "RTS HiveLeader View");
-        add("epca.hive_rts.hud.selected", "Selected: %s parasite(s)");
-        add("epca.hive_rts.hud.mode", "After move: %s");
-        add("epca.hive_rts.hud.mode_hold", "Hold");
-        add("epca.hive_rts.hud.mode_wander", "Wander (8 blocks)");
-        add("epca.hive_rts.hud.camera", "Camera: distance %s · pitch %s°");
-        add("epca.hive_rts.hud.help1", "LMB: move / attack target / drag to box-select  RMB drag: orbit  Wheel: zoom  WASD: pan (Q/E: height)");
-        add("epca.hive_rts.hud.help2", "Shift+LMB: wander for this order; Shift+box: add to selection; MMB: clear selection");
-        add("epca.hive_rts.hud.help3", "Hold add-node key + LMB: append a route node  ESC: leave RTS");
-        add("epca.hive_rts.msg.only_leader", "Only a HiveLeader can enter the RTS view");
-
-        add("epca.hive_command_gui.title_routes", "Parasite Command · Patrol Routes");
-        add("epca.hive_command_gui.route.points", "Points: %s / %s");
-        add("epca.hive_command_gui.route.empty_points", "This route has no nodes yet");
-        add("epca.hive_command_gui.hint.routes", "Left-click a row to edit that route. In RTS: hold the add-node key + LMB to append a node where you click; box-select parasites then LMB to order move/attack.");
-        add("epca.hive_command.msg.rts_select_empty", "No parasite selected");
-        add("epca.hive_command.msg.rts_select_partial", "Selected %s (%s skipped: too far or not a parasite)");
-        add("epca.hive_command.msg.rts_moved", "Ordered to move to %s, %s, %s (hold on arrival)");
-        add("epca.hive_command.msg.rts_moved_wander", "Ordered to move to %s, %s, %s (wander on arrival)");
-        add("epca.hive_command.msg.rts_attack", "Ordered to attack %s");
-
-        add("epca.hive_command_gui.title", "Parasite Command");
-        add("epca.hive_command_gui.nearby", "Nearby Parasites");
-        add("epca.hive_command_gui.selected_count", "Selected: %s");
-        add("epca.hive_command_gui.select_crosshair", "Pick Crosshair");
-        add("epca.hive_command_gui.clear_selection", "Clear Selection");
-        add("epca.hive_command_gui.mode", "Mode");
-        add("epca.hive_command_gui.mode.follow", "Follow");
-        add("epca.hive_command_gui.mode.guard", "Guard");
-        add("epca.hive_command_gui.mode.patrol", "Patrol");
-        add("epca.hive_command_gui.target", "Target");
-        add("epca.hive_command_gui.target_crosshair", "Pick Target");
-        add("epca.hive_command_gui.target_clear", "Clear Target");
-        add("epca.hive_command_gui.routes", "Route Library (%s)");
-        add("epca.hive_command_gui.route.row", "%s%s · %s pts · %s bound%s");
-        add("epca.hive_command_gui.route.closed_tag", " · loop");
-        add("epca.hive_command_gui.route.default_name", "Route #%s");
-        add("epca.hive_command_gui.route.empty", "No routes yet: press New Route or use the add-node key");
-        add("epca.hive_command_gui.route.scroll", "scroll");
-        add("epca.hive_command_gui.route.none_selected", "No route is being edited");
-        add("epca.hive_command_gui.route.editing", "Editing: %s");
-        add("epca.hive_command_gui.route", "Points: %s");
-        add("epca.hive_command_gui.route.add", "Add Point");
-        add("epca.hive_command_gui.route.remove", "Remove Last");
-        add("epca.hive_command_gui.route.clear", "Clear Route");
-        add("epca.hive_command_gui.route.new", "New Route");
-        add("epca.hive_command_gui.route.rename", "Rename");
-        add("epca.hive_command_gui.route.delete", "Delete Route");
-        add("epca.hive_command_gui.route.limit", "Route limit reached (%s)");
-        add("epca.hive_command_gui.route.created", "Route created");
-        add("epca.hive_command_gui.route.renamed", "Route renamed");
-        add("epca.hive_command_gui.route.deleted", "Route deleted");
-        add("epca.hive_command_gui.route.too_close", "Too close to the last point (%s blocks)");
-        add("epca.hive_command_gui.route.point_full", "Point limit reached (%s)");
-        add("epca.hive_command_gui.route.more", "... %s more points");
-        add("epca.hive_command_gui.route.closed_on", "Loop: On");
-        add("epca.hive_command_gui.route.closed_off", "Loop: Off");
-        add("epca.hive_command_gui.rename.title", "Rename Route");
-        add("epca.hive_command_gui.rename.confirm", "OK");
-        add("epca.hive_command_gui.rename.cancel", "Cancel");
-        add("epca.hive_command_gui.apply", "Issue Order");
-        add("epca.hive_command_gui.cancel", "Cancel Order");
-        add("epca.hive_command_gui.none", "None");
-        add("epca.hive_command_gui.hint", "Select parasites first. Patrol needs 2+ points; the add-node key places points at your crosshair so you can walk and add several. >2 points with Loop = circular, else back and forth.");
-        add("epca.hive_command_gui.hint.route_short", "This route needs at least 2 points to patrol");
-        add("epca.hive_command_gui.hint.route_missing", "Patrol needs a selected route");
-        add("epca.hive_command.msg.only_leader", "Only hive leaders can command parasites");
-        add("epca.hive_command.msg.select_first", "Select a parasite first");
-        add("epca.hive_command.msg.selection_full", "Too many selected parasites");
-        add("epca.hive_command.msg.route_too_short", "Patrol needs at least two route points");
-        add("epca.hive_command.msg.route_missing", "No usable route");
-        add("epca.hive_command.msg.route_wrong_dimension", "That route belongs to another dimension");
-        add("epca.hive_command.msg.route_full", "Route limit reached (%s)");
-        add("epca.hive_command.msg.route_last_kept", "Keep at least one route (use Clear Route to empty it)");
-        add("epca.hive_command.msg.route_created", "Route created and set as editing");
-        add("epca.hive_command.msg.route_renamed", "Route renamed to %s");
-        add("epca.hive_command.msg.route_deleted", "Route deleted");
-        add("epca.hive_command.msg.route_point_added", "Added node %s (%s, %s, %s)");
-        add("epca.hive_command.msg.route_point_too_close", "Too close to the last point (%.1f blocks)");
-        add("epca.hive_command.msg.route_point_full", "Point limit reached (%s)");
-        add("epca.hive_command.msg.route_point_removed", "Removed last point, %s left");
-        add("epca.hive_command.msg.route_cleared", "Route points cleared");
-        add("epca.hive_command.msg.route_closed_loop", "Loop closed");
-        add("epca.hive_command.msg.route_closed_on", "Route: loop (circular patrol)");
-        add("epca.hive_command.msg.route_closed_off", "Route: open (back and forth)");
-        add("epca.hive_command.msg.applied", "Order issued");
-        add("epca.hive_command.msg.applied_patrol", "Route issued to the selected parasites (patrol)");
-        add("epca.hive_command.msg.too_far", "That is too far away");
-        add("epca.hive_command.msg.invalid_target", "That target cannot be attacked");
-        add("epca.hive_command.msg.nothing_applied", "The selected parasites are gone");
-
-        add("key.epca.organ_teleport", "Organ Teleport (Pearls)");
-
-        add("key.epca.decompose_parasite", "Decompose Parasite (aim at a parasite)");
-        add("key.epca.toggle_organ_model", "Toggle Inner Organ Model");
-        add("key.epca.species_convert_ripper", "Onesent: Ripper -> Hive Node (15 biomass)");
-        add("key.epca.species_reshape_buff", "Reshape: Strength / Speed / Saturation (3 biomass)");
-        add("tag.epca.organ_part", "Organ Part");
-
-        add("epca.organ_gui.title", "Nest Leader Organs");
-
-        add("epca.organ_gui.biomass", "Biomass: %s");
-
-        add("epca.organ_gui.hint.drag", "Drag with the left button to rotate the model");
-        add("epca.organ_gui.hint.quick_move", "Shift-click to quick-move");
-        add("epca.organ_gui.hint.transfer", "Inventory and slots can be moved between");
-        add("epca.organ_gui.hint.close", "ESC to close");
-        add("epca.organ_gui.hint.separator", "  ·  ");
-
-        add("epca.organ_gui.waiting_data", "Waiting for server slot data...");
-        add("epca.organ_gui.model.none", "(no player model)");
-
-        add("epca.organ_gui.inventory", "Inventory");
-        add("epca.organ_gui.hotbar", "Hotbar");
-
-        add("epca.organ_gui.group.head", "Head");
-        add("epca.organ_gui.group.torso", "Torso");
-        add("epca.organ_gui.group.left_arm", "Left Arm");
-        add("epca.organ_gui.group.right_arm", "Right Arm");
-        add("epca.organ_gui.group.left_leg", "Left Leg");
-        add("epca.organ_gui.group.right_leg", "Right Leg");
-        add("epca.organ_gui.group.torso_inner", "Torso Inner");
-        add("epca.organ_gui.group.head_inner", "Head Inner");
-
-        add("epca.organ_gui.attribute.health.name", "Max Health");
-        add("epca.organ_gui.attribute.armor.name", "Armor");
-        add("epca.organ_gui.attribute.armor_toughness.name", "Armor Toughness");
-        add("epca.organ_gui.attribute.attack_damage.name", "Attack Damage");
-        add("epca.organ_gui.attribute.knockback_resistance.name", "Knockback Resistance");
-        add("epca.organ_gui.attribute.movement_speed.name", "Movement Speed");
-        add("epca.organ_gui.attribute.swim_speed.name", "Swim Speed");
-        add("epca.organ_gui.attribute.attack_range.name", "Attack Range");
-        add("epca.organ_gui.attribute.block_reach.name", "Block Reach");
-        add("epca.organ_gui.source.purple", "Purple slots bonus");
-        add("epca.organ_gui.source.torso_inner", "Torso inner bonus");
-        add("epca.organ_gui.source.head_inner", "Head inner bonus");
-        add("epca.organ_gui.source.limb_inner", "Limb inner bonus");
-        add("epca.organ_gui.readout.species_adaptation", "Reshape adaptation");
-        add("epca.organ_gui.readout.species_adaptation_total", "%d/%d damage types");
-        add("epca.organ_gui.readout.species_adaptation_none", "Inactive (reshape only)");
-        add("epca.organ_gui.readout.percent", "%");
 
         add("epca.note.title", "Para Curse Note");
         add("epca.note.detail.missing", "Not enough materials to unlock the details: need %s");
@@ -720,6 +511,6 @@ public class LangDataEN extends LanguageProvider {
         add("epca.message.stage_too_low", "The erosion stage here is below level 3...");
         add("epca.message.beckon_spawn_blocked", "Beckon spawning is blocked by the current config (disabled, per-dimension/per-chunk limit, or surface-only).");
 
-        add("epca.content.onesent", "§l§0Onesent§r\n$[page]$\n§0Curbug\n${img:epca:textures/gui/note_pic/curbug0.png,64}$\n§0The image above shows a Curbug.");
+        add("epca.content.onesent", "§l§0Onesent§r\n$[page]$\n§0Curbug\n§0“These harmless-looking lumps of black flesh hide a terrible danger. They burrow in wherever the earth lies unguarded, devouring microbes and spreading the curse across the land... until they gather into a tide that swallows the world.”");
     }
 }

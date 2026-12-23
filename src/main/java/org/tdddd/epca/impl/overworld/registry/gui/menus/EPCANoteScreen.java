@@ -39,123 +39,49 @@ import java.util.regex.Pattern;
 
 @OnlyIn(Dist.CLIENT)
 public class EPCANoteScreen extends Screen {
-
-    // ======================= 贴图测量（para_curse_note.png, 256x256, 程序逐像素扫描）=======================
-    //
-    //  书体（书皮 + 左右两页已经合并为整张图）非透明外框:
-    //      x 45..197, y 35..141   ->  (45, 35, 153, 107)
-    //  左页纸面: x 55..117, y 40..124   ->  内容框四周内缩 4px: (59, 44, 55, 78)
-    //  右页纸面: x 125..187, y 40..124  ->  内容框四周内缩 4px: (129, 44, 55, 78)
-    //  中间书脊（装订环）: x 118..124，正好落在左右内容框之间 15px 的空白里
-    //  上方竖书签: x 68..77, y 1..18    ->  (68, 1, 10, 18)
-    //  左侧横书签: x 1..26,  y 45..57   ->  (1, 45, 26, 13)
-    //
-    //  书体 / 两个内容框使用同一个整数像素比例（3x）。
-    //  两个书签不再是装饰，而是真正的页签底板，按「整数倍、保持宽高比」单独放大到能容纳文字：
-    //      左侧横书签 (1,45,26,13)  -> 父级页签，固定 3x = 78x39，尖角朝左（与书体同一像素比）
-    //      上方竖书签 (68,1,10,18)  -> 子级页签，固定 3x = 30x54，尺寸不随名称字数变化
-    //  原 inner_frame.png 为 140x90，绘制到 420x270 也是 3x，这里沿用 3x。
-    //
-    //  绘制顺序（自下而上）：上方子级页签 -> 书体 -> 左侧父级页签 -> 页签文字 -> 页内内容 / 页脚。
-    //      * 子级页签画在书体之下：下端压进书体的 6px 被书体盖住，像夹在书页里；
-    //      * 父级页签画在书体之上：整块书签形状完整可见（右端压在书皮上的一小段也露出来），
-    //        但右端止步于书皮，绝不进入左页内容区。
-    //  布局：
-    //      * 父级页签：左侧一列，右端压进书皮，整列再右移 PARENT_TAB_SHIFT_RIGHT 靠近书体；
-    //      * 子级页签：书体上方**永远只有一排** 4+4 两簇，左簇对齐左页纸面、右簇对齐右页纸面，
-    //                  簇内水平间隔 3px，簇整体在纸面内容框里水平居中；
-    //                  一页固定 8 个位置（第 1 页索引 0~7、第 2 页 8~15 ……），
-    //                  第 9 个及以后翻页显示在**同样的 1~8 位置**上，绝不往上叠第二排；
-    //      * 子级翻页按钮（page_btn_left/right，18x18）：子页签 > 8 个时必现在子页签行两端，
-    //                  垂直居中于这一排；≤8 个（单排放得下）时隐藏；首页左键禁用、末页右键禁用。
     private static final ResourceLocation NOTE_TEXTURE =
             new ResourceLocation(epca.MODID, "textures/gui/epca_note/para_curse_note.png");
     private static final int TEX_SIZE = 256;
-
-    // 书体外框（贴图坐标）
     private static final int BOOK_TEX_X = 45;
     private static final int BOOK_TEX_Y = 35;
     private static final int BOOK_TEX_W = 153;
     private static final int BOOK_TEX_H = 107;
-
-    // 左页内容框（贴图坐标）
     private static final int LEFT_PAGE_TEX_X = 59;
     private static final int LEFT_PAGE_TEX_Y = 44;
     private static final int LEFT_PAGE_TEX_W = 55;
     private static final int LEFT_PAGE_TEX_H = 78;
-
-    // 右页内容框（贴图坐标）
     private static final int RIGHT_PAGE_TEX_X = 129;
     private static final int RIGHT_PAGE_TEX_Y = 44;
-
-    // 统一像素比例
     private static final int PIXEL_SCALE = 3;
 
-    private static final int BOOK_W = BOOK_TEX_W * PIXEL_SCALE;                        // 459
-    private static final int BOOK_H = BOOK_TEX_H * PIXEL_SCALE;                        // 321
-    private static final int PAGE_W = LEFT_PAGE_TEX_W * PIXEL_SCALE;                   // 165
-    private static final int PAGE_H = LEFT_PAGE_TEX_H * PIXEL_SCALE;                   // 234
-    private static final int PAGE_OFF_X = (LEFT_PAGE_TEX_X - BOOK_TEX_X) * PIXEL_SCALE;        // 42
-    private static final int PAGE_OFF_Y = (LEFT_PAGE_TEX_Y - BOOK_TEX_Y) * PIXEL_SCALE;        // 27
-    private static final int RIGHT_PAGE_OFF_X = (RIGHT_PAGE_TEX_X - BOOK_TEX_X) * PIXEL_SCALE; // 252
+    private static final int BOOK_W = BOOK_TEX_W * PIXEL_SCALE;
+    private static final int BOOK_H = BOOK_TEX_H * PIXEL_SCALE;
+    private static final int PAGE_W = LEFT_PAGE_TEX_W * PIXEL_SCALE;
+    private static final int PAGE_H = LEFT_PAGE_TEX_H * PIXEL_SCALE;
+    private static final int PAGE_OFF_X = (LEFT_PAGE_TEX_X - BOOK_TEX_X) * PIXEL_SCALE;
+    private static final int PAGE_OFF_Y = (LEFT_PAGE_TEX_Y - BOOK_TEX_Y) * PIXEL_SCALE;
+    private static final int RIGHT_PAGE_OFF_X = (RIGHT_PAGE_TEX_X - BOOK_TEX_X) * PIXEL_SCALE;
 
-    // ======================= 页签（书签底板）=======================
-    //
-    // 父级页签（左侧一列）：贴图左侧横书签 (1,45,26,13)，3x 等比放大 -> 78x39。
-    //   * 26:13 = 2:1 的宽高比保持不变（w = 26*3, h = 13*3），不做任何拉伸；
-    //     3x 与书体 / 内容框同一个像素比例，书签不再比书本"粗"一档；
-    //   * 高 39px 可放 4 行 9px 行高的横排文字，3~4 个汉字一行仍然宽松；
-    //   * 尖角在左（指向远离书体的一侧），右端压在书皮上：画在书体**之后**，
-    //     所以整块书签完整可见。
-    //   * 关键：整列采用「右端锚定」，左端位置由宽度反推 ——
-    //     右端（书签与书皮的连接处）永远 = bookX + PARENT_TAB_RIGHT_END_X
-    //     = bookX + TUCK(6) + SHIFT_RIGHT(18) = bookX + 24，
-    //     所以缩放从 4x 改成 3x 时连接点 X 完全不动，只是左端向右收 26px。
-    //     而左页内容框从 bookX + 42 才开始，连接处到正文区仍剩 18px，绝不会压住书页正文。
-    //   * 同一列所有父级页签共用 PARENT_TAB_SCALE 这一个缩放。
-    //
-    // 子级页签（书体上方）：贴图上方竖书签 (68,1,10,18)，**固定** 3x -> 30x54。
-    //   * w:h = 10:18 保持不变，一律等比放大 3x：**所有子书签尺寸完全相同**，不再按名称字数放大；
-    //   * 尺寸固定后，长名称改为在书签**内部**自适应（见 drawVerticalTabLabel）：
-    //     先压行距、再整段等比缩小，保证完整显示、不截断也不溢出；
-    //   * V 形缺口朝上（指向远离书体的一侧），下端 6px 压进书体顶部（画在书体之下，被压住）；
-    //   * 从左到右按数据顺序排布：这一排里左簇 4 个对齐左页纸面、右簇 4 个对齐右页纸面，
-    //     簇内水平间隔 3px，簇整体在纸面内容框里水平居中；
-    //   * 永远只有一排 8 个位置（不再往上叠第二排），第 9 个及以后靠左右按钮整页切换；
-    //     一页 8 个：第 1 页索引 0~7、第 2 页 8~15 ……，所以第 9 个（索引 8）
-    //     出现在第 1 页第 1 个的位置（左簇第 1 格），而不是上方第二排。
-    //   * 可见位置只由「绝对索引 - childScrollOffset」决定：
-    //     cluster = (local % 8) / 4、slot = local % 4、row 恒为 0；
-    //     簇宽 childClusterWidth 只统计当前页，因此每页都严格对齐左右纸面。
     private static final int PARENT_TAB_TEX_X = 1;
     private static final int PARENT_TAB_TEX_Y = 45;
     private static final int PARENT_TAB_TEX_W = 26;
     private static final int PARENT_TAB_TEX_H = 13;
-    private static final int PARENT_TAB_SCALE = 3;                                   // 3x 等比放大（与书体一致）
-    private static final int PARENT_TAB_W = PARENT_TAB_TEX_W * PARENT_TAB_SCALE;     // 78
-    private static final int PARENT_TAB_H = PARENT_TAB_TEX_H * PARENT_TAB_SCALE;     // 39
-    private static final int PARENT_TAB_GAP = 4;                                     // 同一列页签间距
-    private static final int PARENT_TAB_TUCK = 6;                                    // 右端压进书皮的像素
-    private static final int PARENT_TAB_SHIFT_RIGHT = 18;                            // 整列整体右移的像素
-    /** 父级书签右端（= 与书皮的连接处）相对 bookX 的偏移，与缩放无关，永远是 24 */
+    private static final int PARENT_TAB_SCALE = 3;
+    private static final int PARENT_TAB_W = PARENT_TAB_TEX_W * PARENT_TAB_SCALE;
+    private static final int PARENT_TAB_H = PARENT_TAB_TEX_H * PARENT_TAB_SCALE;
+    private static final int PARENT_TAB_GAP = 4;
+    private static final int PARENT_TAB_TUCK = 6;
+    private static final int PARENT_TAB_SHIFT_RIGHT = 18;
     private static final int PARENT_TAB_RIGHT_END_X =
-            PARENT_TAB_TUCK + PARENT_TAB_SHIFT_RIGHT;                                // 24
-    /** 父级书签右端到左页内容框左边界的净间距（书签在书体之上，必须保持为正） */
+            PARENT_TAB_TUCK + PARENT_TAB_SHIFT_RIGHT;
     private static final int PARENT_TAB_RIGHT_END_TO_PAGE =
-            PAGE_OFF_X - PARENT_TAB_RIGHT_END_X;                                     // 42 - 24 = 18
-    // 父级书签是「左右两端都收尖」的形状（贴图 26x13 逐像素扫描：左尖 6px、右尖 5px），
-    // 文字必须让开两端的尖角，否则汉字会被顶到两端的斜边上，看起来又挤又越界。
-    // 3x 放大后左让 18、右让 15，正文区 45px 居中落在书签实体部分（18..63）上，
-    // 一行放得下 5 个汉字（45px）；更长的名字由 font.split 折行，绝不画到书签外面。
-    private static final int PARENT_TAB_TEXT_INSET_L = 18;                           // 让开左侧尖角 (6*3)
-    private static final int PARENT_TAB_TEXT_INSET_R = 15;                           // 让开右侧尖角 (5*3)
-    // 正文区宽度 = 78 - 18 - 15 = 45px（5 个汉字 45px 一行放得下；6 个汉字 54px 自动折成两行）
-
+            PAGE_OFF_X - PARENT_TAB_RIGHT_END_X;
+    private static final int PARENT_TAB_TEXT_INSET_L = 18;
+    private static final int PARENT_TAB_TEXT_INSET_R = 15;
     private static final int CHILD_TAB_TEX_X = 68;
     private static final int CHILD_TAB_TEX_Y = 1;
     private static final int CHILD_TAB_TEX_W = 10;
     private static final int CHILD_TAB_TEX_H = 18;
-    /** 子书签唯一的缩放倍数：所有子书签固定 3x -> 30x54，尺寸与名称字数无关 */
     private static final int CHILD_TAB_SCALE = 3;
     private static final int CHILD_TAB_W = CHILD_TAB_TEX_W * CHILD_TAB_SCALE;        // 30
     private static final int CHILD_TAB_H = CHILD_TAB_TEX_H * CHILD_TAB_SCALE;        // 54

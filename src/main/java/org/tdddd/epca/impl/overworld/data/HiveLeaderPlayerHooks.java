@@ -51,27 +51,4 @@ public final class HiveLeaderPlayerHooks {
         }
         return amount;
     }
-
-    public static boolean hasDamageAdaptationConfig(Player player) {
-        if (!isHiveLeader(player)) return false;
-        return getDamageAdaptationConfig(player) != null;
-    }
-
-    public static DamageAdaptationConfig getDamageAdaptationConfig(Player player) {
-        if (!isHiveLeader(player)) return null;
-        return org.tdddd.yawning_neko_api.data.AdaptationConfigResolver.getConfig(player);
-    }
-
-    public static boolean isDamageAdaptationInvulnerable(Player player) {
-        return isHiveLeader(player) && DamageAdaptation.isInvulnerable(player);
-    }
-
-    public static void applyDifficultyStatModifiers(Player player) {
-        if (!isHiveLeader(player)) return;
-        float multiplier = org.tdddd.epca.impl.overworld.difficulty.DifficultyEffects
-                .getParasiteStatMultiplier(player.level());
-        float newMaxHealth = player.getMaxHealth() * multiplier;
-        player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(newMaxHealth);
-        player.setHealth(newMaxHealth);
-    }
 }

@@ -168,7 +168,21 @@ dependencies {
     // Other external mods
     implementation fg.deobf("curse.maven:jade-324717:6855440")
     implementation fg.deobf("curse.maven:playeranimation-658587:4587214")
-    implementation fg.deobf("curse.maven:ca-1264722:8546534")
+    implementation fg.deobf("curse.maven:car-1828028:9788944")
+    implementation fg.deobf("curse.maven:babellib-1813906:10032157")
+
+    // Do NOT put the old Caerula Arbor (ca-1264722) on the classpath next to Babel.
+    // Babel's BabelGameRules and Caerula Arbor's CaerulaArborModGameRules both call
+    // GameRules.register("targetLifeFunction", ...), and Forge refuses the second registration:
+    //   java.lang.IllegalStateException: Duplicate game rule registration for targetLifeFunction
+    //     at net.mcreator.caerulaarbor.init.CaerulaArborModGameRules.<clinit>
+    //   -> FATAL "Failed to complete lifecycle event CONSTRUCT"
+    // Reunite (car-1828028, the maintained 1.20.1 fork) prefixes every rule with "ca_reunite_"
+    // and therefore coexists with Babel, so the dev runs use Reunite only. EPCA talks to the old
+    // mod exclusively through its mod id and reflection (no imports), so nothing has to compile
+    // against it. If you ever need to test against 0.12.1.3 instead, temporarily also remove
+    // car + babellib above and re-enable:
+    // implementation fg.deobf("curse.maven:ca-1264722:8546534")
 
     // Registrate
     implementation fg.deobf("com.tterrag.registrate:Registrate:MC1.20-1.3.0")

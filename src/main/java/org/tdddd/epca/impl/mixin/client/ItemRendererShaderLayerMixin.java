@@ -32,6 +32,7 @@ public abstract class ItemRendererShaderLayerMixin {
                                              PoseStack poseStack, MultiBufferSource buffer,
                                              int packedLight, int packedOverlay, BakedModel model,
                                              CallbackInfo ci) {
+        if (org.tdddd.epca.impl.client.render.compat.IrisShaderCompat.shadowPass()) return;
         if (stack.isEmpty()) {
             return;
         }

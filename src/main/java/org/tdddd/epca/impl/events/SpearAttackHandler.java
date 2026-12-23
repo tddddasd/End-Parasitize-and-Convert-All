@@ -1,5 +1,6 @@
 package org.tdddd.epca.impl.events;
 
+import org.tdddd.epca.impl.ExperimentalConfig;
 import dev.kosmx.playerAnim.api.layered.IAnimation;
 import dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer;
 import dev.kosmx.playerAnim.api.layered.ModifierLayer;
@@ -37,7 +38,7 @@ public class SpearAttackHandler {
 
         boolean isLiving = event.getTarget() instanceof LivingEntity;
 
-        if (isSpear && isLiving) {
+        if (isSpear && isLiving && ExperimentalConfig.WEAPON_PLAYER_ANIMATIONS.get()) {
 
             ModifierLayer<IAnimation> animation = (ModifierLayer<IAnimation>) PlayerAnimationAccess
                     .getPlayerAssociatedData(player)

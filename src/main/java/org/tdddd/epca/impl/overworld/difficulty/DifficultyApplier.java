@@ -20,15 +20,6 @@ public class DifficultyApplier {
         if (event.getLevel().isClientSide()) return;
         Entity entity = event.getEntity();
 
-        if (entity instanceof Player player && HiveLeaderManager.isHiveLeader(player.getUUID())) {
-
-            CompoundTag persistentData = player.getPersistentData();
-            if (!persistentData.getBoolean(DIFFICULTY_APPLIED_TAG)) {
-                org.tdddd.epca.impl.overworld.data.HiveLeaderPlayerHooks.applyDifficultyStatModifiers(player);
-                persistentData.putBoolean(DIFFICULTY_APPLIED_TAG, true);
-            }
-        }
-
         if (entity instanceof LivingEntity living && ParasiteEvents.isParasiteEntity(living) && !(entity instanceof Player)) {
             CompoundTag persistentData = entity.getPersistentData();
 

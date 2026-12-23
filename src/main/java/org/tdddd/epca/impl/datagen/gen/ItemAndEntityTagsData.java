@@ -41,33 +41,6 @@ public class ItemAndEntityTagsData {
             tag(TagKey.create(ForgeRegistries.ITEMS.getRegistryKey(),
                     new ResourceLocation("forge", "enchanting_fuels")))
                     .add(modItem("infested_lapis_lazuli"));
-
-            tag(ModTags.ORGAN_PART).add(
-
-                    modItem("infested_flesh"),
-
-                    modItem("diseased_heart"),
-
-                    modItem("infested_bone"),
-
-                    modItem("parasite_viscera"),
-
-                    modItem("weird_minced_flesh"),
-
-                    modItem("infested_slime_ball"),
-
-                    modItem("reshape_flesh"),
-                    modItem("twisted_bone"),
-                    modItem("tight_tendons"),
-                    modItem("gasbag_debris"),
-                    modItem("reshape_shell"),
-
-                    modItem("infested_ender_pearl"),
-                    modItem("ender_blade_scrap"),
-
-                    modItem("fins_fin"),
-
-                    modItem("beckon_membrane"));
         }
 
         private Item modItem(String name) {
@@ -141,7 +114,8 @@ public class ItemAndEntityTagsData {
                          modEntity("walking_pillager_head"), modEntity("walking_sheep_head"),
                          modEntity("walking_skeleton_head"), modEntity("walking_spider_head"),
                          modEntity("walking_villager_head"), modEntity("walking_vindicator_head"),
-                         modEntity("walking_wolf_head"), modEntity("walking_zombie_head"));
+                         modEntity("walking_wolf_head"), modEntity("walking_zombie_head"),
+                         modEntity("biomass_small"), modEntity("biomass_medium"));
         }
 
         @SuppressWarnings("unchecked")

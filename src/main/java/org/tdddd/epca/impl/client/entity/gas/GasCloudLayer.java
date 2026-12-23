@@ -71,6 +71,7 @@ public final class GasCloudLayer implements IGeoLayerProvider {
             int packedLight,
             int packedOverlay
     ) {
+        if (org.tdddd.epca.impl.client.render.compat.IrisShaderCompat.shadowPass()) return;
         if (!isOwner(entity)) {
             return;
         }

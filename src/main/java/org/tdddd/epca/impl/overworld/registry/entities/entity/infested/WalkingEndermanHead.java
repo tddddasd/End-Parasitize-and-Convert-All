@@ -530,21 +530,19 @@ public class WalkingEndermanHead extends WalkingHeadEntity implements GeoEntity,
     }
 
     public void playAmbientSound() {
-        if (this.getTarget() != null && !this.isSilent()) {
-            this.playSound(ModSoundEvents.INFESTED_ENDERMAN_SCREAM.get());
-        } else if (!this.isSilent()) {
-            this.playSound(ModSoundEvents.INFESTED_ENDERMAN_IDLE.get());
+        if (!this.isSilent()) {
+            this.playSound(ModSoundEvents.WALKING_ENDERMAN_HEAD_SAY.get(), 1.0F, 1.0F);
         }
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return ModSoundEvents.INFESTED_ENDERMAN_HURT.get();
+        return ModSoundEvents.WALKING_ENDERMAN_HEAD_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return ModSoundEvents.INFESTED_ENDERMAN_DEATH.get();
+        return ModSoundEvents.WALKING_ENDERMAN_HEAD_DEATH.get();
     }
 
     @Override

@@ -23,7 +23,7 @@ public final class EpcaRenderClient {
 
         modEventBus.addListener(ArayaSlashShaders::onRegisterShaders);
 
-        modEventBus.addListener(SkyRuptureShaders::onTextureAtlasStitched);
+
     }
 
     public static void onClientSetup(FMLClientSetupEvent event) {

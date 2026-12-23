@@ -22,7 +22,7 @@ public class ModNetwork {
      * move point + wander flag) and {@code HiveCommandActionPacket} (id batch + flags + RTS actions):
      * the two buffers are field-compatible only between same-version peers.</p>
      */
-    private static final String PROTOCOL_VERSION = "3";
+    private static final String PROTOCOL_VERSION = "4";
     public static final SimpleChannel INSTANCE = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(epca.MODID, "main"),
             () -> PROTOCOL_VERSION,
@@ -135,10 +135,6 @@ public class ModNetwork {
                 VKeyStatePacket::encode,
                 VKeyStatePacket::new,
                 VKeyStatePacket::handle);
-        INSTANCE.registerMessage(id++, ToggleFollowPacket.class,
-                ToggleFollowPacket::encode,
-                ToggleFollowPacket::new,
-                ToggleFollowPacket::handle);
         INSTANCE.registerMessage(id++, SyncHiveLeadersPacket.class,
                 SyncHiveLeadersPacket::encode,
                 SyncHiveLeadersPacket::new,
@@ -169,41 +165,11 @@ public class ModNetwork {
                 SpawnArayaSlashPacket::decode,
                 SpawnArayaSlashPacket::handle);
 
-        INSTANCE.registerMessage(id++, RequestOpenHiveLeaderOrgansPacket.class,
-                RequestOpenHiveLeaderOrgansPacket::encode,
-                RequestOpenHiveLeaderOrgansPacket::decode,
-                RequestOpenHiveLeaderOrgansPacket::handle);
-        INSTANCE.registerMessage(id++, SyncHiveLeaderOrgansPacket.class,
-                SyncHiveLeaderOrgansPacket::encode,
-                SyncHiveLeaderOrgansPacket::decode,
-                SyncHiveLeaderOrgansPacket::handle);
-
-        INSTANCE.registerMessage(id++, HiveLeaderOrganActionPacket.class,
-                HiveLeaderOrganActionPacket::encode,
-                HiveLeaderOrganActionPacket::decode,
-                HiveLeaderOrganActionPacket::handle);
-
-        INSTANCE.registerMessage(id++, HiveLeaderOrganTeleportPacket.class,
-                HiveLeaderOrganTeleportPacket::encode,
-                HiveLeaderOrganTeleportPacket::decode,
-                HiveLeaderOrganTeleportPacket::handle);
-
-        INSTANCE.registerMessage(id++, SyncOrganModelDisplayPacket.class,
-                SyncOrganModelDisplayPacket::encode,
-                SyncOrganModelDisplayPacket::decode,
-                SyncOrganModelDisplayPacket::handle);
-
-        INSTANCE.registerMessage(id++, ToggleOrganModelPacket.class,
-                ToggleOrganModelPacket::encode,
-                ToggleOrganModelPacket::decode,
-                ToggleOrganModelPacket::handle);
-
         INSTANCE.registerMessage(id++, HiveLeaderDecomposeParasitePacket.class,
                 HiveLeaderDecomposeParasitePacket::encode,
                 HiveLeaderDecomposeParasitePacket::decode,
                 HiveLeaderDecomposeParasitePacket::handle);
 
-        // ---- 虫咒笔记：解锁状态同步 + 打开笔记时拉取 + 请求解锁详细数据 ----
         INSTANCE.registerMessage(id++, SyncNoteUnlocksPacket.class,
                 SyncNoteUnlocksPacket::encode,
                 SyncNoteUnlocksPacket::decode,
@@ -218,28 +184,6 @@ public class ModNetwork {
                 NoteDetailUnlockRequestPacket::encode,
                 NoteDetailUnlockRequestPacket::decode,
                 NoteDetailUnlockRequestPacket::handle);
-
-        // ---- 种阶特化：C2S 主动技能 + S2C 状态同步 ----
-        INSTANCE.registerMessage(id++, HiveLeaderSpeciesAbilityPacket.class,
-                HiveLeaderSpeciesAbilityPacket::encode,
-                HiveLeaderSpeciesAbilityPacket::decode,
-                HiveLeaderSpeciesAbilityPacket::handle);
-
-        INSTANCE.registerMessage(id++, SyncHiveLeaderSpeciesPacket.class,
-                SyncHiveLeaderSpeciesPacket::encode,
-                SyncHiveLeaderSpeciesPacket::decode,
-                SyncHiveLeaderSpeciesPacket::handle);
-
-        // ---- 寄生体指挥菜单：C2S 操作请求 + S2C 全领巢者高亮同步 ----
-        INSTANCE.registerMessage(id++, HiveCommandActionPacket.class,
-                HiveCommandActionPacket::encode,
-                HiveCommandActionPacket::decode,
-                HiveCommandActionPacket::handle);
-
-        INSTANCE.registerMessage(id++, SyncHiveCommandsPacket.class,
-                SyncHiveCommandsPacket::encode,
-                SyncHiveCommandsPacket::decode,
-                SyncHiveCommandsPacket::handle);
     }
 
     public static void sendToPlayer(ServerPlayer player, Object packet) {

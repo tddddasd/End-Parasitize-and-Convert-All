@@ -9,10 +9,6 @@ public final class IrisShaderCompat {
 
     private static final boolean IRIS_LOADED = detectIrisLoaded();
 
-    private static volatile boolean resolved;
-    private static Method isShaderPackInUseMethod;
-    private static Object apiInstance;
-
     private IrisShaderCompat() {
     }
 
@@ -29,48 +25,33 @@ public final class IrisShaderCompat {
         return IRIS_LOADED;
     }
 
-    public static boolean isShaderPackActive() {
-        if (!IRIS_LOADED) {
-            return false;
+    // Iris and older Oculus releases expose the API under different packages.
+    private static final Method shadow = findShadowQuery();
+    private static Object api;
+
+    private static Method findShadowQuery() {
+        if (!IRIS_LOADED) return null;
+        for (String prefix : new String[]{"net.irisshaders.iris", "net.coderbot.iris"}) {
+            try {
+                Class<?> type = Class.forName(prefix + ".api.v0.IrisApi");
+                Method query = type.getMethod("isRenderingShadowPass");
+                api = type.getMethod("getInstance").invoke(null);
+                return query;
+            } catch (ReflectiveOperationException | LinkageError ignored) {}
         }
-        if (!resolved) {
-            resolveApi();
-        }
-        if (isShaderPackInUseMethod == null || apiInstance == null) {
-            return false;
-        }
-        try {
-            Object active = isShaderPackInUseMethod.invoke(apiInstance);
-            return Boolean.TRUE.equals(active);
-        } catch (Throwable ignored) {
-            return false;
-        }
+        return null;
     }
 
-    private static void resolveApi() {
-        synchronized (IrisShaderCompat.class) {
-            if (resolved) {
-                return;
-            }
-            try {
-                Class<?> apiClass = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
-                Object instance = apiClass.getMethod("getInstance").invoke(null);
-                Method method = apiClass.getMethod("isShaderPackInUse");
-                apiInstance = instance;
-                isShaderPackInUseMethod = method;
-            } catch (Throwable ignored) {
-
-                apiInstance = null;
-                isShaderPackInUseMethod = null;
-            }
-            resolved = true;
+    public static boolean shadowPass() {
+        if (shadow == null) return false;
+        try {
+            return Boolean.TRUE.equals(shadow.invoke(api));
+        } catch (ReflectiveOperationException ignored) {
+            return false;
         }
     }
 
     public static boolean shouldDeferItemLayer(ItemDisplayContext context) {
-        if (context == ItemDisplayContext.GUI) {
-            return false;
-        }
-        return isShaderPackActive();
+        return context != ItemDisplayContext.GUI && WorldShaderPass.collecting();
     }
 }

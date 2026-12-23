@@ -17,6 +17,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
+import org.tdddd.epca.impl.overworld.registry.ModTags;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -186,6 +187,7 @@ public class BlockConversionManager {
     }
 
     private boolean convertBlockUsingMap(ServerLevel level, BlockPos pos, BlockState state, Map<String, String> map, float hardnessMultiplier) {
+        if (state.is(ModTags.PARA_CURSE_BLOCK) || level.getBlockState(pos).is(ModTags.PARA_CURSE_BLOCK)) return false;
         Block originalBlock = state.getBlock();
         ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(originalBlock);
         String fullBlockId = blockId.toString();
@@ -290,6 +292,7 @@ public class BlockConversionManager {
     }
 
     private void convertLilyPadWithBelow(ServerLevel level, BlockPos pos) {
+        if (level.getBlockState(pos).is(ModTags.PARA_CURSE_BLOCK)) return;
 
         String fullBlockId = BuiltInRegistries.BLOCK.getKey(Blocks.LILY_PAD).toString();
         String targetBlockId = generalConfig.conversions.get(fullBlockId);
@@ -422,6 +425,7 @@ public class BlockConversionManager {
 
             BlockPos upperPos = lowerPos.above();
             BlockState upperState = level.getBlockState(upperPos);
+            if (lowerState.is(ModTags.PARA_CURSE_BLOCK) || upperState.is(ModTags.PARA_CURSE_BLOCK)) continue;
             if (!upperState.isAir() && !upperState.canBeReplaced() && !upperState.is(lowerState.getBlock())) {
                 continue;
             }
@@ -482,6 +486,7 @@ public class BlockConversionManager {
     }
 
     public void convertPlantAtPosition(ServerLevel level, BlockPos pos, BlockState state) {
+        if (state.is(ModTags.PARA_CURSE_BLOCK)) return;
         if (state.is(Blocks.GRASS)) {
             BlockState targetState;
             if (level.random.nextFloat() < 0.35f) {
@@ -508,6 +513,7 @@ public class BlockConversionManager {
     }
 
     public void convertVineToInfested(Level level, BlockPos pos, BlockState vineState) {
+        if (vineState.is(ModTags.PARA_CURSE_BLOCK)) return;
         BlockState infestedVineState = ModBlocks.INFESTED_VINE.get().defaultBlockState();
         for (Direction dir : Direction.values()) {
             BooleanProperty property = net.minecraft.world.level.block.VineBlock.getPropertyForFace(dir);
@@ -571,6 +577,7 @@ public class BlockConversionManager {
     }
 
     public boolean isConvertibleLeaves(BlockState state) {
+        if (state.is(ModTags.PARA_CURSE_BLOCK)) return false;
         return state.is(Blocks.OAK_LEAVES) ||
                 state.is(Blocks.SPRUCE_LEAVES) ||
                 state.is(Blocks.BIRCH_LEAVES) ||
@@ -653,6 +660,7 @@ public class BlockConversionManager {
     }
 
     public boolean isChunkConvertibleBlock(BlockState state) {
+        if (state.is(ModTags.PARA_CURSE_BLOCK)) return false;
         return convertibleBlocks().contains(state.getBlock());
     }
 
@@ -703,6 +711,7 @@ public class BlockConversionManager {
     private static final int CHUNK_CONVERSION_UPDATE_FLAGS = 2;
 
     private boolean convertSingleBlockSilently(ServerLevel level, BlockPos pos, BlockState state) {
+        if (state.is(ModTags.PARA_CURSE_BLOCK)) return false;
         if (state.is(Blocks.GRASS)) {
 
             level.setBlock(pos, ModBlocks.INFESTED_GRASS.get().defaultBlockState(), CHUNK_CONVERSION_UPDATE_FLAGS);
@@ -769,6 +778,8 @@ public class BlockConversionManager {
             return convertGeneralBlockSilently(level, pos, state);
         }
 
+        if (lowerState.is(ModTags.PARA_CURSE_BLOCK)
+                || level.getBlockState(lowerPos.above()).is(ModTags.PARA_CURSE_BLOCK)) return false;
         Block targetBlock = target.get();
         BlockState lowerTarget = targetBlock.defaultBlockState();
         if (lowerTarget.hasProperty(DoublePlantBlock.HALF)) {
@@ -1069,7 +1080,9 @@ public class BlockConversionManager {
         BlockPos center = task.center;
 
         BlockPos belowPos = center.below();
-        level.setBlock(belowPos, ModBlocks.INFESTED_METALLIKE.get().defaultBlockState(), 3);
+        if (!level.getBlockState(belowPos).is(ModTags.PARA_CURSE_BLOCK)) {
+            level.setBlock(belowPos, ModBlocks.INFESTED_METALLIKE.get().defaultBlockState(), 3);
+        }
 
         LightningBolt lightning = new LightningBolt(EntityType.LIGHTNING_BOLT, level);
         lightning.setPos(center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5);

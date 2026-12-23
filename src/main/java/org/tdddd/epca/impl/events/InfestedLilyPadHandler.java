@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
+import org.tdddd.epca.impl.overworld.registry.ModTags;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
@@ -99,7 +100,7 @@ public class InfestedLilyPadHandler {
 
         BlockState placedState = event.getPlacedBlock();
 
-        if (!placedState.is(Blocks.LILY_PAD)) return;
+        if (!placedState.is(Blocks.LILY_PAD) || placedState.is(ModTags.PARA_CURSE_BLOCK)) return;
 
         BlockPos pos = event.getPos();
         BlockConversionManager manager = BlockConversionManager.getInstance();

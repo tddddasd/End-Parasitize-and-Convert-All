@@ -395,6 +395,9 @@ public class CustomDataProviders {
             put(general, "caerula_arbor:sea_trail_grown", "epca:infested_nethersea_brand_grown");
             put(general, "caerula_arbor:sea_trail_solid", "epca:infested_nethersea_brand_solid");
 
+            put(general, "caerula_arbor_reunite:sea_trail_grown", "epca:infested_nethersea_brand_grown");
+            put(general, "caerula_arbor_reunite:sea_trail_solid", "epca:infested_nethersea_brand_solid");
+
             put(general, "minecraft:pointed_dripstone", "epca:infested_pointed_dripstone");
 
             put(general, "minecraft:deepslate", "epca:infested_heavy_stone");

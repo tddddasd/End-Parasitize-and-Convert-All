@@ -14,6 +14,12 @@ import org.tdddd.epca.impl.overworld.data.EvolutionManager;
 
 @Mod.EventBusSubscriber(modid = epca.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class PlayerEventHandler {
+    @SubscribeEvent
+    public static void skyTick(net.minecraftforge.event.TickEvent.LevelTickEvent event) {
+        if (event.phase == net.minecraftforge.event.TickEvent.Phase.END
+                && event.level instanceof ServerLevel level) EvolutionManager.tickSky(level);
+    }
+
     private static final String HAS_RECEIVED_BLOOD_PAPER_KEY = "epca_has_received_blood_paper";
 
     @SubscribeEvent
