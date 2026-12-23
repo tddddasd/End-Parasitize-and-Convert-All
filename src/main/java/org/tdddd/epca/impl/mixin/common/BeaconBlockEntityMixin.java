@@ -75,7 +75,7 @@ public abstract class BeaconBlockEntityMixin implements IBeaconMixin {
     }
 
     @Inject(method = "saveAdditional", at = @At("TAIL"))
-    private void onSave(CompoundTag tag, CallbackInfo ci) {
+    private void onSave(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {
         BlockPos pos = getPos();
         Item payment = PAYMENT_MAP.get(pos);
         if (payment != null) {
@@ -84,11 +84,11 @@ public abstract class BeaconBlockEntityMixin implements IBeaconMixin {
         tag.putLong("ParasiteEffectTime", LAST_EFFECT_MAP.getOrDefault(pos, -1L));
     }
 
-    @Inject(method = "load", at = @At("TAIL"))
-    private void onLoad(CompoundTag tag, CallbackInfo ci) {
+    @Inject(method = "loadAdditional", at = @At("TAIL"))
+    private void onLoad(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {
         BlockPos pos = getPos();
         if (tag.contains("PaymentItem")) {
-            ResourceLocation loc = new ResourceLocation(tag.getString("PaymentItem"));
+            ResourceLocation loc = ResourceLocation.parse(tag.getString("PaymentItem"));
             PAYMENT_MAP.put(pos, BuiltInRegistries.ITEM.get(loc));
         } else {
             PAYMENT_MAP.remove(pos);
@@ -96,25 +96,12 @@ public abstract class BeaconBlockEntityMixin implements IBeaconMixin {
         LAST_EFFECT_MAP.put(pos, tag.getLong("ParasiteEffectTime"));
     }
 
-    @Inject(method = "getUpdateTag", at = @At("RETURN"), cancellable = true)
-    private void onGetUpdateTag(CallbackInfoReturnable<CompoundTag> cir) {
-        CompoundTag tag = cir.getReturnValue();
-        BlockPos pos = getPos();
-        Item payment = PAYMENT_MAP.get(pos);
-        if (payment != null) {
-            tag.putString("PaymentItem", BuiltInRegistries.ITEM.getKey(payment).toString());
-        } else {
-            tag.remove("PaymentItem");
-        }
-        cir.setReturnValue(tag);
-    }
-
     @Inject(
-            method = "applyEffects(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;ILnet/minecraft/world/effect/MobEffect;Lnet/minecraft/world/effect/MobEffect;)V",
+            method = "applyEffects(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;ILnet/minecraft/core/Holder;Lnet/minecraft/core/Holder;)V",
             at = @At("TAIL")
     )
     private static void onApplyEffects(Level level, BlockPos pos, int levels,
-                                       @Nullable MobEffect primary, @Nullable MobEffect secondary,
+                                       @Nullable net.minecraft.core.Holder<MobEffect> primary, @Nullable net.minecraft.core.Holder<MobEffect> secondary,
                                        CallbackInfo ci) {
         BlockEntity be = level.getBlockEntity(pos);
         if (!(be instanceof BeaconBlockEntity beacon)) return;
@@ -135,9 +122,9 @@ public abstract class BeaconBlockEntityMixin implements IBeaconMixin {
                 for (LivingEntity entity : entities) {
                     if (ParasiteEvents.isParasiteEntity(entity)) {
                         if (payment instanceof InfestedEmerald) {
-                            entity.addEffect(new MobEffectInstance(ModEffects.CAMOUFLAGE.get(), 300, 0, false, true));
+                            entity.addEffect(new MobEffectInstance(ModEffects.CAMOUFLAGE, 300, 0, false, true));
                         } else if (payment instanceof InfestedDiamond) {
-                            entity.addEffect(new MobEffectInstance(ModEffects.SOUL_PROTECTION.get(), 300, 2, false, true));
+                            entity.addEffect(new MobEffectInstance(ModEffects.SOUL_PROTECTION, 300, 2, false, true));
                         }
                     }
                 }
@@ -147,7 +134,7 @@ public abstract class BeaconBlockEntityMixin implements IBeaconMixin {
 
         for (LivingEntity entity : entities) {
             if (!ParasiteEvents.isParasiteEntity(entity)) {
-                entity.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 2400, 0, false, true));
+                entity.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 2400, 0, false, true));
             }
         }
 
@@ -158,9 +145,9 @@ public abstract class BeaconBlockEntityMixin implements IBeaconMixin {
                 for (LivingEntity entity : entities) {
                     if (ParasiteEvents.isParasiteEntity(entity)) {
                         if (payment instanceof InfestedEmerald) {
-                            entity.addEffect(new MobEffectInstance(ModEffects.CAMOUFLAGE.get(), 300, 0, false, true));
+                            entity.addEffect(new MobEffectInstance(ModEffects.CAMOUFLAGE, 300, 0, false, true));
                         } else if (payment instanceof InfestedDiamond) {
-                            entity.addEffect(new MobEffectInstance(ModEffects.SOUL_PROTECTION.get(), 300, 2, false, true));
+                            entity.addEffect(new MobEffectInstance(ModEffects.SOUL_PROTECTION, 300, 2, false, true));
                         }
                     }
                 }

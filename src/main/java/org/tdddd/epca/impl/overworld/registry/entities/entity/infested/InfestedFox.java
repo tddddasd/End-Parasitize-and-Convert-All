@@ -38,7 +38,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.Tags;
+import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.Nullable;
 import org.tdddd.epca.impl.overworld.registry.ModBlocks;
 import org.tdddd.epca.impl.overworld.data.EvolutionManager;
@@ -51,11 +51,11 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
 import org.tdddd.epca.impl.overworld.registry.ModParticles;
 import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 
 import java.util.UUID;
 import org.tdddd.epca.impl.utils.EntityHealthUtils;
@@ -63,8 +63,8 @@ import org.tdddd.epca.impl.utils.EntityHealthUtils;
 public class InfestedFox extends InfestedMob implements GeoEntity, Enemy, IHeadRotatable, GapJumper {
     private static final EntityDataAccessor<Boolean> DATA_IS_RUNNING = SynchedEntityData.defineId(InfestedFox.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_IS_WALKING = SynchedEntityData.defineId(InfestedFox.class, EntityDataSerializers.BOOLEAN);
-    private static final UUID WANDER_SPEED_ID = UUID.fromString("A3766B59-7066-4402-AD81-0E3B7B6C2B9B");
-    private static final AttributeModifier WANDER_SPEED_REDUCTION = new AttributeModifier(WANDER_SPEED_ID, "Wander speed reduction", -0.35, AttributeModifier.Operation.MULTIPLY_TOTAL);
+    private static final net.minecraft.resources.ResourceLocation WANDER_SPEED_ID = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("epca", "wander_speed_id");
+    private static final AttributeModifier WANDER_SPEED_REDUCTION = new AttributeModifier(WANDER_SPEED_ID, -0.35, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     private static final EntityDataAccessor<Boolean> DATA_IS_FAKING_DEATH = SynchedEntityData.defineId(InfestedFox.class, EntityDataSerializers.BOOLEAN);
     private int fakeDeathTimer = 30;
     private BlockPos deathPosition;
@@ -121,10 +121,10 @@ public class InfestedFox extends InfestedMob implements GeoEntity, Enemy, IHeadR
         this.entityData.set(DATA_IDLE_ANIM_TYPE, type.ordinal());
     }
 
-    private static final UUID LAYING_RANGE_ID = UUID.fromString("B7D8C1E2-3F4A-5B6C-7D8E-9F0A1B2C3D4E");
+    private static final net.minecraft.resources.ResourceLocation LAYING_RANGE_ID = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("epca", "laying_range_id");
     private static final AttributeModifier LAYING_RANGE_REDUCTION =
-            new AttributeModifier(LAYING_RANGE_ID, "Laying range reduction", -0.9,
-                    AttributeModifier.Operation.MULTIPLY_TOTAL);
+            new AttributeModifier(LAYING_RANGE_ID, -0.9,
+                    AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     private int attackCooldownTimer = 0;
 
     public InfestedFox(EntityType<? extends PathfinderMob> type, Level level) {
@@ -278,7 +278,7 @@ public class InfestedFox extends InfestedMob implements GeoEntity, Enemy, IHeadR
                         cloud.setWaitTime(0);
 
                         cloud.addEffect(new MobEffectInstance(
-                                ModEffects.PARA_CURSE.get(),
+                                ModEffects.PARA_CURSE,
                                 1200,
                                 0,
                                 false, true
@@ -352,11 +352,11 @@ this.discard();
         AttributeInstance followRange = this.getAttribute(Attributes.FOLLOW_RANGE);
         if (followRange != null) {
             if (getIdleAnimType() == IdleAnimType.LAYING) {
-                if (!followRange.hasModifier(LAYING_RANGE_REDUCTION)) {
+                if (!followRange.hasModifier(LAYING_RANGE_REDUCTION.id())) {
                     followRange.addPermanentModifier(LAYING_RANGE_REDUCTION);
                 }
             } else {
-                if (followRange.hasModifier(LAYING_RANGE_REDUCTION)) {
+                if (followRange.hasModifier(LAYING_RANGE_REDUCTION.id())) {
                     followRange.removeModifier(LAYING_RANGE_REDUCTION);
                 }
             }
@@ -526,9 +526,8 @@ this.discard();
 
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
-                                        MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData,
-                                        @Nullable CompoundTag tag) {
-        spawnGroupData = super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData, tag);
+                                        MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData) {
+        spawnGroupData = super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
 
         if (level.getBiome(this.blockPosition()).is(Tags.Biomes.IS_SNOWY)) {
             this.setVariant(Variant.SNOW);
@@ -538,18 +537,18 @@ this.discard();
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_VARIANT, InfestedFox.Variant.DEFAULT.ordinal());
-        this.entityData.define(DATA_IS_FAKING_DEATH, false);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
+        super.defineSynchedData(dataBuilder);
+        dataBuilder.define(DATA_VARIANT, InfestedFox.Variant.DEFAULT.ordinal());
+        dataBuilder.define(DATA_IS_FAKING_DEATH, false);
 
-        this.entityData.define(DATA_IS_INVULNERABLE, false);
+        dataBuilder.define(DATA_IS_INVULNERABLE, false);
 
-        this.entityData.define(DATA_IS_RUNNING, false);
-        this.entityData.define(DATA_IS_WALKING, false);
-        this.entityData.define(DATA_IS_POUNCING, false);
-        this.entityData.define(DATA_POUNCE_TARGET_ID, -1);
-        this.entityData.define(DATA_IDLE_ANIM_TYPE, IdleAnimType.IDLE.ordinal());
+        dataBuilder.define(DATA_IS_RUNNING, false);
+        dataBuilder.define(DATA_IS_WALKING, false);
+        dataBuilder.define(DATA_IS_POUNCING, false);
+        dataBuilder.define(DATA_POUNCE_TARGET_ID, -1);
+        dataBuilder.define(DATA_IDLE_ANIM_TYPE, IdleAnimType.IDLE.ordinal());
     }
 
     public boolean isRunning() {
@@ -604,9 +603,9 @@ this.discard();
     public ResourceLocation getTextureResource() {
         switch (getVariant()) {
             case SNOW:
-                return new ResourceLocation("epca", "textures/entity/infested_snow_fox.png");
+                return ResourceLocation.fromNamespaceAndPath("epca", "textures/entity/infested_snow_fox.png");
             default:
-                return new ResourceLocation("epca", "textures/entity/infested_fox.png");
+                return ResourceLocation.fromNamespaceAndPath("epca", "textures/entity/infested_fox.png");
         }
     }
 
@@ -787,9 +786,8 @@ this.discard();
         }
 
         @Override
-        protected void checkAndPerformAttack(LivingEntity target, double distance) {
-            double d0 = this.getAttackReachSqr(target);
-            if (distance <= d0 && this.isTimeToAttack() && fox.attackCooldownTimer == 0) {
+        protected void checkAndPerformAttack(LivingEntity target) {
+            if (this.canPerformAttack(target) && fox.attackCooldownTimer == 0) {
                 if (attackDelay == 0) {
                     attackDelay = 3;
                     fox.pendingAttackTarget = target;

@@ -1,7 +1,7 @@
 package org.tdddd.epca.impl.datagen.gen.lang;
 
 import net.minecraft.data.PackOutput;
-import net.minecraftforge.common.data.LanguageProvider;
+import net.neoforged.neoforge.common.data.LanguageProvider;
 import org.tdddd.epca.impl.epca;
 
 public class LangDataCN extends LanguageProvider {
@@ -18,24 +18,11 @@ public class LangDataCN extends LanguageProvider {
         add("gamerule.epca_hardnessConversionBlock.description", "当模组方块没有转化配置映射时，是否允许根据硬度将其转化为虫染残渣、类岩、类板等方块");
 
         add("tooltip.epca.max_damage_type", "最大受击倍率伤害类型: %s (\u00d7%s)");
-        add("tooltip.epca.min_kill_count", "至少击杀数: %d");
         add("tooltip.epca.broken_adaptation_time", "破适应性剩余: %.1f秒");
         add("tooltip.epca.adaptation_level", "适应性等级: %d/%d");
-        add("tooltip.epca.attack_count", "受击次数: %d/%d");
-        add("tooltip.epca.block_count", "格挡次数: %d/%d");
-        add("tooltip.epca.player_attack_count", "攻击次数: %d/%d");
-        add("tooltip.epca.module_description", "模块信息：");
-        add("tooltip.epca.defense", "防御：%s");
-        add("tooltip.epca.attack", "攻击：%s");
-        add("tooltip.epca.biomass", "消耗：%s");
-        add("tooltip.epca.negative", "负面：%s");
-        add("tooltip.epca.item_proficiency", "熟练度: %d/%d [伤害 +%s%%]");
 
         add("config.jade.plugin_epca.damage_adaptation_info", "伤害适应性信息");
         add("config.jade.plugin_epca.kill_count_info", "击杀计数信息");
-        add("config.jade.plugin_epca.unknown_health", "未知生命");
-
-        add("jade.epca.unknown_health", "未知");
 
         add("advancements.epca.root.description", "冒险者踏入这个世界的第一刻起，外神便降下诅咒...");
         add("advancements.epca.root.title", "起始...");
@@ -47,16 +34,13 @@ public class LangDataCN extends LanguageProvider {
         add("biome.epca.parasite_biome", "寄生体生物群系");
         add("generator.epca.cursed_world", "被诅咒的世界");
 
-        add("item.epca.category.spawn_eggs", "\u00a7l刷怪蛋");
-        add("item.epca.category.materials_gear", "\u00a7l材料与装备");
-        add("item.epca.category.blocks", "\u00a7l方块");
         add("item.epca.category_onesent", "种阶：初探");
         add("item.epca.category_poverty", "种阶：粗制");
         add("item.epca.category_infested", "种阶：虫染");
         add("item.epca.category_reshape", "种阶：重塑");
         add("item.epca.category_link", "种阶：连结");
 
-        add("epca.soul_fire_purification.recipes", "灵魂火净化配方（类型 eej:soul_fire_purification）");
+        add("epca.soul_fire_purification.recipes", "灵魂火净化配方");
 
         add("epca.tab.parent.main_tab", "寄生体图鉴");
         add("epca.tab.child.onesent", "初探种");
@@ -126,7 +110,6 @@ public class LangDataCN extends LanguageProvider {
         add("entity.epca.infested_spider_web_blood_projectile", "虫染流血蜘蛛网团");
         add("entity.epca.infested_cave_spider_web_projectile", "虫染洞穴蜘蛛网团");
         add("entity.epca.infested_bat", "虫染蝙蝠");
-
         add("entity.epca.infested_spider", "虫染蜘蛛");
         add("entity.epca.walking_spider_head", "虫染蜘蛛头颅");
 
@@ -160,11 +143,10 @@ public class LangDataCN extends LanguageProvider {
 
         add("epca.option.gib_limit", "生物碎块数量");
         add("epca.option.gib_limit.max", "最大（无限）");
-        add("epca.option.gib_multiplier", "碎块倍率（调试）");
+        add("epca.option.gib_multiplier", "碎块倍率");
 
         add("effect.epca.infested_omen", "虫染不详之兆");
         add("epca.raid.bar", "虫染袭击 - 第 %s/%s 波");
-        add("epca.raid.started", "虫染袭击开始了！");
 
         add("item.epca.wooden_spear", "木矛");
         add("item.epca.stone_spear", "石矛");
@@ -480,43 +462,6 @@ public class LangDataCN extends LanguageProvider {
         add("commands.epca.likebiome.none", "无");
         add("commands.epca.common.yes", "是");
         add("commands.epca.common.no", "否");
-        add("epca.organ_gui.error.organ_only", "这个槽位只能放入「器官部位」标签的物品");
-        add("epca.organ_gui.error.torso_inner_requires_beckon", "7×7×7 格内需要任意召唤柱才能修改躯干内部槽");
-        add("epca.organ_gui.error.head_inner_requires_stage_ii", "7×7×7 格内需要二阶召唤柱才能修改头部内部槽");
-        add("epca.organ_gui.error.inner_requires_beckon", "需要召唤柱才能修改该内部槽");
-        add("epca.organ_gui.error.not_leader", "只有领巢者才能打开器官界面");
-        add("epca.organ_gui.unlock.success", "%s 槽已解锁（-%s 生物质，剩余 %s）");
-        add("epca.organ_gui.unlock.error.no_data", "数据不可用");
-        add("epca.organ_gui.unlock.error.slot_missing", "槽位不存在");
-        add("epca.organ_gui.unlock.error.already_unlocked", "%s 槽位本来就已解锁");
-        add("epca.organ_gui.unlock.error.unlocked", "该槽位已解锁");
-        add("epca.organ_gui.unlock.error.not_enough_biomass", "生物质点数不足（需要 %s，当前 %s）");
-        add("epca.organ_gui.unlock.error.failed", "解锁失败");
-        add("epca.organ_gui.model.shown", "内器官模型：显示");
-        add("epca.organ_gui.model.hidden", "内器官模型：隐藏");
-        add("epca.species.infested", "虫染种");
-        add("epca.species.onesent", "初探种");
-        add("epca.species.poverty", "粗制种");
-        add("epca.species.reshape", "重塑种");
-        add("epca.organ_species.infested", "虫染");
-        add("epca.organ_species.onesent", "初探");
-        add("epca.organ_species.poverty", "粗制");
-        add("epca.organ_species.reshape", "重塑");
-        add("epca.organ_species.link", "连结");
-        add("epca.organ_species.other", "未分类");
-        add("epca.species.message.changed", "特化种阶：%s");
-        add("epca.species.evolve.progress", "进化进度：%s/%s 击杀");
-        add("epca.species.evolve.not_enough_biomass", "生物质不足：进化为重塑种需要 %s，当前 %s");
-        add("epca.species.evolve.complete", "进化完成：重塑种（消耗 %s 生物质）");
-        add("epca.species.convert.only_onesent", "只有初探种可以使用裂兽转化");
-        add("epca.species.convert.no_target", "准星没有指向裂兽");
-        add("epca.species.convert.not_enough_biomass", "生物质不足：转化裂兽需要 %s，当前 %s");
-        add("epca.species.convert.node_limit", "该区块的虫巢节点已达上限");
-        add("epca.species.convert.success", "裂兽 → 虫巢节点（消耗 %s 生物质）");
-        add("epca.species.buff.only_reshape", "只有重塑种可以使用该增益");
-        add("epca.species.buff.not_enough_biomass", "生物质不足：该增益需要 %s，当前 %s");
-        add("epca.species.buff.success", "重塑增益：力量 I / 迅捷 I / 饱和 I（消耗 %s 生物质）");
-        add("epca.jade.last_damage_type", "上次伤害类型：%s（适应等级 %s/%s）");
         add("epca.beckon.need_biomass", "需 %s 生物质点数");
         add("epca.beckon.core_placed", "已放置召唤柱核心");
         add("epca.biomass.gained", "获得 %s 生物质点数");
@@ -531,8 +476,6 @@ public class LangDataCN extends LanguageProvider {
         add("epca.altar.total_points", "总点数：%s");
         add("epca.altar.status", "状态：%s");
         add("epca.altar.reason", "原因：%s");
-
-
 
         add("epca.stage.-2", "世界结界完好无损");
         add("epca.stage.-1", "世界结界完好无损");
@@ -560,158 +503,6 @@ public class LangDataCN extends LanguageProvider {
         add("epca.difficulty.legendary", "§5传说");
 
         add("key.category.epca", "终末-归寄万物");
-        add("key.epca.switch_state", "切换领巢者伪装状态");
-        add("key.epca.follow", "寄生虫跟随");
-        add("key.epca.follow_cancel", "取消寄生体跟随");
-        add("key.categories.epca", "终末-归寄万物");
-        add("key.epca.open_organs", "打开领巢者器官界面");
-        add("key.epca.open_hive_command", "打开寄生体指挥菜单");
-        add("key.epca.hive_add_route_point", "添加路线节点（准星位置）");
-        add("key.epca.hive_finish_route", "结束编辑并下达路线（给选中寄生体）");
-        add("key.epca.hive_rts_toggle", "进入 / 退出 RTS 领巢者视角");
-        add("key.epca.hive_rts_move_mode", "RTS：切换移动后行为（待机 / 游荡）");
-
-        add("epca.hive_rts.hud.title", "RTS 领巢者视角");
-        add("epca.hive_rts.hud.selected", "已选中 %s 只寄生体");
-        add("epca.hive_rts.hud.mode", "移动后：%s");
-        add("epca.hive_rts.hud.mode_hold", "待机");
-        add("epca.hive_rts.hud.mode_wander", "游荡（8 格）");
-        add("epca.hive_rts.hud.camera", "镜头：距离 %s 格 · 俯角 %s°");
-        add("epca.hive_rts.hud.help1", "左键：移动 / 攻击目标 / 拖拽框选　右键拖拽：旋转　滚轮：缩放　WASD：平移（Q/E 升降）");
-        add("epca.hive_rts.hud.help2", "Shift+左键：这次用「游荡」；Shift+框选：追加选择；中键：清空选择");
-        add("epca.hive_rts.hud.help3", "按住巡逻键 + 左键：在点击处追加路线节点　ESC：退出 RTS");
-        add("epca.hive_rts.msg.only_leader", "只有领巢者才能进入 RTS 视角");
-
-        add("epca.hive_command_gui.title_routes", "寄生体指挥 · 巡逻路线");
-        add("epca.hive_command_gui.route.points", "节点：%s / %s");
-        add("epca.hive_command_gui.route.empty_points", "这条路线还没有节点");
-        add("epca.hive_command_gui.hint.routes", "左键点列表切换编辑中的路线。RTS 视角里：按住巡逻键 + 左键可直接在点击处加点；框选寄生体后用左键下达移动/攻击。");
-        add("epca.hive_command.msg.rts_select_empty", "没有选中任何寄生体");
-        add("epca.hive_command.msg.rts_select_partial", "已选中 %s 只（%s 只太远或不是寄生体，已忽略）");
-        add("epca.hive_command.msg.rts_moved", "已下令前往 %s, %s, %s（到达后原地待机）");
-        add("epca.hive_command.msg.rts_moved_wander", "已下令前往 %s, %s, %s（到达后游荡）");
-        add("epca.hive_command.msg.rts_attack", "已下令攻击 %s");
-
-        add("epca.hive_command_gui.title", "寄生体指挥");
-        add("epca.hive_command_gui.nearby", "附近寄生体");
-        add("epca.hive_command_gui.selected_count", "已选 %s 只");
-        add("epca.hive_command_gui.select_crosshair", "准星选择");
-        add("epca.hive_command_gui.clear_selection", "清空选择");
-        add("epca.hive_command_gui.mode", "模式");
-        add("epca.hive_command_gui.mode.follow", "跟随");
-        add("epca.hive_command_gui.mode.guard", "看守");
-        add("epca.hive_command_gui.mode.patrol", "巡逻");
-        add("epca.hive_command_gui.target", "攻击目标");
-        add("epca.hive_command_gui.target_crosshair", "准星选目标");
-        add("epca.hive_command_gui.target_clear", "清除目标");
-        add("epca.hive_command_gui.routes", "路线库（%s 条）");
-        add("epca.hive_command_gui.route.row", "%s%s · %s 点 · %s 只%s");
-        add("epca.hive_command_gui.route.closed_tag", " · 闭环");
-        add("epca.hive_command_gui.route.default_name", "路线 #%s");
-        add("epca.hive_command_gui.route.empty", "还没有路线：点「新建路线」或直接用快捷键加点");
-        add("epca.hive_command_gui.route.scroll", "滚轮翻页");
-        add("epca.hive_command_gui.route.none_selected", "没有编辑中的路线");
-        add("epca.hive_command_gui.route.editing", "编辑中：%s");
-        add("epca.hive_command_gui.route", "节点：%s");
-        add("epca.hive_command_gui.route.add", "添加当前点");
-        add("epca.hive_command_gui.route.remove", "删除末点");
-        add("epca.hive_command_gui.route.clear", "清空路线");
-        add("epca.hive_command_gui.route.new", "新建路线");
-        add("epca.hive_command_gui.route.rename", "重命名");
-        add("epca.hive_command_gui.route.delete", "删除路线");
-        add("epca.hive_command_gui.route.limit", "路线数量已达上限（%s 条）");
-        add("epca.hive_command_gui.route.created", "已新建路线");
-        add("epca.hive_command_gui.route.renamed", "路线已重命名");
-        add("epca.hive_command_gui.route.deleted", "路线已删除");
-        add("epca.hive_command_gui.route.too_close", "与上一点太近（%s 格），走远一点再加");
-        add("epca.hive_command_gui.route.point_full", "节点已达上限（%s）");
-        add("epca.hive_command_gui.route.more", "… 还有 %s 个节点");
-        add("epca.hive_command_gui.route.closed_on", "首尾相连：开");
-        add("epca.hive_command_gui.route.closed_off", "首尾相连：关");
-        add("epca.hive_command_gui.rename.title", "重命名路线");
-        add("epca.hive_command_gui.rename.confirm", "确定");
-        add("epca.hive_command_gui.rename.cancel", "取消");
-        add("epca.hive_command_gui.apply", "下达指令");
-        add("epca.hive_command_gui.cancel", "取消指挥");
-        add("epca.hive_command_gui.none", "无");
-        add("epca.hive_command_gui.hint", "先选中寄生体。巡逻需至少 2 个节点；用快捷键可在准星处连续加点（边走边按），菜单里的「添加当前点」用的是打开菜单那一刻的准星。超过 2 个且首尾相连时循环，否则来回。");
-        add("epca.hive_command_gui.hint.route_short", "这条路线至少需要 2 个节点才能巡逻");
-        add("epca.hive_command_gui.hint.route_missing", "巡逻需要先选中一条路线");
-        add("epca.hive_command.msg.only_leader", "只有领巢者才能指挥寄生体");
-        add("epca.hive_command.msg.select_first", "请先选择寄生体");
-        add("epca.hive_command.msg.selection_full", "选中的寄生体太多了");
-        add("epca.hive_command.msg.route_too_short", "巡逻至少需要两个路线节点");
-        add("epca.hive_command.msg.route_missing", "没有可用的路线");
-        add("epca.hive_command.msg.route_wrong_dimension", "这条路线在别的维度，不能在这里加点");
-        add("epca.hive_command.msg.route_full", "路线数量已达上限（%s 条）");
-        add("epca.hive_command.msg.route_last_kept", "至少要保留一条路线（用「清空路线」清节点）");
-        add("epca.hive_command.msg.route_created", "已新建路线并设为编辑中");
-        add("epca.hive_command.msg.route_renamed", "路线已重命名为：%s");
-        add("epca.hive_command.msg.route_deleted", "路线已删除");
-        add("epca.hive_command.msg.route_point_added", "已添加节点 %s（%s, %s, %s）");
-        add("epca.hive_command.msg.route_point_too_close", "与上一点太近（%.1f 格）");
-        add("epca.hive_command.msg.route_point_full", "节点已达上限（%s）");
-        add("epca.hive_command.msg.route_point_removed", "已删除末点，剩余 %s 个");
-        add("epca.hive_command.msg.route_cleared", "已清空这条路线的节点");
-        add("epca.hive_command.msg.route_closed_loop", "已首尾相连（闭环）");
-        add("epca.hive_command.msg.route_closed_on", "路线：首尾相连（循环巡逻）");
-        add("epca.hive_command.msg.route_closed_off", "路线：不闭合（来回巡逻）");
-        add("epca.hive_command.msg.applied", "指令已下达");
-        add("epca.hive_command.msg.applied_patrol", "已把这条路线下达给选中的寄生体（巡逻）");
-        add("epca.hive_command.msg.too_far", "距离太远了");
-        add("epca.hive_command.msg.invalid_target", "这个目标不能攻击");
-        add("epca.hive_command.msg.nothing_applied", "选中的寄生体都不在了");
-
-        add("key.epca.organ_teleport", "器官瞬移（末影珍珠）");
-
-        add("key.epca.decompose_parasite", "分解寄生体（准星指向寄生体）");
-        add("key.epca.toggle_organ_model", "显示/隐藏内器官模型");
-        add("key.epca.species_convert_ripper", "初探种：裂兽 → 虫巢节点（15 生物质）");
-        add("key.epca.species_reshape_buff", "重塑种：力量/迅捷/饱和增益（3 生物质）");
-        add("tag.epca.organ_part", "器官部位");
-
-        add("epca.organ_gui.title", "领巢者器官");
-
-        add("epca.organ_gui.biomass", "生物质：%s");
-
-        add("epca.organ_gui.hint.drag", "拖动左键旋转模型");
-        add("epca.organ_gui.hint.quick_move", "Shift 点击快速移动");
-        add("epca.organ_gui.hint.transfer", "背包与槽位可互相搬运");
-        add("epca.organ_gui.hint.close", "ESC 关闭");
-        add("epca.organ_gui.hint.separator", "　·　");
-
-        add("epca.organ_gui.waiting_data", "等待服务端槽位数据…");
-        add("epca.organ_gui.model.none", "（无玩家模型）");
-
-        add("epca.organ_gui.inventory", "背包");
-        add("epca.organ_gui.hotbar", "快捷栏");
-
-        add("epca.organ_gui.group.head", "头部");
-        add("epca.organ_gui.group.torso", "躯干");
-        add("epca.organ_gui.group.left_arm", "左臂");
-        add("epca.organ_gui.group.right_arm", "右臂");
-        add("epca.organ_gui.group.left_leg", "左腿");
-        add("epca.organ_gui.group.right_leg", "右腿");
-        add("epca.organ_gui.group.torso_inner", "躯干内部");
-        add("epca.organ_gui.group.head_inner", "头部内部");
-
-        add("epca.organ_gui.attribute.health.name", "最大生命值");
-        add("epca.organ_gui.attribute.armor.name", "护甲值");
-        add("epca.organ_gui.attribute.armor_toughness.name", "盔甲韧性");
-        add("epca.organ_gui.attribute.attack_damage.name", "基础攻击伤害");
-        add("epca.organ_gui.attribute.knockback_resistance.name", "基础击退抗性");
-        add("epca.organ_gui.attribute.movement_speed.name", "移动速度");
-        add("epca.organ_gui.attribute.swim_speed.name", "游泳速度");
-        add("epca.organ_gui.attribute.attack_range.name", "基础攻击距离");
-        add("epca.organ_gui.attribute.block_reach.name", "基础方块触及距离");
-        add("epca.organ_gui.source.purple", "紫色槽增幅");
-        add("epca.organ_gui.source.torso_inner", "躯干内部增幅");
-        add("epca.organ_gui.source.head_inner", "头部内部增幅");
-        add("epca.organ_gui.source.limb_inner", "四肢内部增幅");
-        add("epca.organ_gui.readout.species_adaptation", "重塑种适应");
-        add("epca.organ_gui.readout.species_adaptation_total", "%d/%d 伤害类型");
-        add("epca.organ_gui.readout.species_adaptation_none", "未激活（仅重塑种）");
-        add("epca.organ_gui.readout.percent", "%");
 
         add("epca.note.title", "虫咒笔记");
         add("epca.note.detail.missing", "材料不足，无法解锁详细数据：需要 %s");
@@ -721,6 +512,6 @@ public class LangDataCN extends LanguageProvider {
         add("epca.message.beckon_spawn_blocked", "当前配置阻止召唤柱生成（已禁用、维度/区块数量上限或仅可在地表生成）。");
 
         add("epca.content.onesent",
-                "§l§0初探种§r\n$[page]$\n§0诅虫\n${img:epca:textures/gui/note_pic/curbug0.png,64}$\n§0上图中是一只诅虫。");
+                "§l§0初探种§r\n$[page]$\n§0诅虫\n§0“这些看似无害的黑色肉团蕴藏着巨大的隐患，它们会从那些不受保护的地方钻入，蚕食微生物，将诅咒散播到大地各处...直到，它们聚成灭世潮水。”");
     }
 }

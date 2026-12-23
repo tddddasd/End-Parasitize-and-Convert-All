@@ -2,9 +2,9 @@ package org.tdddd.epca.impl.fluid;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.minecraftforge.common.SoundActions;
-import net.minecraftforge.fluids.FluidType;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.common.SoundActions;
+import net.neoforged.neoforge.fluids.FluidType;
 
 import java.util.function.Consumer;
 
@@ -31,9 +31,9 @@ public class AcidSolutionType extends FluidType {
         consumer.accept(new IClientFluidTypeExtensions() {
 
             private static final ResourceLocation STILL_TEXTURE =
-                    new ResourceLocation("epca", "block/acid");
+                    ResourceLocation.fromNamespaceAndPath("epca", "block/acid");
             private static final ResourceLocation FLOWING_TEXTURE =
-                    new ResourceLocation("epca", "block/acid_move");
+                    ResourceLocation.fromNamespaceAndPath("epca", "block/acid_move");
 
             private static final int TINT_COLOR = 0xFFFFFFFF;
 

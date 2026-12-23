@@ -4,7 +4,7 @@ import com.mojang.blaze3d.shaders.Uniform;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.client.event.RegisterShadersEvent;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.events.ArayaConstants;
 
@@ -12,7 +12,7 @@ import java.io.IOException;
 
 public final class ArayaSlashShaders {
 
-    public static final ResourceLocation SHADER_ID = new ResourceLocation(epca.MODID, "araya_slash");
+    public static final ResourceLocation SHADER_ID = ResourceLocation.fromNamespaceAndPath(epca.MODID, "araya_slash");
 
     public static ShaderInstance shader;
 
@@ -33,7 +33,7 @@ public final class ArayaSlashShaders {
         try {
             event.registerShader(
                     new ShaderInstance(event.getResourceProvider(), SHADER_ID,
-                            DefaultVertexFormat.POSITION_COLOR_TEX),
+                            DefaultVertexFormat.POSITION_TEX_COLOR),
                     registered -> {
                         shader = registered;
                         uGlowStrength = registered.getUniform("GlowStrength");

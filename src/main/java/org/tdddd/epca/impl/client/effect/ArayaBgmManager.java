@@ -1,5 +1,7 @@
 package org.tdddd.epca.impl.client.effect;
 
+import net.minecraft.resources.ResourceLocation;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.world.phys.Vec3;
@@ -86,7 +88,7 @@ public final class ArayaBgmManager {
         try {
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft != null) {
-                net.minecraft.resources.ResourceLocation asset = new net.minecraft.resources.ResourceLocation(
+                net.minecraft.resources.ResourceLocation asset = ResourceLocation.fromNamespaceAndPath(
                         ArayaBgm.ID.getNamespace(), "sounds/" + ArayaBgm.ID.getPath() + ".ogg");
                 Optional<Resource> resource = minecraft.getResourceManager().getResource(asset);
                 present = resource.isPresent();

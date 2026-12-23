@@ -27,6 +27,11 @@ import org.tdddd.epca.impl.overworld.registry.ModEffects;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 
 public class InfestedResidue extends FallingBlock implements InfestedBlockInterface {
+    public static final com.mojang.serialization.MapCodec<InfestedResidue> CODEC = com.mojang.serialization.MapCodec.unit(InfestedResidue::new);
+
+    @Override
+    protected com.mojang.serialization.MapCodec<InfestedResidue> codec() { return CODEC; }
+
     public static final IntegerProperty LAYERS = IntegerProperty.create("layers", 1, 8);
 
     public InfestedResidue() {
@@ -61,11 +66,10 @@ public class InfestedResidue extends FallingBlock implements InfestedBlockInterf
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
-                                 InteractionHand hand, BlockHitResult hit) {
+    public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
 
-        ItemStack held = player.getItemInHand(hand);
+        ItemStack held = player.getMainHandItem();
         if (held.getItem() == this.asItem()) {
             if (state.getValue(LAYERS) == 8) {
                 BlockPos abovePos = pos.above();
@@ -86,8 +90,8 @@ public class InfestedResidue extends FallingBlock implements InfestedBlockInterf
     @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         if (!level.isClientSide && entity instanceof LivingEntity living) {
-            if (!living.hasEffect(ModEffects.PARA_CURSE.get())) {
-                living.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 1200, 0, false, true, true));
+            if (!living.hasEffect(ModEffects.PARA_CURSE)) {
+                living.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 1200, 0, false, true, true));
             }
         }
         super.entityInside(state, level, pos, entity);

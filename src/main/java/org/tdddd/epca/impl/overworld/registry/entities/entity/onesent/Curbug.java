@@ -24,7 +24,11 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
-import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.entity.ai.control.MoveControl;
+import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Boat;
@@ -51,15 +55,14 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.GoToBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PlaceBeckonCoreGoal;
 import org.tdddd.epca.impl.utils.EntityHealthUtils;
 import org.tdddd.epca.impl.utils.entity.EntityBreakUtils;
-import org.tdddd.epca.impl.utils.entity.EntityMovementUtils;
 import org.tdddd.yawning_neko_api.data.DamageAdaptation;
 import org.tdddd.yawning_neko_api.data.DamageAdaptationConfig;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
@@ -80,8 +83,9 @@ public class Curbug extends PathfinderMob implements IAutoRenderableEntity, IHea
     private int hideSearchCooldown = 0;
 
     public ResourceLocation model, texture, animation;
-    protected static final RawAnimation ANIM_IDLE = RawAnimation.begin().thenLoop("idle");
-    protected static final RawAnimation ANIM_WALK = RawAnimation.begin().thenLoop("walk");
+    private static final RawAnimation ANIM_SWIM = RawAnimation.begin().thenLoop("animation.curbug.swim");
+    protected static final RawAnimation ANIM_IDLE = RawAnimation.begin().thenLoop("animation.curbug.idle");
+    protected static final RawAnimation ANIM_WALK = RawAnimation.begin().thenLoop("animation.curbug.walk");
     protected static final RawAnimation ANIM_RUN  = RawAnimation.begin().thenLoop("run");
     protected static final RawAnimation ANIM_DIE  = RawAnimation.begin().thenPlay("die");
 
@@ -104,7 +108,6 @@ public class Curbug extends PathfinderMob implements IAutoRenderableEntity, IHea
     protected int fakeDeathDuration = 30;
     protected float fakeDeathHealth = 0.02F;
 
-    protected final EntityMovementUtils.FloatingState floatingState = new EntityMovementUtils.FloatingState();
 
     protected int breakCooldown = 0;
     protected int jumpCooldown = 0;
@@ -118,14 +121,52 @@ public class Curbug extends PathfinderMob implements IAutoRenderableEntity, IHea
 
         EpcaEntityManager.track(this);
         this.ambientSoundTime = this.random.nextInt(minAmbientSoundDelay, maxAmbientSoundDelay);
-        this.setMaxUpStep(0.5F);
-        this.setMaxUpStep(0.5F);
+        this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(0.5F);
+        this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(0.5F);
 
         this.xpReward = 2;
         if (!level.isClientSide) {
             this.growTimer = this.random.nextInt(1200) + 1200;
         }
-        this.navigation = new GroundPathNavigation(this, level);
+        this.setPathfindingMalus(PathType.WATER, 0.0F);
+        this.moveControl = new CurbugMoveControl(this);
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        return new AmphibiousPathNavigation(this, level);
+    }
+
+    private static final class CurbugMoveControl extends MoveControl {
+        CurbugMoveControl(Curbug mob) { super(mob); }
+
+        @Override
+        public void tick() {
+            if (!mob.isInWater()) {
+                super.tick();
+                return;
+            }
+            if (operation != Operation.MOVE_TO || mob.getNavigation().isDone()) {
+                mob.setSpeed(0.0F);
+                mob.setZza(0.0F);
+                return;
+            }
+            Vec3 offset = new Vec3(wantedX, wantedY, wantedZ).subtract(mob.position());
+            double distance = offset.length();
+            if (distance < 1.0E-5D) {
+                mob.setSpeed(0.0F);
+                return;
+            }
+            float speed = (float) (speedModifier * mob.getAttributeValue(Attributes.MOVEMENT_SPEED));
+            double horizontal = offset.horizontalDistance();
+            if (horizontal > 1.0E-5D) {
+                float heading = (float) Math.toDegrees(Mth.atan2(offset.z, offset.x)) - 90.0F;
+                mob.setYRot(rotlerp(mob.getYRot(), heading, 85.0F));
+                mob.yBodyRot = mob.getYRot();
+            }
+            mob.setSpeed(Mth.lerp(0.25F, mob.getSpeed(), (float) (speed * horizontal / distance)));
+            mob.setDeltaMovement(mob.getDeltaMovement().add(0.0D, 0.1D * speed * offset.y / distance, 0.0D));
+        }
     }
 
     public static AttributeSupplier setAttributes() {
@@ -142,10 +183,21 @@ public class Curbug extends PathfinderMob implements IAutoRenderableEntity, IHea
         epcaRegisterGoals();
         this.goalSelector.addGoal(3, new BreakLightSourceGoal(this));
         this.goalSelector.addGoal(0, new FleeFromTargetersGoal(this, 16.0F, 1.2D, 1.4D));
-        this.goalSelector.addGoal(3, new FloatGoal(this));
+        this.goalSelector.addGoal(4, new RandomSwimmingGoal(this, 1.0D, 10) {
+            @Override
+            public boolean canUse() {
+                return Curbug.this.isInWater() && !Curbug.this.isFakingDeath() && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return Curbug.this.isInWater() && super.canContinueToUse();
+            }
+        });
         this.goalSelector.addGoal(1, new AvoidEntityGoal<Player>(this, Player.class, 7.0F, 1.0D, 1.2D) {
             @Override
             public boolean canUse() {
+                if (this.mob.isInWater()) return super.canUse();
                 Player nearestPlayer = this.mob.level().getNearestPlayer(this.mob, this.maxDist);
                 if (nearestPlayer != null) { this.toAvoid = nearestPlayer; return true; }
                 return false;
@@ -158,12 +210,12 @@ public class Curbug extends PathfinderMob implements IAutoRenderableEntity, IHea
         this.goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 1.0D, 0.008F) {
             @Override
             public boolean canUse() {
-                if (Curbug.this.isHiding) return false;
+                if (Curbug.this.isHiding || Curbug.this.isInWater()) return false;
                 return super.canUse();
             }
             @Override
             public boolean canContinueToUse() {
-                if (Curbug.this.isHiding) return false;
+                if (Curbug.this.isHiding || Curbug.this.isInWater()) return false;
                 return super.canContinueToUse();
             }
         });
@@ -172,7 +224,10 @@ public class Curbug extends PathfinderMob implements IAutoRenderableEntity, IHea
     }
 
     protected void epcaRegisterGoals() {
-        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(0, new FloatGoal(this) {
+            @Override
+            public boolean canUse() { return !Curbug.this.isInWater() && super.canUse(); }
+        });
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
     }
@@ -224,7 +279,6 @@ public class Curbug extends PathfinderMob implements IAutoRenderableEntity, IHea
 
             breakCooldown = EntityBreakUtils.tryBreakLightSources(this, breakCooldown);
 
-            EntityMovementUtils.updateWaterFloating(this, floatingState);
         }
 
         if (isFakingDeath()) {
@@ -315,12 +369,12 @@ public class Curbug extends PathfinderMob implements IAutoRenderableEntity, IHea
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_IS_RUNNING, false);
-        this.entityData.define(DATA_IS_WALKING, false);
-        this.entityData.define(DATA_IS_FAKING_DEATH, false);
-        this.entityData.define(DATA_IS_INVULNERABLE, false);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
+        super.defineSynchedData(dataBuilder);
+        dataBuilder.define(DATA_IS_RUNNING, false);
+        dataBuilder.define(DATA_IS_WALKING, false);
+        dataBuilder.define(DATA_IS_FAKING_DEATH, false);
+        dataBuilder.define(DATA_IS_INVULNERABLE, false);
     }
 
     public boolean isRunning() { return this.entityData.get(DATA_IS_RUNNING); }
@@ -436,7 +490,9 @@ public class Curbug extends PathfinderMob implements IAutoRenderableEntity, IHea
     @Override
     public void travel(Vec3 travelVector) {
         if (this.isEffectiveAi() && this.isInWater()) {
-            EntityMovementUtils.applyWaterTravel(this, travelVector);
+            moveRelative(0.08F, travelVector);
+            move(MoverType.SELF, getDeltaMovement());
+            setDeltaMovement(getDeltaMovement().scale(0.9D));
         } else {
             super.travel(travelVector);
         }
@@ -562,9 +618,9 @@ public class Curbug extends PathfinderMob implements IAutoRenderableEntity, IHea
     }
 
     private void applyParaCurseEffect(LivingEntity target) {
-        MobEffectInstance current = target.getEffect(ModEffects.PARA_CURSE.get());
+        MobEffectInstance current = target.getEffect(ModEffects.PARA_CURSE);
         int newAmplifier = current != null ? Math.min(current.getAmplifier() + 1, 2) : 0;
-        target.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 400, newAmplifier, false, true, true));
+        target.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 400, newAmplifier, false, true, true));
     }
 
     private void growIntoFins() {
@@ -609,7 +665,7 @@ public class Curbug extends PathfinderMob implements IAutoRenderableEntity, IHea
 
     private PlayState spawnPredicate(AnimationState<Curbug> event) {
         if (this.spawnAnimationTimer > 0) {
-            event.getController().setAnimation(RawAnimation.begin().thenPlay("spawn"));
+            event.getController().setAnimation(RawAnimation.begin().thenPlay("animation.curbug.spawn"));
             return PlayState.CONTINUE;
         }
         return PlayState.STOP;
@@ -617,7 +673,10 @@ public class Curbug extends PathfinderMob implements IAutoRenderableEntity, IHea
 
     private PlayState predicate(AnimationState<Curbug> event) {
         if (this.spawnAnimationTimer > 0) return PlayState.STOP;
-        event.getController().setAnimation(RawAnimation.begin().thenLoop(isMoving() ? "walk" : "idle"));
+        boolean swimming = isInWater() && !isFakingDeath() && !isPassenger()
+                && (getDeltaMovement().lengthSqr() > 1.0E-6D || event.isMoving()
+                    || Math.abs(getY() - yo) > 0.001D);
+        event.getController().setAnimation(swimming ? ANIM_SWIM : isMoving() ? ANIM_WALK : ANIM_IDLE);
         return PlayState.CONTINUE;
     }
 

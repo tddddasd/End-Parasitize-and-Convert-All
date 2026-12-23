@@ -3,7 +3,7 @@ package org.tdddd.epca.impl.overworld.registry.entities.ai.pathing;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.NodeEvaluator;
 import net.minecraft.world.level.pathfinder.PathFinder;
 
@@ -45,7 +45,7 @@ public class ParasiteGroundNavigation extends GroundPathNavigation {
     }
 
     @Override
-    public boolean canCutCorner(BlockPathTypes pathType) {
+    public boolean canCutCorner(PathType pathType) {
 
         return true;
     }

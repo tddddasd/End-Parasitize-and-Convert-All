@@ -31,16 +31,35 @@ public class CustomTab extends CreativeModeTab {
         renderedEntries = new HashMap<>();
     };
 
+    private Collection<ItemStack> renderedItems = List.of();
+    private Collection<ItemStack> searchableItems = List.of();
+
+    @Override
+    public Collection<ItemStack> getDisplayItems() { return renderedItems; }
+
+    @Override
+    public boolean hasAnyItems() {
+        return renderedItems.stream().anyMatch(stack -> !stack.isEmpty());
+    }
+
+    @Override
+    public Collection<ItemStack> getSearchTabDisplayItems() { return searchableItems; }
+
+    @Override
+    public boolean contains(ItemStack stack) {
+        return searchableItems.stream().anyMatch(item -> ItemStack.isSameItemSameComponents(item, stack));
+    }
+
     @Override
     public void buildContents(ItemDisplayParameters parameters) {
         List<ItemStack> items = new ArrayList<>(entries.size());
-        displayItemsSearchTab = new HashSet<>(entries.size());
+        renderedEntries.clear();
+        searchableItems = new HashSet<>(entries.size());
         for (ITabEntry entry : entries) {
             entry.addItems(items, parameters, i -> renderedEntries.put(i, entry));
-            displayItemsSearchTab.addAll(entry.getItemsToAddToSearch(parameters));
+            searchableItems.addAll(entry.getItemsToAddToSearch(parameters));
         };
-        displayItems = items;
-        rebuildSearchTree();
+        renderedItems = items;
     };
 
     public static class Builder extends CreativeModeTab.Builder {

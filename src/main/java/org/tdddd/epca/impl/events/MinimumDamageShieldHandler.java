@@ -1,13 +1,13 @@
 package org.tdddd.epca.impl.events;
 
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.utils.ShieldProtectionHelper;
 import org.tdddd.yawning_neko_api.events.MinimumDamageEvent;
 
-@Mod.EventBusSubscriber(modid = epca.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID, bus = net.neoforged.fml.common.EventBusSubscriber.Bus.GAME)
 public final class MinimumDamageShieldHandler {
 
     private MinimumDamageShieldHandler() { }

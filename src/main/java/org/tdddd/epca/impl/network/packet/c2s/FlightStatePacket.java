@@ -1,15 +1,26 @@
 package org.tdddd.epca.impl.network.packet.c2s;
 
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.tdddd.epca.impl.overworld.registry.items.item.WingChestManager;
 
 import java.util.UUID;
 import java.util.function.Supplier;
 
-public class FlightStatePacket {
+public class FlightStatePacket implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<FlightStatePacket> TYPE = new CustomPacketPayload.Type<>(
+            ResourceLocation.fromNamespaceAndPath("epca", "flight_state_packet"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, FlightStatePacket> CODEC =
+            StreamCodec.ofMember(FlightStatePacket::toBytes, FlightStatePacket::new);
+
+    @Override
+    public CustomPacketPayload.Type<?> type() { return TYPE; }
+
     private final boolean flying;
     private final UUID playerId;
 
@@ -18,21 +29,21 @@ public class FlightStatePacket {
         this.flying = flying;
     }
 
-    public FlightStatePacket(FriendlyByteBuf buf) {
+    public FlightStatePacket(RegistryFriendlyByteBuf buf) {
         this.playerId = buf.readUUID();
         this.flying = buf.readBoolean();
     }
 
-    public void toBytes(FriendlyByteBuf buf) {
+    public void toBytes(RegistryFriendlyByteBuf buf) {
         buf.writeUUID(playerId);
         buf.writeBoolean(flying);
     }
 
-    public void handle(Supplier<NetworkEvent.Context> supplier) {
-        NetworkEvent.Context ctx = supplier.get();
+    public void handle(IPayloadContext supplier) {
+        IPayloadContext ctx = supplier;
         ctx.enqueueWork(() -> {
-            if (ctx.getSender() != null) {
-                ServerLevel level = ctx.getSender().serverLevel();
+            if (((net.minecraft.server.level.ServerPlayer) ctx.player()) != null) {
+                ServerLevel level = ((net.minecraft.server.level.ServerPlayer) ctx.player()).serverLevel();
                 ServerPlayer player = (ServerPlayer) level.getPlayerByUUID(playerId);
 
                 if (player != null) {
@@ -40,6 +51,6 @@ public class FlightStatePacket {
                 }
             }
         });
-        ctx.setPacketHandled(true);
+
     }
 }

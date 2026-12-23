@@ -1,11 +1,12 @@
 package org.tdddd.epca.impl.client;
 
 import net.minecraft.client.Minecraft;
+import org.tdddd.epca.impl.client.effect.InfestedBatFlightSound;
+import org.tdddd.epca.impl.overworld.registry.entities.entity.infested.InfestedBat;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.client.effect.ArayaBgmManager;
 import org.tdddd.epca.impl.client.effect.ArayaBossBgmManager;
 import org.tdddd.epca.impl.client.effect.ArayaClientCache;
@@ -18,15 +19,21 @@ import org.tdddd.epca.impl.client.entity.layer.EndermanAfterimageLayer;
 import org.tdddd.epca.impl.client.render.araya.ArayaSceneCopy;
 import org.tdddd.epca.impl.epca;
 
-@Mod.EventBusSubscriber(modid = epca.MODID, value = Dist.CLIENT)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID, value = Dist.CLIENT)
 public class ClientEvents {
+    @SubscribeEvent
+    public static void onBatTick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+        if (event.getEntity() instanceof InfestedBat bat && bat.level().isClientSide) {
+            InfestedBatFlightSound.update(bat);
+        }
+    }
+
     private static int tickCounter = 0;
 
     private static ClientLevel ritualLevel;
 
     @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
+    public static void onClientTick(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
         tickCounter++;
         GasCloudManager.clientTick();
 

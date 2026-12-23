@@ -26,14 +26,14 @@ public class LinkEffect extends MobEffect {
     }
 
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         return duration % 40 == 0;
     }
 
     @Override
-    public void applyEffectTick(LivingEntity entity, int amplifier) {
+    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
         if (!(entity.level() instanceof ServerLevel level)) {
-            return;
+            return true;
         }
         UUID id = entity.getUUID();
         long now = level.getGameTime();
@@ -51,5 +51,6 @@ public class LinkEffect extends MobEffect {
         if (node != null && entity instanceof net.minecraft.world.entity.Mob mob) {
             mob.getNavigation().moveTo(node.getX() + 0.5D, node.getY(), node.getZ() + 0.5D, SPEED);
         }
+        return true;
     }
 }

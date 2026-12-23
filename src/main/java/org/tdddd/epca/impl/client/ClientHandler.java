@@ -1,5 +1,7 @@
 package org.tdddd.epca.impl.client;
 
+import org.tdddd.epca.impl.utils.ItemCustomData;
+
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -11,13 +13,12 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.minecraftforge.client.event.RegisterShadersEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import org.tdddd.epca.impl.client.block.InfestedSweetBerryBushGlowRenderer;
 import org.tdddd.epca.impl.client.entity.EpcaGeoRenderer;
 import org.tdddd.epca.impl.client.entity.gas.GasCloudRenderType;
@@ -34,7 +35,7 @@ import software.bernie.geckolib.renderer.GeoBlockRenderer;
 import java.io.IOException;
 import java.util.Map;
 
-@Mod.EventBusSubscriber(modid = epca.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID, bus = net.neoforged.fml.common.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class ClientHandler {
     private static final float ZOMBIE_VARIANT_SCALE = 1.0833F;
 
@@ -101,20 +102,17 @@ public class ClientHandler {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {        event.enqueueWork(() -> {
             ItemProperties.register(ModItems.SWALLOW_CYST.get(),
-                    new ResourceLocation(epca.MODID, "living"),
+                    ResourceLocation.fromNamespaceAndPath(epca.MODID, "living"),
                     (stack, level, entity, seed) -> {
-                        CompoundTag tag = stack.getTag();
+                        CompoundTag tag = ItemCustomData.read(stack);
                         if (tag != null && tag.contains("Living")) {
                             return tag.getBoolean("Living") ? 1.0f : 0.0f;
                         }
                         return 1.0f;
                     });
-            // 虫染甜浆果丛只有两个生长阶段（age 0/1），物品模型 override 也按 0..1 匹配（见
-            // assets/epca/models/item/infested_sweet_berry_bush.json 的 epca:age == 1）。
-            // 物品栈没有 age 标签时返回 0（基础模型），不会误命中成熟模型。
-            ItemProperties.register(ModItems.INFESTED_SWEET_BERRY_BUSH.get(), new ResourceLocation("epca", "age"),
+            ItemProperties.register(ModItems.INFESTED_SWEET_BERRY_BUSH.get(), ResourceLocation.fromNamespaceAndPath("epca", "age"),
                     (stack, level, entity, seed) -> {
-                CompoundTag tag = stack.getTag();
+                CompoundTag tag = ItemCustomData.read(stack);
                 if (tag != null && tag.contains("age")) {
                     return tag.getInt("age") >= 1 ? 1.0F : 0.0F;
                 }
@@ -134,46 +132,9 @@ public class ClientHandler {
     }
 
     private static void registerThrowingProperty(Item item) {
-        ItemProperties.register(item, new ResourceLocation(epca.MODID, "throwing"),
+        ItemProperties.register(item, ResourceLocation.fromNamespaceAndPath(epca.MODID, "throwing"),
                 (stack, level, entity, seed) ->
                         entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
-    }
-
-    /**
-     * 给原版玩家渲染器挂「内器官模型」渲染层。
-     *
-     * <p>选择 RenderLayer（而不是 mixin 到 PlayerRenderer / HumanoidModel）：</p>
-     * <ul>
-     *   <li>AddLayers 事件是 Forge 官方扩展点，不修改原版类，侵入性最小；</li>
-     *   <li>layer 对每个玩家实例都执行，自己（第三人称）和其他玩家走同一份逻辑，
-     *       显示数据来自服务端同步，因此"自己和其他玩家都能看到"是同一条渲染路径；</li>
-     *   <li>人身模型（第一层皮肤）不删除，只用深红四边形覆盖正面窗口，
-     *       第二层皮肤（帽子 / 外套，半径更大）依旧盖在深红层外面。</li>
-     * </ul>
-     */
-    @SubscribeEvent
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    public static void onAddLayers(EntityRenderersEvent.AddLayers event) {
-        EntityRenderDispatcher dispatcher = event.getContext().getEntityRenderDispatcher();
-
-        for (EntityType<?> type : ForgeRegistries.ENTITY_TYPES.getValues()) {
-            EntityRenderer<?> renderer = event.getRenderer((EntityType) type);
-            if (renderer == null) {
-                continue;
-            }
-            if (renderer instanceof LivingEntityRenderer<?, ?> livingRenderer) {
-                livingRenderer.addLayer(new StuckArrowLayer<>((LivingEntityRenderer) livingRenderer, dispatcher));
-            }
-        }
-
-        for (String skin : event.getSkins()) {
-            PlayerRenderer renderer = event.getSkin(skin);
-            if (renderer == null) {
-                continue;
-            }
-            renderer.addLayer(new StuckArrowLayer<>(renderer, dispatcher));
-            renderer.addLayer(new org.tdddd.epca.impl.client.organ.model.OrganModelRenderLayer(renderer));
-        }
     }
 
     @SubscribeEvent
@@ -185,5 +146,4 @@ public class ClientHandler {
         event.registerShader(shader, GasCloudRenderType::registerShader);
 
     }
-
 }

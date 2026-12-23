@@ -15,7 +15,7 @@ public final class CursedWorlds {
 
     private static final ResourceKey<DimensionType> CURSED_OVERWORLD = ResourceKey.create(
             Registries.DIMENSION_TYPE,
-            new ResourceLocation("epca", "cursed_overworld")
+            ResourceLocation.fromNamespaceAndPath("epca", "cursed_overworld")
     );
 
     private CursedWorlds() {}

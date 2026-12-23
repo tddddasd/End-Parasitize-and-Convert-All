@@ -104,15 +104,15 @@ public class InfestedWebBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    public void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         // defensive: schematic / structure / older data may be missing the key or store another type
         this.expiryTime = NbtSafe.getLong(tag, TAG_EXPIRY_TIME, NO_EXPIRY);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         if (this.expiryTime != NO_EXPIRY) {
             tag.putLong(TAG_EXPIRY_TIME, this.expiryTime);
         }

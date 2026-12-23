@@ -15,6 +15,4 @@ public record ConversionParticleOptions(int color, int variant) implements Parti
                     .apply(i, ConversionParticleOptions::new));
 
     @Override public ParticleType<ConversionParticleOptions> getType() { return ModParticles.byVariant(variant); }
-    @Override public void writeToNetwork(FriendlyByteBuf buf) { buf.writeInt(color); buf.writeByte(variant); }
-    @Override public String writeToString() { return "epca:conversion[" + Integer.toHexString(color) + "," + variant + "]"; }
 }

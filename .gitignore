@@ -1,41 +1,40 @@
-# Gradle / 构建产物
+### Gradle ###
+.gradle
 build/
-.gradle/
-out/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/**/build/
 
-# ForgeGradle 运行目录（开发用，含存档与日志）
-run/
-run-data/
-logs/
-crash-reports/
-
-# IDE
+### IntelliJ IDEA ###
 .idea/
+*.iws
 *.iml
 *.ipr
-*.iws
-.eclipse/
-.settings/
+out/
+!**/src/**/out/
+
+.run/
+
+### Eclipse ###
+.apt_generated
 .classpath
+.eclipse/
+.factorypath
 .project
-*.launch
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/**/bin/
+
+### VS Code ###
 .vscode/
 
-# 系统 / 杂项
+### Mac OS ###
 .DS_Store
-Thumbs.db
-*.log
 
-# 内部设计文档（只在本地保留，不推送）
-docs/
-# 临时/备份/生成物（不推送）
-_tmp_*/
-_bak_*/
-*.bak
-*.bak.*
-*.testsnd
-*.jar.new
-_likebiome_backup/
-_illusory_restore/
-_rundata*.log
-_build*.log
+### Minecraft Modding ###
+run/
+!**/src/**/run/
+**/src/generated/**/.cache/
+repo/
+!**/src/**/repo/

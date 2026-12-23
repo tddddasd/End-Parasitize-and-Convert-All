@@ -14,11 +14,10 @@ public class SafetyDaySavedData extends SavedData {
     public static SafetyDaySavedData get(Level level) {
         if (level.isClientSide) throw new IllegalStateException("Only server side");
         ServerLevel serverLevel = (ServerLevel) level;
-        return serverLevel.getDataStorage().computeIfAbsent(
-                SafetyDaySavedData::load, SafetyDaySavedData::new, DATA_NAME);
+        return serverLevel.getDataStorage().computeIfAbsent(new SavedData.Factory<>(SafetyDaySavedData::new, SafetyDaySavedData::load, null), DATA_NAME);
     }
 
-    private static SafetyDaySavedData load(CompoundTag tag) {
+    private static SafetyDaySavedData load(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         SafetyDaySavedData data = new SafetyDaySavedData();
         data.safetyDayEndTick = tag.getLong("EndTick");
         data.hasTriggeredEffect = tag.getBoolean("TriggeredEffect");
@@ -26,7 +25,7 @@ public class SafetyDaySavedData extends SavedData {
     }
 
     @Override
-    public @NotNull CompoundTag save(@NotNull CompoundTag tag) {
+    public @NotNull CompoundTag save(@NotNull CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         tag.putLong("EndTick", safetyDayEndTick);
         tag.putBoolean("TriggeredEffect", hasTriggeredEffect);
         return tag;

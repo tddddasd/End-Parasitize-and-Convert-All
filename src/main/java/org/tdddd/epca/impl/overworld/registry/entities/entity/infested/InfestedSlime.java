@@ -42,11 +42,11 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.misc.SlimeProjectile;
 import org.tdddd.epca.impl.utils.EntityHealthUtils;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 
 import java.util.*;
 
@@ -249,7 +249,7 @@ public class InfestedSlime extends InfestedMob implements GeoEntity, Enemy, IAut
     }
 
     @Override
-    public EntityDimensions getDimensions(Pose pose) {
+    protected EntityDimensions getDefaultDimensions(Pose pose) {
         float box = getCurrentSizeAttributes().boxSize;
         return EntityDimensions.scalable(box, box);
     }
@@ -290,8 +290,8 @@ public class InfestedSlime extends InfestedMob implements GeoEntity, Enemy, IAut
 
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, net.minecraft.world.DifficultyInstance difficulty,
-                                        MobSpawnType spawnType, SpawnGroupData spawnGroupData, CompoundTag tag) {
-        SpawnGroupData data = super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData, tag);
+                                        MobSpawnType spawnType, SpawnGroupData spawnGroupData) {
+        SpawnGroupData data = super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
         if (spawnType == MobSpawnType.NATURAL || spawnType == MobSpawnType.CHUNK_GENERATION
                 || spawnType == MobSpawnType.SPAWNER || spawnType == MobSpawnType.SPAWN_EGG) {
             // 与重构前三张刷怪表/刷怪蛋一致：三种自然体型里随机
@@ -510,7 +510,7 @@ public class InfestedSlime extends InfestedMob implements GeoEntity, Enemy, IAut
             double offsetZ = (this.random.nextDouble() - 0.5D) * spread;
             child.setPos(this.getX() + offsetX, this.getY() + 0.5D, this.getZ() + offsetZ);
             if (inheritFire && this.isOnFire()) {
-                child.setSecondsOnFire(this.getRemainingFireTicks() / 20);
+                child.igniteForSeconds(this.getRemainingFireTicks() / 20);
             }
             this.level().addFreshEntity(child);
         }
@@ -806,7 +806,7 @@ public class InfestedSlime extends InfestedMob implements GeoEntity, Enemy, IAut
     }
 
     @Override
-    protected void jumpFromGround() {
+    public void jumpFromGround() {
         Vec3 vec3 = this.getDeltaMovement();
         SizeAttributes attributes = getCurrentSizeAttributes();
 
@@ -857,10 +857,10 @@ public class InfestedSlime extends InfestedMob implements GeoEntity, Enemy, IAut
                 boolean hurt = target.hurt(magicDamage, damage);
 
                 if (hurt) {
-                    MobEffectInstance solidifyEffect = new MobEffectInstance(ModEffects.SOLIDIFY.get(), 40, 0, false, true);
+                    MobEffectInstance solidifyEffect = new MobEffectInstance(ModEffects.SOLIDIFY, 40, 0, false, true);
                     target.addEffect(solidifyEffect);
 
-                    MobEffectInstance fearEffect = new MobEffectInstance(ModEffects.FEAR.get(), 400, 0, false, true);
+                    MobEffectInstance fearEffect = new MobEffectInstance(ModEffects.FEAR, 400, 0, false, true);
                     target.addEffect(fearEffect);
 
                     this.attackCooldown = 10;
@@ -907,17 +907,17 @@ public class InfestedSlime extends InfestedMob implements GeoEntity, Enemy, IAut
 
     @Override
     public ResourceLocation model() {
-        return new ResourceLocation("epca", "geo/entity/" + assetName() + ".geo.json");
+        return ResourceLocation.fromNamespaceAndPath("epca", "geo/entity/" + assetName() + ".geo.json");
     }
 
     @Override
     public ResourceLocation texture() {
-        return new ResourceLocation("epca", "textures/entity/" + assetName() + ".png");
+        return ResourceLocation.fromNamespaceAndPath("epca", "textures/entity/" + assetName() + ".png");
     }
 
     @Override
     public ResourceLocation animation() {
-        return new ResourceLocation("epca", "animations/" + assetName() + ".animation.json");
+        return ResourceLocation.fromNamespaceAndPath("epca", "animations/" + assetName() + ".animation.json");
     }
 
     /** 沿用原三套资源文件名，按体型选择 */
@@ -973,12 +973,12 @@ public class InfestedSlime extends InfestedMob implements GeoEntity, Enemy, IAut
     // ======================= 数据 =======================
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_SIZE, SIZE_MEDIUM);
-        this.entityData.define(DATA_IS_FAKING_DEATH, false);
-        this.entityData.define(DATA_IS_INVULNERABLE, false);
-        this.entityData.define(DATA_SHOOTING, false);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
+        super.defineSynchedData(dataBuilder);
+        dataBuilder.define(DATA_SIZE, SIZE_MEDIUM);
+        dataBuilder.define(DATA_IS_FAKING_DEATH, false);
+        dataBuilder.define(DATA_IS_INVULNERABLE, false);
+        dataBuilder.define(DATA_SHOOTING, false);
     }
 
     @Override

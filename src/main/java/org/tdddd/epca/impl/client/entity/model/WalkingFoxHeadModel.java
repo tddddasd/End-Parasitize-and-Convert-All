@@ -9,7 +9,7 @@ import software.bernie.geckolib.model.GeoModel;
 public class WalkingFoxHeadModel extends GeoModel<WalkingFoxHead> {
     @Override
     public ResourceLocation getModelResource(WalkingFoxHead entity) {
-        return new ResourceLocation("epca", "geo/entity/walking_fox_head.geo.json");
+        return ResourceLocation.fromNamespaceAndPath("epca", "geo/entity/walking_fox_head.geo.json");
     }
 
     @Override
@@ -19,6 +19,6 @@ public class WalkingFoxHeadModel extends GeoModel<WalkingFoxHead> {
 
     @Override
     public ResourceLocation getAnimationResource(WalkingFoxHead entity) {
-        return new ResourceLocation("epca", "animations/walking_fox_head.animation.json");
+        return ResourceLocation.fromNamespaceAndPath("epca", "animations/walking_fox_head.animation.json");
     }
 }

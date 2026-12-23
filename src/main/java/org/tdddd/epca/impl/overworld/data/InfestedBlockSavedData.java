@@ -41,15 +41,11 @@ public class InfestedBlockSavedData extends SavedData {
 
     private static InfestedBlockSavedData obtain(ServerLevel level) {
         DimensionDataStorage storage = level.getDataStorage();
-        return storage.computeIfAbsent(
-                nbt -> {
-                    InfestedBlockSavedData data = new InfestedBlockSavedData();
-                    data.load(nbt);
-                    return data;
-                },
-                InfestedBlockSavedData::new,
-                DATA_NAME
-        );
+        return storage.computeIfAbsent(new SavedData.Factory<>(InfestedBlockSavedData::new, (nbt, registries) -> {
+            InfestedBlockSavedData data = new InfestedBlockSavedData();
+            data.load(nbt, registries);
+            return data;
+        }), DATA_NAME);
     }
 
     public void add(BlockPos pos) {
@@ -77,7 +73,7 @@ public class InfestedBlockSavedData extends SavedData {
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag) {
+    public CompoundTag save(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         long[] packed = new long[infestedBlocks.size()];
         int index = 0;
         for (BlockPos pos : infestedBlocks) {
@@ -89,7 +85,7 @@ public class InfestedBlockSavedData extends SavedData {
         return tag;
     }
 
-    public void load(CompoundTag tag) {
+    public void load(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         infestedBlocks.clear();
         if (tag.contains(KEY_POSITIONS, Tag.TAG_LONG_ARRAY)) {
             for (long packed : tag.getLongArray(KEY_POSITIONS)) {
@@ -104,7 +100,7 @@ public class InfestedBlockSavedData extends SavedData {
                     || !entry.contains("Z", Tag.TAG_INT)) {
                 continue;
             }
-            infestedBlocks.add(NbtUtils.readBlockPos(entry));
+            infestedBlocks.add(new BlockPos(entry.getInt("X"), entry.getInt("Y"), entry.getInt("Z")));
         }
     }
 }

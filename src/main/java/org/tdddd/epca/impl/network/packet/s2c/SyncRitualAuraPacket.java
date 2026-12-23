@@ -1,13 +1,24 @@
 package org.tdddd.epca.impl.network.packet.s2c;
 
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.tdddd.epca.impl.client.effect.SacrificeRitualClientCache;
 
 import java.util.function.Supplier;
 
-public class SyncRitualAuraPacket {
+public class SyncRitualAuraPacket implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<SyncRitualAuraPacket> TYPE = new CustomPacketPayload.Type<>(
+            ResourceLocation.fromNamespaceAndPath("epca", "sync_ritual_aura_packet"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, SyncRitualAuraPacket> CODEC =
+            StreamCodec.ofMember(SyncRitualAuraPacket::encode, SyncRitualAuraPacket::decode);
+
+    @Override
+    public CustomPacketPayload.Type<?> type() { return TYPE; }
+
 
     public static final int MAX_ENTRIES = 32;
 
@@ -20,7 +31,7 @@ public class SyncRitualAuraPacket {
         this.remainingTicks = remainingTicks;
     }
 
-    public void encode(FriendlyByteBuf buf) {
+    public void encode(RegistryFriendlyByteBuf buf) {
         int size = Math.min(this.centers.length, this.remainingTicks.length);
         buf.writeVarInt(size);
         for (int i = 0; i < size; i++) {
@@ -29,7 +40,7 @@ public class SyncRitualAuraPacket {
         }
     }
 
-    public static SyncRitualAuraPacket decode(FriendlyByteBuf buf) {
+    public static SyncRitualAuraPacket decode(RegistryFriendlyByteBuf buf) {
         int size = buf.readVarInt();
 
         if (size < 0 || size > MAX_ENTRIES) {
@@ -45,8 +56,8 @@ public class SyncRitualAuraPacket {
         return new SyncRitualAuraPacket(centers, remainingTicks);
     }
 
-    public void handle(Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> SacrificeRitualClientCache.applyBatch(this.centers, this.remainingTicks));
-        ctx.get().setPacketHandled(true);
+    public void handle(IPayloadContext ctx) {
+        ctx.enqueueWork(() -> SacrificeRitualClientCache.applyBatch(this.centers, this.remainingTicks));
+
     }
 }

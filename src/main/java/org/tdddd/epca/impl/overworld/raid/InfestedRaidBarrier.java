@@ -15,10 +15,10 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.entity.living.MobEffectEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.data.HiveLeaderManager;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
@@ -26,7 +26,7 @@ import org.tdddd.epca.impl.overworld.registry.ModEntities;
 
 import java.util.List;
 
-@Mod.EventBusSubscriber(modid = epca.MODID)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID)
 public final class InfestedRaidBarrier {
 
     public static final int PULSE_TICKS = 10;
@@ -34,7 +34,7 @@ public final class InfestedRaidBarrier {
     public static final float MAGIC_DAMAGE = 4.0F;
     public static final float FIRE_DAMAGE = 2.0F;
 
-    private static final List<RegistryObject<MobEffect>> STRIPPED = List.of(
+    private static final List<DeferredHolder<MobEffect, MobEffect>> STRIPPED = List.of(
             ModEffects.PARA_CURSE,
             ModEffects.CONTEMPT_INORGANIC,
             ModEffects.SYMBIOSIS_LIE);
@@ -123,8 +123,8 @@ public final class InfestedRaidBarrier {
     }
 
     private static void stripAndShield(ServerLevel level, LivingEntity entity) {
-        for (RegistryObject<MobEffect> effect : STRIPPED) {
-            entity.removeEffect(effect.get());
+        for (DeferredHolder<MobEffect, MobEffect> effect : STRIPPED) {
+            entity.removeEffect(effect);
         }
         entity.getPersistentData().putLong(IMMUNE_UNTIL, level.getGameTime() + IMMUNE_TICKS);
 
@@ -134,7 +134,7 @@ public final class InfestedRaidBarrier {
     private static void bless(ServerLevel level, ServerPlayer player) {
         stripAndShield(level, player);
 
-        player.addEffect(new MobEffectInstance(ModEffects.SOUL_PROTECTION.get(), 20 * 60 * 30, 4, false, true, true));
+        player.addEffect(new MobEffectInstance(ModEffects.SOUL_PROTECTION, 20 * 60 * 30, 4, false, true, true));
         player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20 * 60 * 20, 1, false, true, true));
 
         MobEffectInstance hero = player.getEffect(MobEffects.HERO_OF_THE_VILLAGE);
@@ -171,10 +171,10 @@ public final class InfestedRaidBarrier {
     public static void onEffectAdded(MobEffectEvent.Added event) {
         MobEffectInstance instance = event.getEffectInstance();
         if (instance == null) return;
-        MobEffect effect = instance.getEffect();
-        boolean watched = effect == ModEffects.PARA_CURSE.get()
-                || effect == ModEffects.CONTEMPT_INORGANIC.get()
-                || effect == ModEffects.SYMBIOSIS_LIE.get();
+        var effect = instance.getEffect();
+        boolean watched = effect.is(ModEffects.PARA_CURSE.getKey())
+                || effect.is(ModEffects.CONTEMPT_INORGANIC.getKey())
+                || effect.is(ModEffects.SYMBIOSIS_LIE.getKey());
         if (!watched) return;
         LivingEntity entity = event.getEntity();
         if (entity.level().getGameTime() < entity.getPersistentData().getLong(IMMUNE_UNTIL)) {

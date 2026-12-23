@@ -6,9 +6,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import org.tdddd.epca.impl.overworld.registry.entities.EpcaEntityManager;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.infested.*;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.link.StageIBeckon;
@@ -23,22 +22,25 @@ import org.tdddd.epca.impl.MobStatRegistry;
 import java.util.function.Supplier;
 
 public class ModEntities {
+    public static final MobCategory PARASITE_CATEGORY =
+            MobCategory.valueOf("EPCA_PARASITE");
+
     public static final DeferredRegister<EntityType<?>> ENTITIES =
-            DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, epca.MODID);
+            DeferredRegister.create(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE, epca.MODID);
 
     private static ResourceLocation modelLoc(String name) {
-        return new ResourceLocation(epca.MODID, "geo/entity/" + name + ".geo.json");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "geo/entity/" + name + ".geo.json");
     }
 
     private static ResourceLocation texLoc(String name) {
-        return new ResourceLocation(epca.MODID, "textures/entity/" + name + ".png");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "textures/entity/" + name + ".png");
     }
 
     private static ResourceLocation animLoc(String name) {
-        return new ResourceLocation(epca.MODID, "animations/" + name + ".animation.json");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "animations/" + name + ".animation.json");
     }
 
-    public static <T extends LivingEntity> RegistryObject<EntityType<T>> registerMobWithRender(
+    public static <T extends LivingEntity> DeferredHolder<EntityType<?>, EntityType<T>> registerMobWithRender(
             String name, float width, float height,
             EntityType.EntityFactory<T> factory,
             MobCategory category, int trackingRange,
@@ -52,7 +54,7 @@ public class ModEntities {
         });
     }
 
-    public static <T extends LivingEntity> RegistryObject<EntityType<T>> registerMobWithCustomModel(
+    public static <T extends LivingEntity> DeferredHolder<EntityType<?>, EntityType<T>> registerMobWithCustomModel(
             String name, String modelBase, String texBase, String animBase,
             float width, float height,
             EntityType.EntityFactory<T> factory,
@@ -67,7 +69,7 @@ public class ModEntities {
         });
     }
 
-    public static <T extends LivingEntity> RegistryObject<EntityType<T>> registerMobAttributes(
+    public static <T extends LivingEntity> DeferredHolder<EntityType<?>, EntityType<T>> registerMobAttributes(
             String name, float width, float height,
             EntityType.EntityFactory<T> factory,
             MobCategory category, int trackingRange,
@@ -80,7 +82,7 @@ public class ModEntities {
         });
     }
 
-    public static <T extends Entity> RegistryObject<EntityType<T>> registerMisc(
+    public static <T extends Entity> DeferredHolder<EntityType<?>, EntityType<T>> registerMisc(
             String name, float width, float height,
             EntityType.EntityFactory<T> factory,
             MobCategory category) {
@@ -89,7 +91,7 @@ public class ModEntities {
                         .sized(width, height).clientTrackingRange(12).build(name));
     }
 
-    public static <T extends Entity> RegistryObject<EntityType<T>> registerMiscNoSummon(
+    public static <T extends Entity> DeferredHolder<EntityType<?>, EntityType<T>> registerMiscNoSummon(
             String name, float width, float height,
             EntityType.EntityFactory<T> factory) {
         return ENTITIES.register(name, () ->
@@ -98,7 +100,7 @@ public class ModEntities {
                         .clientTrackingRange(12).build(name));
     }
 
-    public static <T extends Entity> RegistryObject<EntityType<T>> registerMiscTracking(
+    public static <T extends Entity> DeferredHolder<EntityType<?>, EntityType<T>> registerMiscTracking(
             String name, float width, float height,
             EntityType.EntityFactory<T> factory,
             int trackingRange, int updateInterval) {
@@ -109,127 +111,127 @@ public class ModEntities {
                         .build(name));
     }
 
-    public static final RegistryObject<EntityType<Curbug>> CURBUG =
-            registerMobWithRender("curbug", 0.5F, 0.4F, Curbug::new, MobCategory.MONSTER, 12, Curbug::setAttributes);
-    public static final RegistryObject<EntityType<Ripper>> RIPPER =
-            registerMobWithRender("ripper", 0.8F, 0.9F, Ripper::new, MobCategory.MONSTER, 12, Ripper::setAttributes);
-    public static final RegistryObject<EntityType<Fins>> FINS =
-            registerMobWithRender("fins", 0.8F, 0.9F, Fins::new, MobCategory.MONSTER, 12, Fins::setAttributes);
-    public static final RegistryObject<EntityType<Mozzie>> MOZZIE =
-            registerMobWithRender("mozzie", 0.7F, 0.8F, Mozzie::new, MobCategory.MONSTER, 12, Mozzie::setAttributes);
-    public static final RegistryObject<EntityType<FlyingCarrier>> FLYING_CARRIER =
-            registerMobWithRender("flying_carrier", 1.25F, 2.5F, FlyingCarrier::new, MobCategory.MONSTER, 12, FlyingCarrier::setAttributes);
-    public static final RegistryObject<EntityType<LightCarrier>> LIGHT_CARRIER =
-            registerMobWithRender("light_carrier", 0.9F, 1.5F, LightCarrier::new, MobCategory.MONSTER, 12, LightCarrier::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<Curbug>> CURBUG =
+            registerMobWithRender("curbug", 0.5F, 0.4F, Curbug::new, PARASITE_CATEGORY, 12, Curbug::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<Ripper>> RIPPER =
+            registerMobWithRender("ripper", 0.8F, 0.9F, Ripper::new, PARASITE_CATEGORY, 12, Ripper::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<Fins>> FINS =
+            registerMobWithRender("fins", 0.8F, 0.9F, Fins::new, PARASITE_CATEGORY, 12, Fins::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<Mozzie>> MOZZIE =
+            registerMobWithRender("mozzie", 0.7F, 0.8F, Mozzie::new, PARASITE_CATEGORY, 12, Mozzie::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<FlyingCarrier>> FLYING_CARRIER =
+            registerMobWithRender("flying_carrier", 1.25F, 2.5F, FlyingCarrier::new, PARASITE_CATEGORY, 12, FlyingCarrier::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<LightCarrier>> LIGHT_CARRIER =
+            registerMobWithRender("light_carrier", 0.9F, 1.5F, LightCarrier::new, PARASITE_CATEGORY, 12, LightCarrier::setAttributes);
 
-    public static final RegistryObject<EntityType<SmallIncompleteForm>> SMALL_INCOMPLETE_FORM =
-            registerMobWithRender("small_incomplete_form", 0.6F, 0.8F, SmallIncompleteForm::new, MobCategory.MONSTER, 12, SmallIncompleteForm::setAttributes);
-    public static final RegistryObject<EntityType<MediumIncompleteForm>> MEDIUM_INCOMPLETE_FORM =
-            registerMobWithRender("medium_incomplete_form", 0.8F, 1.6F, MediumIncompleteForm::new, MobCategory.MONSTER, 12, MediumIncompleteForm::setAttributes);
-    public static final RegistryObject<EntityType<LargeIncompleteForm>> LARGE_INCOMPLETE_FORM =
-            registerMobWithRender("large_incomplete_form", 2.5F, 2.5F, LargeIncompleteForm::new, MobCategory.MONSTER, 12, LargeIncompleteForm::setAttributes);
-    public static final RegistryObject<EntityType<BiomassSmall>> BIOMASS_SMALL =
-            registerMobWithRender("biomass_small", 0.4F, 0.4F, BiomassSmall::new, MobCategory.AMBIENT, 12, BiomassSmall::setAttributes);
-    public static final RegistryObject<EntityType<BiomassMedium>> BIOMASS_MEDIUM =
-            registerMobWithRender("biomass_medium", 1.0F, 1.25F, BiomassMedium::new, MobCategory.AMBIENT, 12, BiomassMedium::setAttributes);
-    public static final RegistryObject<EntityType<LivingFleshSize0>> LIVING_FLESH_SIZE0 =
-            registerMobWithCustomModel("living_flesh_size0", "living_flesh", "living_flesh", "living_flesh", 0.8F, 0.8F, LivingFleshSize0::new, MobCategory.MONSTER, 12, LivingFleshSize0::setAttributes);
-    public static final RegistryObject<EntityType<LivingFleshSize1>> LIVING_FLESH_SIZE1 =
-            registerMobWithCustomModel("living_flesh_size1", "living_flesh", "living_flesh", "living_flesh", 1.1F, 1.1F, LivingFleshSize1::new, MobCategory.MONSTER, 12, LivingFleshSize1::setAttributes);
-    public static final RegistryObject<EntityType<LivingFleshSize2>> LIVING_FLESH_SIZE2 =
-            registerMobWithCustomModel("living_flesh_size2", "living_flesh", "living_flesh", "living_flesh", 1.5F, 1.5F, LivingFleshSize2::new, MobCategory.MONSTER, 12, LivingFleshSize2::setAttributes);
-    public static final RegistryObject<EntityType<LivingFleshSize3>> LIVING_FLESH_SIZE3 =
-            registerMobWithCustomModel("living_flesh_size3", "living_flesh", "living_flesh", "living_flesh", 1.8F, 1.8F, LivingFleshSize3::new, MobCategory.MONSTER, 12, LivingFleshSize3::setAttributes);
-    public static final RegistryObject<EntityType<LivingFleshSize4>> LIVING_FLESH_SIZE4 =
-            registerMobWithCustomModel("living_flesh_size4", "living_flesh", "living_flesh", "living_flesh", 2.2F, 2.0F, LivingFleshSize4::new, MobCategory.MONSTER, 12, LivingFleshSize4::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<SmallIncompleteForm>> SMALL_INCOMPLETE_FORM =
+            registerMobWithRender("small_incomplete_form", 0.6F, 0.8F, SmallIncompleteForm::new, PARASITE_CATEGORY, 12, SmallIncompleteForm::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<MediumIncompleteForm>> MEDIUM_INCOMPLETE_FORM =
+            registerMobWithRender("medium_incomplete_form", 0.8F, 1.6F, MediumIncompleteForm::new, PARASITE_CATEGORY, 12, MediumIncompleteForm::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<LargeIncompleteForm>> LARGE_INCOMPLETE_FORM =
+            registerMobWithRender("large_incomplete_form", 2.5F, 2.5F, LargeIncompleteForm::new, PARASITE_CATEGORY, 12, LargeIncompleteForm::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<BiomassSmall>> BIOMASS_SMALL =
+            registerMobWithRender("biomass_small", 0.4F, 0.4F, BiomassSmall::new, PARASITE_CATEGORY, 12, BiomassSmall::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<BiomassMedium>> BIOMASS_MEDIUM =
+            registerMobWithRender("biomass_medium", 1.0F, 1.25F, BiomassMedium::new, PARASITE_CATEGORY, 12, BiomassMedium::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<LivingFleshSize0>> LIVING_FLESH_SIZE0 =
+            registerMobWithCustomModel("living_flesh_size0", "living_flesh", "living_flesh", "living_flesh", 0.8F, 0.8F, LivingFleshSize0::new, PARASITE_CATEGORY, 12, LivingFleshSize0::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<LivingFleshSize1>> LIVING_FLESH_SIZE1 =
+            registerMobWithCustomModel("living_flesh_size1", "living_flesh", "living_flesh", "living_flesh", 1.1F, 1.1F, LivingFleshSize1::new, PARASITE_CATEGORY, 12, LivingFleshSize1::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<LivingFleshSize2>> LIVING_FLESH_SIZE2 =
+            registerMobWithCustomModel("living_flesh_size2", "living_flesh", "living_flesh", "living_flesh", 1.5F, 1.5F, LivingFleshSize2::new, PARASITE_CATEGORY, 12, LivingFleshSize2::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<LivingFleshSize3>> LIVING_FLESH_SIZE3 =
+            registerMobWithCustomModel("living_flesh_size3", "living_flesh", "living_flesh", "living_flesh", 1.8F, 1.8F, LivingFleshSize3::new, PARASITE_CATEGORY, 12, LivingFleshSize3::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<LivingFleshSize4>> LIVING_FLESH_SIZE4 =
+            registerMobWithCustomModel("living_flesh_size4", "living_flesh", "living_flesh", "living_flesh", 2.2F, 2.0F, LivingFleshSize4::new, PARASITE_CATEGORY, 12, LivingFleshSize4::setAttributes);
 
-    public static final RegistryObject<EntityType<StageIBeckon>> STAGE_I_BECKON =
-            registerMobWithRender("stage_i_beckon", 0.6F, 2.2F, StageIBeckon::new, MobCategory.MONSTER, 12, StageIBeckon::setAttributes);
-    public static final RegistryObject<EntityType<StageIIBeckon>> STAGE_II_BECKON =
-            registerMobWithRender("stage_ii_beckon", 0.75F, 5.0F, StageIIBeckon::new, MobCategory.MONSTER, 12, StageIIBeckon::setAttributes);
-    public static final RegistryObject<EntityType<ReshapeLongarms>> RESHAPE_LONGARMS =
-            registerMobWithRender("reshape_longarms", 2.0F, 3.9F, ReshapeLongarms::new, MobCategory.MONSTER, 16, ReshapeLongarms::setAttributes);
-    public static final RegistryObject<EntityType<ReshapeYelloweye>> RESHAPE_YELLOWEYE =
-            registerMobWithRender("reshape_yelloweye", 2.75F, 3.5F, ReshapeYelloweye::new, MobCategory.MONSTER, 16, ReshapeYelloweye::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<StageIBeckon>> STAGE_I_BECKON =
+            registerMobWithRender("stage_i_beckon", 0.6F, 2.2F, StageIBeckon::new, PARASITE_CATEGORY, 12, StageIBeckon::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<StageIIBeckon>> STAGE_II_BECKON =
+            registerMobWithRender("stage_ii_beckon", 0.75F, 5.0F, StageIIBeckon::new, PARASITE_CATEGORY, 12, StageIIBeckon::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<ReshapeLongarms>> RESHAPE_LONGARMS =
+            registerMobWithRender("reshape_longarms", 2.0F, 3.9F, ReshapeLongarms::new, PARASITE_CATEGORY, 16, ReshapeLongarms::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<ReshapeYelloweye>> RESHAPE_YELLOWEYE =
+            registerMobWithRender("reshape_yelloweye", 2.75F, 3.5F, ReshapeYelloweye::new, PARASITE_CATEGORY, 16, ReshapeYelloweye::setAttributes);
 
-    public static final RegistryObject<EntityType<InfestedZombie>> INFESTED_ZOMBIE =
-            registerMobWithRender("infested_zombie", 0.7F, 1.8F, InfestedZombie::new, MobCategory.MONSTER, 12, InfestedZombie::setAttributes);
-    public static final RegistryObject<EntityType<WalkingZombieHead>> WALKING_ZOMBIE_HEAD =
-            registerMobWithRender("walking_zombie_head", 0.8F, 0.8F, WalkingZombieHead::new, MobCategory.MONSTER, 12, WalkingZombieHead::setAttributes);
-    public static final RegistryObject<EntityType<InfestedHusk>> INFESTED_HUSK =
-            registerMobWithCustomModel("infested_husk", "infested_zombie", "infested_husk", "infested_zombie", 0.7F, 1.8F, InfestedHusk::new, MobCategory.MONSTER, 12, InfestedHusk::setAttributes);
-    public static final RegistryObject<EntityType<WalkingHuskHead>> WALKING_HUSK_HEAD =
-            registerMobWithCustomModel("walking_husk_head", "walking_zombie_head", "walking_husk_head", "walking_zombie_head", 0.8F, 0.8F, WalkingHuskHead::new, MobCategory.MONSTER, 12, WalkingHuskHead::setAttributes);
-    public static final RegistryObject<EntityType<InfestedDrowned>> INFESTED_DROWNED =
-            registerMobWithCustomModel("infested_drowned", "infested_zombie", "infested_drowned", "infested_zombie", 0.7F, 1.8F, InfestedDrowned::new, MobCategory.MONSTER, 12, InfestedDrowned::setAttributes);
-    public static final RegistryObject<EntityType<WalkingDrownedHead>> WALKING_DROWNED_HEAD =
-            registerMobWithCustomModel("walking_drowned_head", "walking_zombie_head", "walking_drowned_head", "walking_zombie_head", 0.8F, 0.8F, WalkingDrownedHead::new, MobCategory.MONSTER, 12, WalkingDrownedHead::setAttributes);
-    public static final RegistryObject<EntityType<InfestedPillager>> INFESTED_PILLAGER =
-            registerMobWithCustomModel("infested_pillager", "infested_pillager", "infested_pillager", "infested_villager", 0.7F, 1.8F, InfestedPillager::new, MobCategory.MONSTER, 12, InfestedPillager::setAttributes);
-    public static final RegistryObject<EntityType<WalkingPillagerHead>> WALKING_PILLAGER_HEAD =
-            registerMobWithCustomModel("walking_pillager_head", "walking_villager_head", "walking_pillager_head", "walking_villager_head", 0.8F, 0.8F, WalkingPillagerHead::new, MobCategory.MONSTER, 12, WalkingPillagerHead::setAttributes);
-    public static final RegistryObject<EntityType<InfestedVindicator>> INFESTED_VINDICATOR =
-            registerMobWithCustomModel("infested_vindicator", "infested_vindicator", "infested_vindicator", "infested_villager", 0.7F, 1.8F, InfestedVindicator::new, MobCategory.MONSTER, 12, InfestedVindicator::setAttributes);
-    public static final RegistryObject<EntityType<WalkingVindicatorHead>> WALKING_VINDICATOR_HEAD =
-            registerMobWithCustomModel("walking_vindicator_head", "walking_villager_head", "walking_vindicator_head", "walking_villager_head", 0.8F, 0.8F, WalkingVindicatorHead::new, MobCategory.MONSTER, 12, WalkingVindicatorHead::setAttributes);
-    public static final RegistryObject<EntityType<WalkingVillagerHead>> WALKING_VILLAGER_HEAD =
-            registerMobWithRender("walking_villager_head", 0.8F, 0.8F, WalkingVillagerHead::new, MobCategory.MONSTER, 12, WalkingVillagerHead::setAttributes);
-    public static final RegistryObject<EntityType<WalkingZombieVillagerHead>> WALKING_ZOMBIE_VILLAGER_HEAD =
-            registerMobWithCustomModel("walking_zombie_villager_head", "walking_villager_head", "walking_zombie_villager_head", "walking_villager_head", 0.8F, 0.8F, WalkingZombieVillagerHead::new, MobCategory.MONSTER, 12, WalkingZombieVillagerHead::setAttributes);
-    public static final RegistryObject<EntityType<InfestedPig>> INFESTED_PIG =
-            registerMobWithRender("infested_pig", 0.9F, 1.0F, InfestedPig::new, MobCategory.MONSTER, 12, InfestedPig::setAttributes);
-    public static final RegistryObject<EntityType<WalkingPigHead>> WALKING_PIG_HEAD =
-            registerMobWithRender("walking_pig_head", 0.8F, 0.8F, WalkingPigHead::new, MobCategory.MONSTER, 12, WalkingPigHead::setAttributes);
-    public static final RegistryObject<EntityType<InfestedSheep>> INFESTED_SHEEP =
-            registerMobWithRender("infested_sheep", 0.9F, 1.0F, InfestedSheep::new, MobCategory.MONSTER, 12, InfestedSheep::setAttributes);
-    public static final RegistryObject<EntityType<WalkingSheepHead>> WALKING_SHEEP_HEAD =
-            registerMobWithRender("walking_sheep_head", 0.8F, 0.8F, WalkingSheepHead::new, MobCategory.MONSTER, 12, WalkingSheepHead::setAttributes);
-    public static final RegistryObject<EntityType<InfestedCow>> INFESTED_COW =
-            registerMobWithRender("infested_cow", 1.0F, 1.1F, InfestedCow::new, MobCategory.MONSTER, 12, InfestedCow::setAttributes);
-    public static final RegistryObject<EntityType<WalkingCowHead>> WALKING_COW_HEAD =
-            registerMobWithRender("walking_cow_head", 0.8F, 0.8F, WalkingCowHead::new, MobCategory.MONSTER, 12, WalkingCowHead::setAttributes);
-    public static final RegistryObject<EntityType<InfestedChicken>> INFESTED_CHICKEN =
-            registerMobWithRender("infested_chicken", 0.8F, 0.8F, InfestedChicken::new, MobCategory.MONSTER, 12, InfestedChicken::setAttributes);
-    public static final RegistryObject<EntityType<WalkingChickenHead>> WALKING_CHICKEN_HEAD =
-            registerMobWithRender("walking_chicken_head", 0.4F, 0.4F, WalkingChickenHead::new, MobCategory.MONSTER, 12, WalkingChickenHead::setAttributes);
-    public static final RegistryObject<EntityType<WalkingWolfHead>> WALKING_WOLF_HEAD =
-            registerMobWithRender("walking_wolf_head", 0.6F, 0.6F, WalkingWolfHead::new, MobCategory.MONSTER, 12, WalkingWolfHead::setAttributes);
-    public static final RegistryObject<EntityType<InfestedEndermite>> INFESTED_ENDERMITE =
-            registerMobWithRender("infested_endermite", 0.5F, 0.4F, InfestedEndermite::new, MobCategory.MONSTER, 12, InfestedEndermite::setAttributes);
-    public static final RegistryObject<EntityType<InfestedSilverfish>> INFESTED_SILVERFISH =
-            registerMobWithRender("infested_silverfish", 0.5F, 0.4F, InfestedSilverfish::new, MobCategory.MONSTER, 12, InfestedSilverfish::setAttributes);
-    public static final RegistryObject<EntityType<InfestedSkeleton>> INFESTED_SKELETON =
-            registerMobWithRender("infested_skeleton", 0.6F, 1.8F, InfestedSkeleton::new, MobCategory.MONSTER, 12, InfestedSkeleton::setAttributes);
-    public static final RegistryObject<EntityType<WalkingSkeletonHead>> WALKING_SKELETON_HEAD =
-            registerMobWithRender("walking_skeleton_head", 0.8F, 0.8F, WalkingSkeletonHead::new, MobCategory.MONSTER, 12, WalkingSkeletonHead::setAttributes);
-    public static final RegistryObject<EntityType<InfestedFox>> INFESTED_FOX =
-            registerMobWithRender("infested_fox", 0.8F, 0.9F, InfestedFox::new, MobCategory.MONSTER, 12, InfestedFox::setAttributes);
-    public static final RegistryObject<EntityType<WalkingFoxHead>> WALKING_FOX_HEAD =
-            registerMobWithRender("walking_fox_head", 0.6F, 0.6F, WalkingFoxHead::new, MobCategory.MONSTER, 12, WalkingFoxHead::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<InfestedZombie>> INFESTED_ZOMBIE =
+            registerMobWithRender("infested_zombie", 0.7F, 1.8F, InfestedZombie::new, PARASITE_CATEGORY, 12, InfestedZombie::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<WalkingZombieHead>> WALKING_ZOMBIE_HEAD =
+            registerMobWithRender("walking_zombie_head", 0.8F, 0.8F, WalkingZombieHead::new, PARASITE_CATEGORY, 12, WalkingZombieHead::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<InfestedHusk>> INFESTED_HUSK =
+            registerMobWithCustomModel("infested_husk", "infested_zombie", "infested_husk", "infested_zombie", 0.7F, 1.8F, InfestedHusk::new, PARASITE_CATEGORY, 12, InfestedHusk::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<WalkingHuskHead>> WALKING_HUSK_HEAD =
+            registerMobWithCustomModel("walking_husk_head", "walking_zombie_head", "walking_husk_head", "walking_zombie_head", 0.8F, 0.8F, WalkingHuskHead::new, PARASITE_CATEGORY, 12, WalkingHuskHead::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<InfestedDrowned>> INFESTED_DROWNED =
+            registerMobWithCustomModel("infested_drowned", "infested_zombie", "infested_drowned", "infested_zombie", 0.7F, 1.8F, InfestedDrowned::new, PARASITE_CATEGORY, 12, InfestedDrowned::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<WalkingDrownedHead>> WALKING_DROWNED_HEAD =
+            registerMobWithCustomModel("walking_drowned_head", "walking_zombie_head", "walking_drowned_head", "walking_zombie_head", 0.8F, 0.8F, WalkingDrownedHead::new, PARASITE_CATEGORY, 12, WalkingDrownedHead::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<InfestedPillager>> INFESTED_PILLAGER =
+            registerMobWithCustomModel("infested_pillager", "infested_pillager", "infested_pillager", "infested_villager", 0.7F, 1.8F, InfestedPillager::new, PARASITE_CATEGORY, 12, InfestedPillager::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<WalkingPillagerHead>> WALKING_PILLAGER_HEAD =
+            registerMobWithCustomModel("walking_pillager_head", "walking_villager_head", "walking_pillager_head", "walking_villager_head", 0.8F, 0.8F, WalkingPillagerHead::new, PARASITE_CATEGORY, 12, WalkingPillagerHead::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<InfestedVindicator>> INFESTED_VINDICATOR =
+            registerMobWithCustomModel("infested_vindicator", "infested_vindicator", "infested_vindicator", "infested_villager", 0.7F, 1.8F, InfestedVindicator::new, PARASITE_CATEGORY, 12, InfestedVindicator::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<WalkingVindicatorHead>> WALKING_VINDICATOR_HEAD =
+            registerMobWithCustomModel("walking_vindicator_head", "walking_villager_head", "walking_vindicator_head", "walking_villager_head", 0.8F, 0.8F, WalkingVindicatorHead::new, PARASITE_CATEGORY, 12, WalkingVindicatorHead::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<WalkingVillagerHead>> WALKING_VILLAGER_HEAD =
+            registerMobWithRender("walking_villager_head", 0.8F, 0.8F, WalkingVillagerHead::new, PARASITE_CATEGORY, 12, WalkingVillagerHead::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<WalkingZombieVillagerHead>> WALKING_ZOMBIE_VILLAGER_HEAD =
+            registerMobWithCustomModel("walking_zombie_villager_head", "walking_villager_head", "walking_zombie_villager_head", "walking_villager_head", 0.8F, 0.8F, WalkingZombieVillagerHead::new, PARASITE_CATEGORY, 12, WalkingZombieVillagerHead::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<InfestedPig>> INFESTED_PIG =
+            registerMobWithRender("infested_pig", 0.9F, 1.0F, InfestedPig::new, PARASITE_CATEGORY, 12, InfestedPig::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<WalkingPigHead>> WALKING_PIG_HEAD =
+            registerMobWithRender("walking_pig_head", 0.8F, 0.8F, WalkingPigHead::new, PARASITE_CATEGORY, 12, WalkingPigHead::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<InfestedSheep>> INFESTED_SHEEP =
+            registerMobWithRender("infested_sheep", 0.9F, 1.0F, InfestedSheep::new, PARASITE_CATEGORY, 12, InfestedSheep::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<WalkingSheepHead>> WALKING_SHEEP_HEAD =
+            registerMobWithRender("walking_sheep_head", 0.8F, 0.8F, WalkingSheepHead::new, PARASITE_CATEGORY, 12, WalkingSheepHead::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<InfestedCow>> INFESTED_COW =
+            registerMobWithRender("infested_cow", 1.0F, 1.1F, InfestedCow::new, PARASITE_CATEGORY, 12, InfestedCow::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<WalkingCowHead>> WALKING_COW_HEAD =
+            registerMobWithRender("walking_cow_head", 0.8F, 0.8F, WalkingCowHead::new, PARASITE_CATEGORY, 12, WalkingCowHead::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<InfestedChicken>> INFESTED_CHICKEN =
+            registerMobWithRender("infested_chicken", 0.8F, 0.8F, InfestedChicken::new, PARASITE_CATEGORY, 12, InfestedChicken::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<WalkingChickenHead>> WALKING_CHICKEN_HEAD =
+            registerMobWithRender("walking_chicken_head", 0.4F, 0.4F, WalkingChickenHead::new, PARASITE_CATEGORY, 12, WalkingChickenHead::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<WalkingWolfHead>> WALKING_WOLF_HEAD =
+            registerMobWithRender("walking_wolf_head", 0.6F, 0.6F, WalkingWolfHead::new, PARASITE_CATEGORY, 12, WalkingWolfHead::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<InfestedEndermite>> INFESTED_ENDERMITE =
+            registerMobWithRender("infested_endermite", 0.5F, 0.4F, InfestedEndermite::new, PARASITE_CATEGORY, 12, InfestedEndermite::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<InfestedSilverfish>> INFESTED_SILVERFISH =
+            registerMobWithRender("infested_silverfish", 0.5F, 0.4F, InfestedSilverfish::new, PARASITE_CATEGORY, 12, InfestedSilverfish::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<InfestedSkeleton>> INFESTED_SKELETON =
+            registerMobWithRender("infested_skeleton", 0.6F, 1.8F, InfestedSkeleton::new, PARASITE_CATEGORY, 12, InfestedSkeleton::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<WalkingSkeletonHead>> WALKING_SKELETON_HEAD =
+            registerMobWithRender("walking_skeleton_head", 0.8F, 0.8F, WalkingSkeletonHead::new, PARASITE_CATEGORY, 12, WalkingSkeletonHead::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<InfestedFox>> INFESTED_FOX =
+            registerMobWithRender("infested_fox", 0.8F, 0.9F, InfestedFox::new, PARASITE_CATEGORY, 12, InfestedFox::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<WalkingFoxHead>> WALKING_FOX_HEAD =
+            registerMobWithRender("walking_fox_head", 0.6F, 0.6F, WalkingFoxHead::new, PARASITE_CATEGORY, 12, WalkingFoxHead::setAttributes);
 
     /**
      * 虫染史莱姆：单实体 + {@code Size}（0/1/3）驱动体型，碰撞箱随体型变化
      * （0.5 / 1.0 / 2.5，与原 size0/1/3 一致），这里注册时给中型尺寸作为基准。
      */
-    public static final RegistryObject<EntityType<InfestedSlime>> INFESTED_SLIME =
-            registerMobWithRender("infested_slime", 1.0F, 1.0F, InfestedSlime::new, MobCategory.MONSTER, 12, () -> InfestedSlime.createAttributes().build());
-    public static final RegistryObject<EntityType<InfestedBat>> INFESTED_BAT =
-            registerMobWithRender("infested_bat", 0.5F, 0.8F, InfestedBat::new, MobCategory.MONSTER, 12, InfestedBat::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<InfestedSlime>> INFESTED_SLIME =
+            registerMobWithRender("infested_slime", 1.0F, 1.0F, InfestedSlime::new, PARASITE_CATEGORY, 12, () -> InfestedSlime.createAttributes().build());
+    public static final DeferredHolder<EntityType<?>, EntityType<InfestedBat>> INFESTED_BAT =
+            registerMobWithRender("infested_bat", 0.5F, 0.8F, InfestedBat::new, PARASITE_CATEGORY, 12, InfestedBat::setAttributes);
 
-    public static final RegistryObject<EntityType<InfestedSpider>> INFESTED_SPIDER =
-            registerMobWithRender("infested_spider", 1.4F, 0.9F, InfestedSpider::new, MobCategory.MONSTER, 12, InfestedSpider::setAttributes);
-    public static final RegistryObject<EntityType<WalkingSpiderHead>> WALKING_SPIDER_HEAD =
+    public static final DeferredHolder<EntityType<?>, EntityType<InfestedSpider>> INFESTED_SPIDER =
+            registerMobWithRender("infested_spider", 1.4F, 0.9F, InfestedSpider::new, PARASITE_CATEGORY, 12, InfestedSpider::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<WalkingSpiderHead>> WALKING_SPIDER_HEAD =
             registerMobWithCustomModel("walking_spider_head", "walking_spider_head", "walking_spider_head",
-                    "walking_spider_head", 0.8F, 0.6F, WalkingSpiderHead::new, MobCategory.MONSTER, 12,
+                    "walking_spider_head", 0.8F, 0.6F, WalkingSpiderHead::new, PARASITE_CATEGORY, 12,
                     WalkingSpiderHead::setAttributes);
 
-    public static <T extends Entity> RegistryObject<EntityType<T>> registerMiscWithRender(
+    public static <T extends Entity> DeferredHolder<EntityType<?>, EntityType<T>> registerMiscWithRender(
             String name, float width, float height,
             EntityType.EntityFactory<T> factory) {
         return registerMiscWithRender(name, name, width, height, factory);
     }
 
-    public static <T extends Entity> RegistryObject<EntityType<T>> registerMiscWithRender(
+    public static <T extends Entity> DeferredHolder<EntityType<?>, EntityType<T>> registerMiscWithRender(
             String name, String resBase, float width, float height,
             EntityType.EntityFactory<T> factory) {
         return ENTITIES.register(name, () -> {
@@ -241,53 +243,53 @@ public class ModEntities {
         });
     }
 
-    public static final RegistryObject<EntityType<InfestedVillager>> INFESTED_VILLAGER =
-            registerMobWithRender("infested_villager", 0.7F, 1.8F, InfestedVillager::new, MobCategory.MONSTER, 12, InfestedVillager::setAttributes);
-    public static final RegistryObject<EntityType<InfestedZombieVillager>> INFESTED_ZOMBIE_VILLAGER =
-            registerMobWithCustomModel("infested_zombie_villager", "infested_zombie_villager", "infested_villager", "infested_villager", 0.7F, 1.8F, InfestedZombieVillager::new, MobCategory.MONSTER, 12, InfestedZombieVillager::setAttributes);
-    public static final RegistryObject<EntityType<InfestedWolf>> INFESTED_WOLF =
-            registerMobWithRender("infested_wolf", 0.8F, 0.9F, InfestedWolf::new, MobCategory.MONSTER, 12, InfestedWolf::setAttributes);
-    public static final RegistryObject<EntityType<InfestedEnderman>> INFESTED_ENDERMAN =
-            registerMobWithRender("infested_enderman", 0.9F, 2.5F, InfestedEnderman::new, MobCategory.MONSTER, 12, InfestedEnderman::setAttributes);
-    public static final RegistryObject<EntityType<WalkingEndermanHead>> WALKING_ENDERMAN_HEAD =
-            registerMobWithRender("walking_enderman_head", 0.9F, 0.9F, WalkingEndermanHead::new, MobCategory.MONSTER, 12, WalkingEndermanHead::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<InfestedVillager>> INFESTED_VILLAGER =
+            registerMobWithRender("infested_villager", 0.7F, 1.8F, InfestedVillager::new, PARASITE_CATEGORY, 12, InfestedVillager::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<InfestedZombieVillager>> INFESTED_ZOMBIE_VILLAGER =
+            registerMobWithCustomModel("infested_zombie_villager", "infested_zombie_villager", "infested_villager", "infested_villager", 0.7F, 1.8F, InfestedZombieVillager::new, PARASITE_CATEGORY, 12, InfestedZombieVillager::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<InfestedWolf>> INFESTED_WOLF =
+            registerMobWithRender("infested_wolf", 0.8F, 0.9F, InfestedWolf::new, PARASITE_CATEGORY, 12, InfestedWolf::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<InfestedEnderman>> INFESTED_ENDERMAN =
+            registerMobWithRender("infested_enderman", 0.9F, 2.5F, InfestedEnderman::new, PARASITE_CATEGORY, 12, InfestedEnderman::setAttributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<WalkingEndermanHead>> WALKING_ENDERMAN_HEAD =
+            registerMobWithRender("walking_enderman_head", 0.9F, 0.9F, WalkingEndermanHead::new, PARASITE_CATEGORY, 12, WalkingEndermanHead::setAttributes);
 
 
-    public static final RegistryObject<EntityType<ContaminatedWater>> CONTAMINATED_WATER =
+    public static final DeferredHolder<EntityType<?>, EntityType<ContaminatedWater>> CONTAMINATED_WATER =
             registerMiscNoSummon("contaminated_water", 5.0F, 5.0F, ContaminatedWater::new);
-    public static final RegistryObject<EntityType<SlimeProjectile>> SLIME_PROJECTILE =
+    public static final DeferredHolder<EntityType<?>, EntityType<SlimeProjectile>> SLIME_PROJECTILE =
             registerMiscWithRender("slime_projectile", 0.3F, 0.3F, SlimeProjectile::new);
-    public static final RegistryObject<EntityType<InfestedSpiderWebProjectile>> INFESTED_SPIDER_WEB_PROJECTILE =
+    public static final DeferredHolder<EntityType<?>, EntityType<InfestedSpiderWebProjectile>> INFESTED_SPIDER_WEB_PROJECTILE =
             registerMiscWithRender("infested_spider_web_projectile", 0.3F, 0.3F, InfestedSpiderWebProjectile::new);
-    public static final RegistryObject<EntityType<InfestedSpiderWebBloodProjectile>> INFESTED_SPIDER_WEB_BLOOD_PROJECTILE =
+    public static final DeferredHolder<EntityType<?>, EntityType<InfestedSpiderWebBloodProjectile>> INFESTED_SPIDER_WEB_BLOOD_PROJECTILE =
             registerMiscWithRender("infested_spider_web_blood_projectile", 0.3F, 0.3F, InfestedSpiderWebBloodProjectile::new);
-    public static final RegistryObject<EntityType<InfestedCaveSpiderWebProjectile>> INFESTED_CAVE_SPIDER_WEB_PROJECTILE =
+    public static final DeferredHolder<EntityType<?>, EntityType<InfestedCaveSpiderWebProjectile>> INFESTED_CAVE_SPIDER_WEB_PROJECTILE =
             registerMiscWithRender("infested_cave_spider_web_projectile", 0.3F, 0.3F, InfestedCaveSpiderWebProjectile::new);
-    public static final RegistryObject<EntityType<AcidBullet>> ACID_BULLET =
+    public static final DeferredHolder<EntityType<?>, EntityType<AcidBullet>> ACID_BULLET =
             registerMiscWithRender("acid_bullet", 0.4F, 0.4F, AcidBullet::new);
-    public static final RegistryObject<EntityType<BiomassEgg>> BIOMASS_EGG =
+    public static final DeferredHolder<EntityType<?>, EntityType<BiomassEgg>> BIOMASS_EGG =
             registerMiscWithRender("biomass_egg", 0.2F, 0.2F, BiomassEgg::new);
-    public static final RegistryObject<EntityType<BoneArrow>> BONE_ARROW =
+    public static final DeferredHolder<EntityType<?>, EntityType<BoneArrow>> BONE_ARROW =
             registerMiscWithRender("bone_arrow", 0.2F, 0.2F, BoneArrow::new);
-    public static final RegistryObject<EntityType<BoneFragment>> BONE_FRAGMENT =
+    public static final DeferredHolder<EntityType<?>, EntityType<BoneFragment>> BONE_FRAGMENT =
             registerMiscNoSummon("bone_fragment", 0.3F, 0.3F, BoneFragment::new);
-    public static final RegistryObject<EntityType<InfestedThrownEnderPearl>> INFESTED_ENDER_PEARL =
+    public static final DeferredHolder<EntityType<?>, EntityType<InfestedThrownEnderPearl>> INFESTED_ENDER_PEARL =
             registerMiscTracking("infested_ender_pearl", 0.5F, 0.5F, InfestedThrownEnderPearl::new, 4, 10);
 
-    public static final RegistryObject<EntityType<ThrownWoodenSpear>> THROWN_WOODEN_SPEAR =
+    public static final DeferredHolder<EntityType<?>, EntityType<ThrownWoodenSpear>> THROWN_WOODEN_SPEAR =
             registerMiscTracking("thrown_wooden_spear", 0.5F, 0.5F, ThrownWoodenSpear::new, 4, 20);
-    public static final RegistryObject<EntityType<ThrownStoneSpear>> THROWN_STONE_SPEAR =
+    public static final DeferredHolder<EntityType<?>, EntityType<ThrownStoneSpear>> THROWN_STONE_SPEAR =
             registerMiscTracking("thrown_stone_spear", 0.5F, 0.5F, ThrownStoneSpear::new, 4, 20);
-    public static final RegistryObject<EntityType<ThrownFlintSpear>> THROWN_FLINT_SPEAR =
+    public static final DeferredHolder<EntityType<?>, EntityType<ThrownFlintSpear>> THROWN_FLINT_SPEAR =
             registerMiscTracking("thrown_flint_spear", 0.5F, 0.5F, ThrownFlintSpear::new, 4, 20);
-    public static final RegistryObject<EntityType<ThrownCopperSpear>> THROWN_COPPER_SPEAR =
+    public static final DeferredHolder<EntityType<?>, EntityType<ThrownCopperSpear>> THROWN_COPPER_SPEAR =
             registerMiscTracking("thrown_copper_spear", 0.5F, 0.5F, ThrownCopperSpear::new, 4, 20);
-    public static final RegistryObject<EntityType<ThrownIronSpear>> THROWN_IRON_SPEAR =
+    public static final DeferredHolder<EntityType<?>, EntityType<ThrownIronSpear>> THROWN_IRON_SPEAR =
             registerMiscTracking("thrown_iron_spear", 0.5F, 0.5F, ThrownIronSpear::new, 4, 20);
-    public static final RegistryObject<EntityType<ThrownGoldenSpear>> THROWN_GOLDEN_SPEAR =
+    public static final DeferredHolder<EntityType<?>, EntityType<ThrownGoldenSpear>> THROWN_GOLDEN_SPEAR =
             registerMiscTracking("thrown_golden_spear", 0.5F, 0.5F, ThrownGoldenSpear::new, 4, 20);
-    public static final RegistryObject<EntityType<ThrownDiamondSpear>> THROWN_DIAMOND_SPEAR =
+    public static final DeferredHolder<EntityType<?>, EntityType<ThrownDiamondSpear>> THROWN_DIAMOND_SPEAR =
             registerMiscTracking("thrown_diamond_spear", 0.5F, 0.5F, ThrownDiamondSpear::new, 4, 20);
-    public static final RegistryObject<EntityType<ThrownNetheriteSpear>> THROWN_NETHERITE_SPEAR =
+    public static final DeferredHolder<EntityType<?>, EntityType<ThrownNetheriteSpear>> THROWN_NETHERITE_SPEAR =
             registerMiscTracking("thrown_netherite_spear", 0.5F, 0.5F, ThrownNetheriteSpear::new, 4, 20);
 }

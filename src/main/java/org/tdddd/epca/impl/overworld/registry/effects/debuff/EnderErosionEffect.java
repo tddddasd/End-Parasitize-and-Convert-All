@@ -10,10 +10,9 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.living.MobEffectEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.tdddd.epca.impl.overworld.registry.effects.RemovableEffect;
 import org.tdddd.yawning_neko_api.damages.ModDamageTypes;
 
@@ -30,7 +29,7 @@ public class EnderErosionEffect extends MobEffect implements RemovableEffect {
     public EnderErosionEffect() {
         super(MobEffectCategory.BENEFICIAL, 0x8B008B);
 
-        MinecraftForge.EVENT_BUS.register(this);
+        NeoForge.EVENT_BUS.register(this);
     }
 
     @Override
@@ -39,7 +38,7 @@ public class EnderErosionEffect extends MobEffect implements RemovableEffect {
     }
 
     @Override
-    public void applyEffectTick(LivingEntity entity, int amplifier) {
+    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
         if (!entity.level().isClientSide) {
 
             UUID uuid = entity.getUUID();
@@ -48,19 +47,20 @@ public class EnderErosionEffect extends MobEffect implements RemovableEffect {
             erosionValues.put(uuid, newErosion);
         }
         super.applyEffectTick(entity, amplifier);
+        return true;
     }
 
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
 
         return duration % 10 == 0;
     }
 
     @SubscribeEvent
-    public void onLivingTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase == TickEvent.Phase.END && !event.player.level().isClientSide) {
-            UUID uuid = event.player.getUUID();
-            if (event.player.hasEffect(this)) {
+    public void onLivingTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+        if (!event.getEntity().level().isClientSide) {
+            UUID uuid = event.getEntity().getUUID();
+            if (event.getEntity().hasEffect(org.tdddd.epca.impl.overworld.registry.ModEffects.ENDER_EROSION)) {
 
                 int timer = erosionTimers.getOrDefault(uuid, 0);
                 timer++;
@@ -142,8 +142,8 @@ public class EnderErosionEffect extends MobEffect implements RemovableEffect {
     }
 
     @SubscribeEvent
-    public void onEntityDeath(net.minecraftforge.event.entity.living.LivingDeathEvent event) {
-        if (event.getEntity().hasEffect(this)) {
+    public void onEntityDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
+        if (event.getEntity().hasEffect(org.tdddd.epca.impl.overworld.registry.ModEffects.ENDER_EROSION)) {
 
             UUID uuid = event.getEntity().getUUID();
             erosionValues.remove(uuid);
@@ -151,20 +151,5 @@ public class EnderErosionEffect extends MobEffect implements RemovableEffect {
         }
     }
 
-    @Override
-    public void addAttributeModifiers(LivingEntity entity, AttributeMap attributeMap, int amplifier) {
-        super.addAttributeModifiers(entity, attributeMap, amplifier);
 
-        if (!entity.level().isClientSide) {
-            UUID uuid = entity.getUUID();
-            erosionValues.put(uuid, 0f);
-            erosionTimers.put(uuid, 0);
-        }
-    }
-
-    @Override
-    public void removeAttributeModifiers(LivingEntity entity, AttributeMap attributeMap, int amplifier) {
-        super.removeAttributeModifiers(entity, attributeMap, amplifier);
-
-    }
 }

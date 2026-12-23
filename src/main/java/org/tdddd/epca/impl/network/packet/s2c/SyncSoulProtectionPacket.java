@@ -1,12 +1,23 @@
 package org.tdddd.epca.impl.network.packet.s2c;
 
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.tdddd.epca.impl.client.effect.SoulProtectionClientCache;
 
 import java.util.function.Supplier;
 
-public class SyncSoulProtectionPacket {
+public class SyncSoulProtectionPacket implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<SyncSoulProtectionPacket> TYPE = new CustomPacketPayload.Type<>(
+            ResourceLocation.fromNamespaceAndPath("epca", "sync_soul_protection_packet"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, SyncSoulProtectionPacket> CODEC =
+            StreamCodec.ofMember(SyncSoulProtectionPacket::encode, SyncSoulProtectionPacket::decode);
+
+    @Override
+    public CustomPacketPayload.Type<?> type() { return TYPE; }
+
 
     public static final int MAX_ENTRIES = 256;
 
@@ -21,7 +32,7 @@ public class SyncSoulProtectionPacket {
         this.remainingTicks = remainingTicks;
     }
 
-    public void encode(FriendlyByteBuf buf) {
+    public void encode(RegistryFriendlyByteBuf buf) {
         buf.writeVarInt(this.entityIds.length);
         for (int i = 0; i < this.entityIds.length; i++) {
             buf.writeVarInt(this.entityIds[i]);
@@ -29,7 +40,7 @@ public class SyncSoulProtectionPacket {
         }
     }
 
-    public static SyncSoulProtectionPacket decode(FriendlyByteBuf buf) {
+    public static SyncSoulProtectionPacket decode(RegistryFriendlyByteBuf buf) {
         int size = buf.readVarInt();
 
         if (size < 0 || size > MAX_ENTRIES) {
@@ -45,9 +56,9 @@ public class SyncSoulProtectionPacket {
         return new SyncSoulProtectionPacket(entityIds, remainingTicks);
     }
 
-    public void handle(Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() ->
+    public void handle(IPayloadContext ctx) {
+        ctx.enqueueWork(() ->
                 SoulProtectionClientCache.applyBatch(this.entityIds, this.remainingTicks));
-        ctx.get().setPacketHandled(true);
+
     }
 }

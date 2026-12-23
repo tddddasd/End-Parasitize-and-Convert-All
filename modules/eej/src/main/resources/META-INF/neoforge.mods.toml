@@ -1,0 +1,45 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "eej"
+version = "${version}"
+displayName = "End:Element Journey"
+authors = "tddddasd"
+logoFile = "eej_icon.png"
+
+[[dependencies.eej]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.228,21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.eej]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.eej]]
+modId = "jei"
+type = "optional"
+versionRange = "[19,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.eej]]
+modId = "geckolib"
+type = "optional"
+versionRange = "[4.8.4,5)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.eej]]
+modId = "jade"
+type = "optional"
+versionRange = "[15,)"
+ordering = "AFTER"
+side = "BOTH"

@@ -7,9 +7,8 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.network.ModNetwork;
 import org.tdddd.epca.impl.network.packet.s2c.SyncSoulProtectionPacket;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
@@ -19,7 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@Mod.EventBusSubscriber
+@net.neoforged.fml.common.EventBusSubscriber
 public final class SoulProtectionSyncHandler {
 
     public static final int SYNC_INTERVAL_TICKS = 20;
@@ -32,10 +31,7 @@ public final class SoulProtectionSyncHandler {
     }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
+    public static void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
         tickCounter++;
         MinecraftServer server = event.getServer();
         for (ServerLevel level : server.getAllLevels()) {
@@ -48,7 +44,7 @@ public final class SoulProtectionSyncHandler {
     }
 
     private static void syncLevel(ServerLevel level) {
-        MobEffect effectType = ModEffects.SOUL_PROTECTION.get();
+        net.minecraft.core.Holder<MobEffect> effectType = ModEffects.SOUL_PROTECTION;
         List<ServerPlayer> players = level.players();
         if (effectType == null || players.isEmpty()) {
             return;

@@ -80,8 +80,8 @@ public final class ItemLayerConfig {
 
         public Builder mask(String mask) {
             this.maskOverride = mask.indexOf(':') >= 0
-                    ? new ResourceLocation(mask)
-                    : new ResourceLocation("epca", mask);
+                    ? ResourceLocation.parse(mask)
+                    : ResourceLocation.fromNamespaceAndPath("epca", mask);
             return this;
         }
 

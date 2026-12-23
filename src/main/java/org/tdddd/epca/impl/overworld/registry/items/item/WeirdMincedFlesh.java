@@ -15,9 +15,9 @@ public class WeirdMincedFlesh extends Item {
 
         return new FoodProperties.Builder()
                 .nutrition(6)
-                .saturationMod(0.4F)
+                .saturationModifier(0.4F)
                 .effect(() -> new MobEffectInstance(
-                        ModEffects.PARA_CURSE.get(),
+                        ModEffects.PARA_CURSE,
                         15 * 20,
                         0
                 ), 0.3F)

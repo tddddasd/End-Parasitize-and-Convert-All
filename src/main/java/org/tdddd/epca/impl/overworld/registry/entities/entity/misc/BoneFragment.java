@@ -29,7 +29,7 @@ public class BoneFragment extends ThrowableProjectile {
     }
 
     @Override
-    protected void defineSynchedData() {}
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {}
 
     @Override
     public void tick() {
@@ -61,7 +61,7 @@ public class BoneFragment extends ThrowableProjectile {
                 applyParaCurseEffect(livingTarget);
 
                 if (this.random.nextFloat() < 0.1f) {
-                    livingTarget.addEffect(new MobEffectInstance(ModEffects.BLEEDING.get(), 5 * 20, 0));
+                    livingTarget.addEffect(new MobEffectInstance(ModEffects.BLEEDING, 5 * 20, 0));
                 }
 
                 if (target instanceof LivingEntity living && this.getPersistentData().getBoolean("InfestedFireArrow")) {
@@ -73,11 +73,11 @@ public class BoneFragment extends ThrowableProjectile {
     }
 
     private void applyParaCurseEffect(LivingEntity target) {
-        var existingEffect = target.getEffect(ModEffects.PARA_CURSE.get());
+        var existingEffect = target.getEffect(ModEffects.PARA_CURSE);
 
         if (existingEffect != null) {
 
-            target.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 30 * 20, 0));
+            target.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 30 * 20, 0));
         }
     }
 

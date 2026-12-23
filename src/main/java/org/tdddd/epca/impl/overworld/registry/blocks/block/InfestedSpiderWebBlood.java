@@ -118,8 +118,8 @@ public class InfestedSpiderWebBlood extends WebBlock implements EntityBlock, Inf
 
         long lastEffect = data.getLong("InfestedWebLastEffect");
         if (now - lastEffect >= 20) {
-            living.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 20 * 20, 0));
-            living.addEffect(new MobEffectInstance(ModEffects.BLEEDING.get(), 15 * 20, 0));
+            living.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 20 * 20, 0));
+            living.addEffect(new MobEffectInstance(ModEffects.BLEEDING, 15 * 20, 0));
             data.putLong("InfestedWebLastEffect", now);
         }
     }

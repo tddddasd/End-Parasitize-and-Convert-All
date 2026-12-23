@@ -12,14 +12,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.ForgeSpawnEggItem;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import org.jetbrains.annotations.NotNull;
 import org.tdddd.epca.impl.overworld.data.BeckonSpawnRules;
 import org.tdddd.epca.impl.overworld.data.EvolutionManager;
 import org.tdddd.epca.impl.overworld.registry.ModEntities;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.link.StageIIBeckon;
 
-public class StageIIBeckonSpawnEgg extends ForgeSpawnEggItem {
+public class StageIIBeckonSpawnEgg extends DeferredSpawnEggItem {
     private static final String LAST_FAIL_TIME_KEY = "epca_beckon_last_fail_time";
     private static final String FAIL_COUNT_KEY = "epca_beckon_fail_count";
     private static final long RESET_INTERVAL_MS = 5000;

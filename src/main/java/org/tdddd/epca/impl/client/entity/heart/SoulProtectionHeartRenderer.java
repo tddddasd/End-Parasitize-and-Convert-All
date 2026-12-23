@@ -183,7 +183,7 @@ public final class SoulProtectionHeartRenderer {
         }
         clientTickCounter++;
 
-        MobEffect effectType = ModEffects.SOUL_PROTECTION.get();
+        var effectType = ModEffects.SOUL_PROTECTION;
         for (Entity entity : level.entitiesForRendering()) {
             if (!(entity instanceof LivingEntity living)) {
                 continue;
@@ -213,6 +213,7 @@ public final class SoulProtectionHeartRenderer {
 
     public static void submit(LivingEntity entity, PoseStack poseStack, MultiBufferSource bufferSource,
                               float partialTick) {
+        if (org.tdddd.epca.impl.client.render.compat.IrisShaderCompat.shadowPass()) return;
         if (RENDER_EFFECT_ENABLED) {
             submitFlame(entity, poseStack, bufferSource, partialTick);
         }
@@ -220,7 +221,7 @@ public final class SoulProtectionHeartRenderer {
 
     private static void submitFlame(LivingEntity entity, PoseStack poseStack, MultiBufferSource bufferSource,
                               float partialTick) {
-        MobEffect effectType = ModEffects.SOUL_PROTECTION.get();
+        var effectType = ModEffects.SOUL_PROTECTION;
         if (effectType == null) {
             return;
         }

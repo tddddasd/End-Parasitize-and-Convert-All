@@ -38,11 +38,11 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.GoToBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PlaceBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
 
 import java.util.List;
@@ -52,7 +52,7 @@ public class WalkingEndermanHead extends WalkingHeadEntity implements GeoEntity,
 
     @Override
     public ResourceLocation getGlowTexture() {
-        return new ResourceLocation(epca.MODID, "textures/entity/walking_enderman_head_unstable_glow.png");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "textures/entity/walking_enderman_head_unstable_glow.png");
     }
 
     public enum Variant {
@@ -154,7 +154,7 @@ public class WalkingEndermanHead extends WalkingHeadEntity implements GeoEntity,
             if (carried != null) {
                 updateCarriedEntityPosition(carried);
                 if (this.isOnFire()) {
-                    carried.setSecondsOnFire(5);
+                    carried.igniteForSeconds(5);
                 } else {
                     carried.setRemainingFireTicks(-1);
                 }
@@ -530,21 +530,19 @@ public class WalkingEndermanHead extends WalkingHeadEntity implements GeoEntity,
     }
 
     public void playAmbientSound() {
-        if (this.getTarget() != null && !this.isSilent()) {
-            this.playSound(ModSoundEvents.INFESTED_ENDERMAN_SCREAM.get());
-        } else if (!this.isSilent()) {
-            this.playSound(ModSoundEvents.INFESTED_ENDERMAN_IDLE.get());
+        if (!this.isSilent()) {
+            this.playSound(ModSoundEvents.WALKING_ENDERMAN_HEAD_SAY.get(), 1.0F, 1.0F);
         }
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return ModSoundEvents.INFESTED_ENDERMAN_HURT.get();
+        return ModSoundEvents.WALKING_ENDERMAN_HEAD_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return ModSoundEvents.INFESTED_ENDERMAN_DEATH.get();
+        return ModSoundEvents.WALKING_ENDERMAN_HEAD_DEATH.get();
     }
 
     @Override
@@ -584,10 +582,10 @@ public class WalkingEndermanHead extends WalkingHeadEntity implements GeoEntity,
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_CARRIED_ENTITY_ID, -1);
-        this.entityData.define(DATA_VARIANT, Variant.DEFAULT.ordinal());
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
+        super.defineSynchedData(dataBuilder);
+        dataBuilder.define(DATA_CARRIED_ENTITY_ID, -1);
+        dataBuilder.define(DATA_VARIANT, Variant.DEFAULT.ordinal());
     }
 
     @Override
@@ -857,9 +855,9 @@ public class WalkingEndermanHead extends WalkingHeadEntity implements GeoEntity,
     public ResourceLocation getTextureResource() {
         switch (getVariant()) {
             case UNSTABLE:
-                return new ResourceLocation("epca", "textures/entity/walking_enderman_head_unstable.png");
+                return ResourceLocation.fromNamespaceAndPath("epca", "textures/entity/walking_enderman_head_unstable.png");
             default:
-                return new ResourceLocation("epca", "textures/entity/walking_enderman_head.png");
+                return ResourceLocation.fromNamespaceAndPath("epca", "textures/entity/walking_enderman_head.png");
         }
     }
 }

@@ -11,7 +11,7 @@ public class ViralEffect extends MobEffect implements RemovableEffect {
     }
 
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         int interval = 1 << amplifier;
         return interval > 0 ? duration % interval == 0 : true;
     }

@@ -11,7 +11,7 @@ public interface IItemShaderLayer {
     String name();
 
     default ResourceLocation id() {
-        return new ResourceLocation("epca", "item_layer/" + name());
+        return ResourceLocation.fromNamespaceAndPath("epca", "item_layer/" + name());
     }
 
     ShaderInstance shader();

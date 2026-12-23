@@ -9,12 +9,12 @@ import software.bernie.geckolib.renderer.GeoArmorRenderer;
 
 public class LivingArmorRenderer extends GeoArmorRenderer<LivingArmorItem> {
     public LivingArmorRenderer() {
-        super(new DefaultedItemGeoModel<>(new ResourceLocation(epca.MODID, "armor/living_armor")));
+        super(new DefaultedItemGeoModel<>(ResourceLocation.fromNamespaceAndPath(epca.MODID, "armor/living_armor")));
     }
 
     @Override
     public ResourceLocation getTextureLocation(LivingArmorItem animatable) {
-        return new ResourceLocation(epca.MODID, "textures/armor/living_armor.png");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "textures/armor/living_armor.png");
     }
 
     @Override

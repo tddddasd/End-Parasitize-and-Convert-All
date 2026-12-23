@@ -27,11 +27,11 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.PlaceBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.misc.BoneFragment;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
 
 public class WalkingSkeletonHead extends WalkingHeadEntity implements GeoEntity, Enemy {
@@ -46,10 +46,10 @@ public class WalkingSkeletonHead extends WalkingHeadEntity implements GeoEntity,
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
+        super.defineSynchedData(dataBuilder);
 
-        this.entityData.define(DATA_VARIANT, WalkingSkeletonHead.Variant.DEFAULT.ordinal());
+        dataBuilder.define(DATA_VARIANT, WalkingSkeletonHead.Variant.DEFAULT.ordinal());
     }
 
     public WalkingSkeletonHead(EntityType<? extends PathfinderMob> type, Level level) {
@@ -262,9 +262,9 @@ public class WalkingSkeletonHead extends WalkingHeadEntity implements GeoEntity,
     public ResourceLocation getTextureResource() {
         switch (getVariant()) {
             case FIRED:
-                return new ResourceLocation("epca", "textures/entity/walking_skeleton_head_fired.png");
+                return ResourceLocation.fromNamespaceAndPath("epca", "textures/entity/walking_skeleton_head_fired.png");
             default:
-                return new ResourceLocation("epca", "textures/entity/walking_skeleton_head.png");
+                return ResourceLocation.fromNamespaceAndPath("epca", "textures/entity/walking_skeleton_head.png");
         }
     }
 }

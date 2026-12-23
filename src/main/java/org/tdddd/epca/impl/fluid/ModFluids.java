@@ -6,32 +6,31 @@ import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.minecraftforge.fluids.FluidType;
-import net.minecraftforge.fluids.ForgeFlowingFluid;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.BaseFlowingFluid;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.registry.ModBlocks;
 import org.tdddd.epca.impl.overworld.registry.ModItems;
 
 public class ModFluids {
     public static final DeferredRegister<Fluid> FLUIDS =
-            DeferredRegister.create(ForgeRegistries.FLUIDS, epca.MODID);
+            DeferredRegister.create(net.minecraft.core.registries.BuiltInRegistries.FLUID, epca.MODID);
     public static final DeferredRegister<FluidType> FLUID_TYPES =
-            DeferredRegister.create(ForgeRegistries.Keys.FLUID_TYPES, epca.MODID);
+            DeferredRegister.create(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.FLUID_TYPES, epca.MODID);
 
-    public static final RegistryObject<FluidType> ACID_SOLUTION_FLUID_TYPE = FLUID_TYPES.register(
+    public static final DeferredHolder<FluidType, FluidType> ACID_SOLUTION_FLUID_TYPE = FLUID_TYPES.register(
             "acid_solution",
             AcidSolutionType::new
     );
 
-    public static final RegistryObject<FlowingFluid> ACID_SOLUTION = FLUIDS.register(
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, FlowingFluid> ACID_SOLUTION = FLUIDS.register(
             "acid_solution",
             () -> new AcidSolutionFluid.Source(createAcidSolutionProperties())
     );
 
-    public static final RegistryObject<FlowingFluid> FLOWING_ACID_SOLUTION = FLUIDS.register(
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, FlowingFluid> FLOWING_ACID_SOLUTION = FLUIDS.register(
             "flowing_acid_solution",
             () -> new AcidSolutionFluid.Flowing(createAcidSolutionProperties())
     );
@@ -49,8 +48,8 @@ public class ModFluids {
             .craftRemainder(net.minecraft.world.item.Items.BUCKET)
             .stacksTo(1);
 
-    private static ForgeFlowingFluid.Properties createAcidSolutionProperties() {
-        return new ForgeFlowingFluid.Properties(
+    private static BaseFlowingFluid.Properties createAcidSolutionProperties() {
+        return new BaseFlowingFluid.Properties(
                 ACID_SOLUTION_FLUID_TYPE,
                 ACID_SOLUTION,
                 FLOWING_ACID_SOLUTION

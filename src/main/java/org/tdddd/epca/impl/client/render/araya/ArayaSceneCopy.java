@@ -10,7 +10,7 @@ import org.tdddd.epca.impl.epca;
 public final class ArayaSceneCopy {
 
     public static final ResourceLocation TEXTURE_ID =
-            new ResourceLocation(epca.MODID, "araya_scene_copy");
+            ResourceLocation.fromNamespaceAndPath(epca.MODID, "araya_scene_copy");
 
     private static final int GL_TEXTURE_2D = 3553;
     private static final int GL_TEXTURE_MIN_FILTER = 10241;

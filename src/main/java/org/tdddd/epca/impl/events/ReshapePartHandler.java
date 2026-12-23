@@ -5,31 +5,29 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.epca;
 
-@Mod.EventBusSubscriber(modid = epca.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID, bus = net.neoforged.fml.common.EventBusSubscriber.Bus.GAME)
 public class ReshapePartHandler {
 
     private static final String TARGET_ID = "epca:reshape_part";
 
     @SubscribeEvent
-    public static void onLevelTick(TickEvent.LevelTickEvent event) {
+    public static void onLevelTick(net.neoforged.neoforge.event.tick.LevelTickEvent.Post event) {
 
-        if (event.phase != TickEvent.Phase.END || event.level.isClientSide) {
+        if (event.getLevel().isClientSide) {
             return;
         }
 
-        Level level = event.level;
+        Level level = event.getLevel();
 
         AABB originBox = new AABB(BlockPos.ZERO).inflate(0.001);
 
         level.getEntities(null, originBox).forEach(entity -> {
 
-            ResourceLocation rl = ForgeRegistries.ENTITY_TYPES.getKey(entity.getType());
+            ResourceLocation rl = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
             if (rl != null && rl.toString().equals(TARGET_ID)) {
 
                 if (entity.getX() == 0.0D && entity.getY() == 0.0D && entity.getZ() == 0.0D) {

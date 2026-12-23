@@ -1,8 +1,8 @@
 package org.tdddd.epca.impl.client.render;
 
-import net.minecraftforge.eventbus.api.IEventBus;
+import net.neoforged.bus.api.IEventBus;
 import org.tdddd.epca.impl.overworld.registry.ModTags;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import org.tdddd.epca.impl.client.render.compat.IrisShaderCompat;
 import org.tdddd.epca.impl.client.render.araya.ArayaSlashShaders;
 import org.tdddd.epca.impl.client.render.shader.EpcaShaders;
@@ -23,7 +23,7 @@ public final class EpcaRenderClient {
 
         modEventBus.addListener(ArayaSlashShaders::onRegisterShaders);
 
-        modEventBus.addListener(SkyRuptureShaders::onTextureAtlasStitched);
+
     }
 
     public static void onClientSetup(FMLClientSetupEvent event) {

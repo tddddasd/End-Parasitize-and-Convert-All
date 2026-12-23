@@ -1,12 +1,23 @@
 package org.tdddd.epca.impl.network.packet.s2c;
 
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.tdddd.epca.impl.client.effect.ArayaSlashClientCache;
 
 import java.util.function.Supplier;
 
-public class SpawnArayaSlashPacket {
+public class SpawnArayaSlashPacket implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<SpawnArayaSlashPacket> TYPE = new CustomPacketPayload.Type<>(
+            ResourceLocation.fromNamespaceAndPath("epca", "spawn_araya_slash_packet"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, SpawnArayaSlashPacket> CODEC =
+            StreamCodec.ofMember(SpawnArayaSlashPacket::encode, SpawnArayaSlashPacket::decode);
+
+    @Override
+    public CustomPacketPayload.Type<?> type() { return TYPE; }
+
 
     private final double x;
     private final double y;
@@ -25,7 +36,7 @@ public class SpawnArayaSlashPacket {
         this.startTick = startTick;
     }
 
-    public void encode(FriendlyByteBuf buf) {
+    public void encode(RegistryFriendlyByteBuf buf) {
         buf.writeDouble(this.x);
         buf.writeDouble(this.y);
         buf.writeDouble(this.z);
@@ -34,16 +45,16 @@ public class SpawnArayaSlashPacket {
         buf.writeVarLong(this.startTick);
     }
 
-    public static SpawnArayaSlashPacket decode(FriendlyByteBuf buf) {
+    public static SpawnArayaSlashPacket decode(RegistryFriendlyByteBuf buf) {
         return new SpawnArayaSlashPacket(buf.readDouble(), buf.readDouble(), buf.readDouble(),
                 buf.readFloat(), buf.readFloat(), buf.readVarLong());
     }
 
-    public void handle(Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> ArayaSlashClientCache.add(
+    public void handle(IPayloadContext ctx) {
+        ctx.enqueueWork(() -> ArayaSlashClientCache.add(
                 new net.minecraft.world.phys.Vec3(this.x, this.y, this.z),
                 new net.minecraft.world.phys.Vec3(this.directionX, 0.0D, this.directionZ),
                 this.startTick));
-        ctx.get().setPacketHandled(true);
+
     }
 }

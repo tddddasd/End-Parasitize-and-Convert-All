@@ -7,7 +7,6 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraftforge.registries.ForgeRegistries;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -41,7 +40,7 @@ public class EntityKillCountManager implements ResourceManagerReloadListener {
     }
 
     public static int getMaxKillCount(LivingEntity entity) {
-        String entityId = ForgeRegistries.ENTITY_TYPES.getKey(entity.getType()).toString();
+        String entityId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
         return MAX_KILL_COUNTS.getOrDefault(entityId, 0);
     }
 
@@ -73,7 +72,7 @@ public class EntityKillCountManager implements ResourceManagerReloadListener {
     }
 
     public static boolean hasKillCount(LivingEntity entity) {
-        String entityId = ForgeRegistries.ENTITY_TYPES.getKey(entity.getType()).toString();
+        String entityId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
         return MAX_KILL_COUNTS.containsKey(entityId);
     }
 

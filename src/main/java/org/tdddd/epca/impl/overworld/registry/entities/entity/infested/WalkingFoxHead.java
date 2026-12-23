@@ -21,7 +21,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.Tags;
+import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.Nullable;
 import org.tdddd.epca.impl.client.entity.EpcaGeoAnimations;
 import org.tdddd.epca.impl.overworld.data.EvolutionManager;
@@ -30,11 +30,11 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.PlaceBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
 import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 
 public class WalkingFoxHead extends WalkingHeadEntity implements GeoEntity, Enemy {
 
@@ -203,9 +203,8 @@ public class WalkingFoxHead extends WalkingHeadEntity implements GeoEntity, Enem
 
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
-                                        MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData,
-                                        @Nullable CompoundTag tag) {
-        spawnGroupData = super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData, tag);
+                                        MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData) {
+        spawnGroupData = super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
         if (level.getBiome(this.blockPosition()).is(Tags.Biomes.IS_SNOWY)) {
             this.setVariant(Variant.SNOW);
         }
@@ -213,9 +212,9 @@ public class WalkingFoxHead extends WalkingHeadEntity implements GeoEntity, Enem
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_VARIANT, Variant.DEFAULT.ordinal());
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
+        super.defineSynchedData(dataBuilder);
+        dataBuilder.define(DATA_VARIANT, Variant.DEFAULT.ordinal());
     }
 
     public Variant getVariant() {
@@ -230,8 +229,8 @@ public class WalkingFoxHead extends WalkingHeadEntity implements GeoEntity, Enem
 
     public ResourceLocation getTextureResource() {
         return getVariant() == Variant.SNOW ?
-                new ResourceLocation("epca", "textures/entity/walking_snow_fox_head.png") :
-                new ResourceLocation("epca", "textures/entity/walking_fox_head.png");
+                ResourceLocation.fromNamespaceAndPath("epca", "textures/entity/walking_snow_fox_head.png") :
+                ResourceLocation.fromNamespaceAndPath("epca", "textures/entity/walking_fox_head.png");
     }
 
     @Override

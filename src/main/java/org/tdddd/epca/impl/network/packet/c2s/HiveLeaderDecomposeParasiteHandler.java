@@ -59,7 +59,7 @@ public final class HiveLeaderDecomposeParasiteHandler {
 
     @Nullable
     public static LivingEntity pickParasite(ServerPlayer player) {
-        double reach = player.getEntityReach();
+        double reach = player.entityInteractionRange();
         if (reach <= 0.0D) return null;
 
         Vec3 from = player.getEyePosition();
@@ -89,15 +89,15 @@ public final class HiveLeaderDecomposeParasiteHandler {
     }
 
     private static void dropLootTableOnly(ServerLevel serverLevel, LivingEntity target, Player decomposer) {
-        LootTable lootTable = serverLevel.getServer().getLootData().getLootTable(target.getLootTable());
+        LootTable lootTable = serverLevel.getServer().reloadableRegistries().getLootTable(target.getLootTable());
         DamageSource source = decomposer.damageSources().playerAttack(decomposer);
 
         LootParams params = new LootParams.Builder(serverLevel)
                 .withParameter(LootContextParams.THIS_ENTITY, target)
                 .withParameter(LootContextParams.ORIGIN, target.position())
                 .withParameter(LootContextParams.DAMAGE_SOURCE, source)
-                .withOptionalParameter(LootContextParams.KILLER_ENTITY, decomposer)
-                .withOptionalParameter(LootContextParams.DIRECT_KILLER_ENTITY, decomposer)
+                .withOptionalParameter(LootContextParams.ATTACKING_ENTITY, decomposer)
+                .withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, decomposer)
                 .withOptionalParameter(LootContextParams.LAST_DAMAGE_PLAYER, decomposer)
                 .withLuck(decomposer.getLuck())
                 .create(LootContextParamSets.ENTITY);

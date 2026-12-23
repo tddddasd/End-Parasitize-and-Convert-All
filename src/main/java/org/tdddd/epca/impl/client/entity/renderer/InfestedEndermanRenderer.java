@@ -60,7 +60,7 @@ public class InfestedEndermanRenderer extends EpcaGeoRenderer<InfestedEnderman> 
         poseStack.pushPose();
         preRender(poseStack, entity, bakedModel, bufferSource, glowBuffer,
                 false, partialTick, 15728880, OverlayTexture.NO_OVERLAY,
-                color[0], color[1], color[2], 1.0F);
+                net.minecraft.util.FastColor.ARGB32.color(255, (int)(color[0] * 255), (int)(color[1] * 255), (int)(color[2] * 255)));
         renderModelWithAlpha(poseStack, entity, bakedModel, glowRenderType,
                 bufferSource, glowBuffer, partialTick,
                 15728880, OverlayTexture.NO_OVERLAY,

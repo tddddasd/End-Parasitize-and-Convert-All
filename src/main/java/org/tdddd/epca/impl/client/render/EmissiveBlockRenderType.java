@@ -10,7 +10,7 @@ import org.tdddd.epca.impl.epca;
 public final class EmissiveBlockRenderType extends RenderType {
 
     public static final ResourceLocation SWEET_BERRY_FRUIT_TEXTURE =
-            new ResourceLocation(epca.MODID, "textures/block/infested_sweet_berry_bush_growed_e.png");
+            ResourceLocation.fromNamespaceAndPath(epca.MODID, "textures/block/infested_sweet_berry_bush_growed_e.png");
 
     public static final RenderType SWEET_BERRY_FRUIT = RenderType.create(
             epca.MODID + ":emissive_block",

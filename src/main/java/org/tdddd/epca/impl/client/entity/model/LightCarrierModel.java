@@ -10,7 +10,7 @@ import software.bernie.geckolib.model.GeoModel;
 public class LightCarrierModel extends GeoModel<LightCarrier> {
     @Override
     public ResourceLocation getModelResource(LightCarrier entity) {
-        return new ResourceLocation(epca.MODID, "geo/entity/light_carrier.geo.json");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "geo/entity/light_carrier.geo.json");
     }
 
     @Override
@@ -20,6 +20,6 @@ public class LightCarrierModel extends GeoModel<LightCarrier> {
 
     @Override
     public ResourceLocation getAnimationResource(LightCarrier entity) {
-        return new ResourceLocation(epca.MODID, "animations/light_carrier.animation.json");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "animations/light_carrier.animation.json");
     }
 }

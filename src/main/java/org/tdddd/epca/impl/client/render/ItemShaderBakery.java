@@ -51,7 +51,7 @@ public final class ItemShaderBakery {
 
     private static List<BakedQuad> bake(TextureAtlasSprite sprite) {
         List<BakedQuad> quads = new LinkedList<>();
-        ResourceLocation dummyLoc = new ResourceLocation(epca.MODID, "item_layer_bakery");
+        ResourceLocation dummyLoc = ResourceLocation.fromNamespaceAndPath(epca.MODID, "item_layer_bakery");
 
         List<BlockElement> unbaked;
         try {
@@ -67,7 +67,7 @@ public final class ItemShaderBakery {
                     quads.add(FACE_BAKERY.bakeQuad(
                             element.from, element.to, entry.getValue(), sprite,
                             entry.getKey(), IDENTITY_STATE,
-                            element.rotation, element.shade, dummyLoc));
+                            element.rotation, element.shade));
                 } catch (Exception ignored) {
                 }
             }

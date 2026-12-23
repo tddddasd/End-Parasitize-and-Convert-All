@@ -4,28 +4,28 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
 import org.tdddd.epca.impl.overworld.registry.effects.debuff.FearEffect;
 
-@Mod.EventBusSubscriber(modid = epca.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID, bus = net.neoforged.fml.common.EventBusSubscriber.Bus.GAME)
 public class PanicEffectEventHandler {
 
     @SubscribeEvent
-    public static void onLivingHurt(LivingHurtEvent event) {
+    public static void onLivingHurt(LivingIncomingDamageEvent event) {
 
         if (!(event.getSource().getEntity() instanceof LivingEntity attacker)) return;
 
         if (attacker instanceof Player) return;
 
-        MobEffectInstance panic = attacker.getEffect(ModEffects.FEAR.get());
+        MobEffectInstance panic = attacker.getEffect(ModEffects.FEAR);
         if (panic == null) return;
         if (panic.getAmplifier() < 0) return;
 
-        if (event.getSource().isIndirect()) return;
+        if (event.getSource().getEntity() != event.getSource().getDirectEntity()) return;
 
         LivingEntity victim = event.getEntity();
 

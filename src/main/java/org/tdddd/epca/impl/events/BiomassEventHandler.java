@@ -1,33 +1,29 @@
 package org.tdddd.epca.impl.events;
 
 import net.minecraft.network.chat.Component;
-import org.tdddd.epca.impl.events.ParasiteEvents;
 import org.tdddd.epca.impl.overworld.registry.ModTags;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.network.ModNetwork;
 import org.tdddd.epca.impl.network.packet.s2c.BiomassSyncPacket;
 import org.tdddd.epca.impl.overworld.data.BiomassManager;
 import org.tdddd.epca.impl.overworld.data.EntityBiomassCountManager;
 import org.tdddd.epca.impl.overworld.data.HiveLeaderManager;
 import org.tdddd.epca.impl.overworld.registry.ModParticles;
-import org.tdddd.epca.impl.overworld.registry.entities.*;
 import org.tdddd.epca.impl.epca;
 
 import java.util.Random;
 
-@Mod.EventBusSubscriber(modid = epca.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID, bus = net.neoforged.fml.common.EventBusSubscriber.Bus.GAME)
 public class BiomassEventHandler {
     private static final long COOLDOWN_TICKS = 200;
 
@@ -43,7 +39,7 @@ public class BiomassEventHandler {
     }
 
     @SubscribeEvent
-    public static void onLivingAttack(LivingAttackEvent event) {
+    public static void onLivingAttack(LivingIncomingDamageEvent event) {
         if (!(event.getSource().getEntity() instanceof Player player)) return;
         if (!HiveLeaderManager.isHiveLeader(player.getUUID())) return;
         if (!player.getMainHandItem().isEmpty()) return;
@@ -106,10 +102,6 @@ public class BiomassEventHandler {
         int total = BiomassManager.getBiomassPoints(player);
         ModNetwork.sendToPlayer(serverPlayer,
                 new BiomassSyncPacket(true, total));
-
-        // 粗制种特化：每次获得生物质立刻回复 1 生命。
-        org.tdddd.epca.impl.overworld.data.organ.species.HiveLeaderSpeciesManager
-                .onBiomassGained(player, amount);
     }
 
     public static void syncBiomass(Player player) {

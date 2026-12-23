@@ -26,12 +26,13 @@ public abstract class ItemRendererShaderLayerMixin {
     @Inject(method = "render",
             at = @At(value = "INVOKE",
                     target = "Lcom/mojang/blaze3d/vertex/PoseStack;popPose()V",
-                    ordinal = 1,
+                    ordinal = 0,
                     shift = At.Shift.BEFORE))
     private void epca$renderItemShaderLayers(ItemStack stack, ItemDisplayContext context, boolean leftHand,
                                              PoseStack poseStack, MultiBufferSource buffer,
                                              int packedLight, int packedOverlay, BakedModel model,
                                              CallbackInfo ci) {
+        if (org.tdddd.epca.impl.client.render.compat.IrisShaderCompat.shadowPass()) return;
         if (stack.isEmpty()) {
             return;
         }

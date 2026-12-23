@@ -16,6 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -53,6 +54,11 @@ import org.tdddd.epca.impl.overworld.registry.blocks.block.entity.InfestedSweetB
  * 随机刻让 0 → 1 生长；右键结果状态可采摘 {@code epca:infested_sweet_berries} 并回到 0。
  */
 public class InfestedSweetBerryBush extends BushBlock implements InfestedBlockInterface, EntityBlock {
+    public static final com.mojang.serialization.MapCodec<InfestedSweetBerryBush> CODEC = simpleCodec(InfestedSweetBerryBush::new);
+
+    @Override
+    protected com.mojang.serialization.MapCodec<InfestedSweetBerryBush> codec() { return CODEC; }
+
 
     /** 0 = 未结果，1 = 结果。 */
     public static final IntegerProperty AGE = IntegerProperty.create("age", 0, 1);
@@ -158,15 +164,14 @@ public class InfestedSweetBerryBush extends BushBlock implements InfestedBlockIn
             if (!level.isClientSide && state.getValue(AGE) >= 1) {
                 if (living.xOld != living.getX() || living.zOld != living.getZ()) {
                     living.hurt(level.damageSources().sweetBerryBush(), 1.0F);
-                    living.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 600, 0));
+                    living.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 600, 0));
                 }
             }
         }
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
-                                 InteractionHand hand, BlockHitResult hit) {
+    public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (state.getValue(AGE) >= 1) {
             if (!level.isClientSide) {
                 int count = 1 + level.random.nextInt(3);
@@ -190,7 +195,7 @@ public class InfestedSweetBerryBush extends BushBlock implements InfestedBlockIn
      */
     @Override
     @SuppressWarnings("deprecation")
-    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return new ItemStack(ModItems.INFESTED_SWEET_BERRIES.get());
     }
 
@@ -198,7 +203,7 @@ public class InfestedSweetBerryBush extends BushBlock implements InfestedBlockIn
      * Forge 更精确的 pick block 入口（{@code BlockState#getCloneItemStack}）。
      */
     @Override
-    public ItemStack getCloneItemStack(BlockState state, HitResult target, BlockGetter level, BlockPos pos, Player player) {
+    public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
         return new ItemStack(ModItems.INFESTED_SWEET_BERRIES.get());
     }
 

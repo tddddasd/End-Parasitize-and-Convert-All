@@ -27,9 +27,9 @@ public class InfestedSweetBerries extends Item {
 
         return new FoodProperties.Builder()
                 .nutrition(2)
-                .saturationMod(0.4F)
+                .saturationModifier(0.4F)
                 .effect(() -> new MobEffectInstance(
-                        ModEffects.PARA_CURSE.get(),
+                        ModEffects.PARA_CURSE,
                         10 * 20,
                         0
                 ), 1.0F)

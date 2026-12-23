@@ -25,13 +25,14 @@ public class FearEffect extends MobEffect implements RemovableEffect {
     }
 
     @Override
-    public void applyEffectTick(LivingEntity entity, int amplifier) {
+    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
 
-        if (entity.level().isClientSide) return;
+        if (entity.level().isClientSide) return true;
 
-        if (entity instanceof Player) return;
+        if (entity instanceof Player) return true;
 
         scramble(entity, amplifier);
+        return true;
     }
 
     public static void scramble(LivingEntity entity, int amplifier) {
@@ -57,7 +58,7 @@ public class FearEffect extends MobEffect implements RemovableEffect {
     }
 
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         return true;
     }
 

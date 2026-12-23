@@ -7,7 +7,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.entity.EntityType;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.tdddd.epca.impl.ModConfig;
 
 import java.io.InputStream;
@@ -53,7 +52,7 @@ public class EntityConversionManager implements ResourceManagerReloadListener {
                                     "[epca] entity conversion rule {} has no from field; skipped", resourceLocation);
                             return;
                         }
-                        ResourceLocation fromLocation = new ResourceLocation(rule.from);
+                        ResourceLocation fromLocation = ResourceLocation.parse(rule.from);
 
                         CONVERSION_RULES.computeIfAbsent(fromLocation, k -> new ArrayList<>()).add(rule);
                     } catch (Exception e) {
@@ -116,7 +115,7 @@ public class EntityConversionManager implements ResourceManagerReloadListener {
     }
 
     public static EntityConversionRule getConversionRule(EntityType<?> entityType, CompoundTag nbt) {
-        return getConversionRule(ForgeRegistries.ENTITY_TYPES.getKey(entityType), nbt);
+        return getConversionRule(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entityType), nbt);
     }
 
     public static boolean checkNBTConditions(EntityConversionRule rule, CompoundTag entityNBT) {

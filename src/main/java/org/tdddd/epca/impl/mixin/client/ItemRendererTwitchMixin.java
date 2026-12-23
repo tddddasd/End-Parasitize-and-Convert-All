@@ -19,7 +19,8 @@ import org.tdddd.epca.impl.client.render.twitch.ITwitchItem;
 @Mixin(ItemRenderer.class)
 public abstract class ItemRendererTwitchMixin {
 
-    @Inject(method = "render", at = @At("HEAD"))
+    @Inject(method = "render", at = @At(value = "INVOKE",
+            target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", shift = At.Shift.AFTER))
     private void epca$applyCorruptionTwitch(ItemStack stack, ItemDisplayContext context, boolean leftHand,
                                             PoseStack poseStack, MultiBufferSource buffer,
                                             int packedLight, int packedOverlay, BakedModel model,

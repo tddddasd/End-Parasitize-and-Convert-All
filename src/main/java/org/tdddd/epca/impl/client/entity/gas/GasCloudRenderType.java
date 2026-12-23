@@ -14,7 +14,7 @@ import java.util.Optional;
 public final class GasCloudRenderType extends RenderType {
 
     public static final ResourceLocation GAS_TEXTURE =
-            new ResourceLocation(epca.MODID, "textures/particle/infestive_gas.png");
+            ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/sand.png");
 
     public static final float GAS_TEXTURE_FRAMES = 9.0F;
 

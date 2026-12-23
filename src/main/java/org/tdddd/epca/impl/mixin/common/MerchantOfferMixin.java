@@ -18,29 +18,25 @@ public abstract class MerchantOfferMixin implements MerchantOfferMixinAccess {
     @Unique
     private boolean epca$usedInfestedEmerald = false;
 
-    @Redirect(
-            method = "isRequiredItem",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/item/ItemStack;isSameItem(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)Z"
-            )
-    )
-    private boolean redirectIsSameItem(ItemStack provided, ItemStack required) {
-
-        if (required.getItem() == Items.EMERALD && provided.getItem() instanceof InfestedEmerald) {
-            return true;
+    @Redirect(method = "satisfiedBy", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/item/trading/ItemCost;test(Lnet/minecraft/world/item/ItemStack;)Z"))
+    private boolean acceptsInfestedEmerald(net.minecraft.world.item.trading.ItemCost cost, ItemStack offered) {
+        if (cost.item().is(net.minecraft.core.registries.BuiltInRegistries.ITEM.getResourceKey(Items.EMERALD).orElseThrow())
+                && offered.getItem() instanceof InfestedEmerald) {
+            return cost.test(offered.transmuteCopy(Items.EMERALD));
         }
+        return cost.test(offered);
+    }
 
-        return ItemStack.isSameItem(provided, required);
+    @Inject(method = "take", at = @At("HEAD"))
+    private void rememberPayment(ItemStack first, ItemStack second, CallbackInfoReturnable<Boolean> ci) {
+        epca$usedInfestedEmerald = first.getItem() instanceof InfestedEmerald || second.getItem() instanceof InfestedEmerald;
     }
 
     @Inject(method = "take", at = @At("RETURN"))
     private void onTakeSuccess(ItemStack firstPayment, ItemStack secondPayment, CallbackInfoReturnable<Boolean> cir) {
-        if (cir.getReturnValue()) {
-            epca$usedInfestedEmerald = (firstPayment.getItem() instanceof InfestedEmerald) || (secondPayment.getItem() instanceof InfestedEmerald);
-        } else {
-            epca$usedInfestedEmerald = false;
-        }
+        if (!cir.getReturnValueZ()) epca$usedInfestedEmerald = false;
+
     }
 
     @Unique

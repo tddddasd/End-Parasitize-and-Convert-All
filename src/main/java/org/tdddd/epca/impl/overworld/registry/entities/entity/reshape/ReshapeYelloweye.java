@@ -41,11 +41,8 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.tdddd.epca.impl.client.entity.EpcaGeoAnimations;
@@ -61,12 +58,12 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.PlaceBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.misc.AcidBullet;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 import org.tdddd.epca.impl.overworld.registry.ModParticles;
 import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
 import software.bernie.geckolib.util.GeckoLibUtil;
@@ -78,6 +75,8 @@ import java.util.Set;
 import org.tdddd.epca.impl.utils.EntityHealthUtils;
 
 public class ReshapeYelloweye extends PathfinderMob implements GeoEntity, Enemy {
+    public ItemStackHandler getInventory() { return inventory; }
+
 
     private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
 
@@ -163,13 +162,13 @@ public class ReshapeYelloweye extends PathfinderMob implements GeoEntity, Enemy 
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_IS_EXPLODING, false);
-        this.entityData.define(DATA_IS_BOOMING, false);
-        this.entityData.define(DATA_SHOOT_ANIM_TIMER, 0);
-        this.entityData.define(DATA_IS_GASSING, false);
-        this.entityData.define(DATA_GASSING_TIMER, 0);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
+        super.defineSynchedData(dataBuilder);
+        dataBuilder.define(DATA_IS_EXPLODING, false);
+        dataBuilder.define(DATA_IS_BOOMING, false);
+        dataBuilder.define(DATA_SHOOT_ANIM_TIMER, 0);
+        dataBuilder.define(DATA_IS_GASSING, false);
+        dataBuilder.define(DATA_GASSING_TIMER, 0);
     }
 
     public boolean isExploding() {
@@ -209,7 +208,7 @@ public class ReshapeYelloweye extends PathfinderMob implements GeoEntity, Enemy 
             cloud.setDuration(60);
             cloud.setRadiusPerTick(0);
             cloud.setWaitTime(0);
-            cloud.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 1200, 1, false, true));
+            cloud.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 1200, 1, false, true));
             cloud.addEffect(new MobEffectInstance(MobEffects.POISON, 200, 0, false, true));
             serverLevel.addFreshEntity(cloud);
 
@@ -366,7 +365,7 @@ this.discard();
 
                     for (LivingEntity e : entities) {
                         e.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 60, 0));
-                        e.addEffect(new MobEffectInstance(ModEffects.CORROSIVE.get(), 60, 0));
+                        e.addEffect(new MobEffectInstance(ModEffects.CORROSIVE, 60, 0));
                     }
                     touchCooldown = TOUCH_COOLDOWN_MAX;
                 }
@@ -536,7 +535,7 @@ this.discard();
             if (ParasiteEvents.isParasiteByTagOrInterface(e)) {
                 e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 400, 0));
             } else if (e != this) {
-                e.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 600, 2));
+                e.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 600, 2));
                 e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 400, 0));
             }
         }
@@ -712,7 +711,7 @@ this.discard();
         @Override
         protected void onContentsChanged(int slot) {}
     };
-    private final LazyOptional<IItemHandler> itemHandler = LazyOptional.of(() -> inventory);
+
 
     private ItemStack addItemToInventory(ItemStack stack) {
         if (stack.isEmpty()) return ItemStack.EMPTY;
@@ -868,30 +867,18 @@ this.discard();
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.put("Inventory", inventory.serializeNBT());
+        tag.put("Inventory", inventory.serializeNBT(registryAccess()));
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         if (tag.contains("Inventory")) {
-            inventory.deserializeNBT(tag.getCompound("Inventory"));
+            inventory.deserializeNBT(registryAccess(), tag.getCompound("Inventory"));
         }
     }
 
-    @Override
-    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        if (cap == ForgeCapabilities.ITEM_HANDLER) {
-            return itemHandler.cast();
-        }
-        return super.getCapability(cap, side);
-    }
 
-    @Override
-    public void invalidateCaps() {
-        super.invalidateCaps();
-        itemHandler.invalidate();
-    }
 
     private void handleBlockBreaking() {
         if (this.getTarget() == null) return;

@@ -15,22 +15,18 @@ public class HiveLeaderSavedData extends SavedData {
 
     public HiveLeaderSavedData() {}
 
-    public static HiveLeaderSavedData fromNbt(CompoundTag tag) {
+    public static HiveLeaderSavedData fromNbt(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         HiveLeaderSavedData data = new HiveLeaderSavedData();
-        data.load(tag);
+        data.load(tag, registries);
         return data;
     }
 
     public static HiveLeaderSavedData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(
-                HiveLeaderSavedData::fromNbt,
-                HiveLeaderSavedData::new,
-                DATA_NAME
-        );
+        return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(HiveLeaderSavedData::new, HiveLeaderSavedData::fromNbt, null), DATA_NAME);
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag) {
+    public CompoundTag save(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         ListTag list = new ListTag();
         for (UUID uuid : leaders) {
             list.add(StringTag.valueOf(uuid.toString()));
@@ -39,7 +35,7 @@ public class HiveLeaderSavedData extends SavedData {
         return tag;
     }
 
-    public void load(CompoundTag tag) {
+    public void load(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         leaders.clear();
         ListTag list = tag.getList("Leaders", 8);
         for (int i = 0; i < list.size(); i++) {

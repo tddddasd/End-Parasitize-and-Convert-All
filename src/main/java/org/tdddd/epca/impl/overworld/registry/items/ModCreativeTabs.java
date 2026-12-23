@@ -5,10 +5,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.registry.ModItems;
 
@@ -18,7 +18,7 @@ public class ModCreativeTabs {
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, epca.MODID);
 
-    public static final RegistryObject<CreativeModeTab> EPCA_MAIN_TAB = CREATIVE_TABS.register("main_tab",
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EPCA_MAIN_TAB = CREATIVE_TABS.register("main_tab",
             () -> {
                 CustomTab.Builder builder = (CustomTab.Builder) new CustomTab.Builder(CreativeModeTab.Row.TOP, 0)
                         .icon(() -> new ItemStack(ModItems.PARASITE_VISCERA.get()))

@@ -1,7 +1,10 @@
 package org.tdddd.epca.impl.network.packet.s2c;
 
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.tdddd.epca.impl.overworld.data.EPCANoteClientUnlocks;
 
 import java.util.ArrayList;
@@ -23,7 +26,15 @@ import java.util.function.Supplier;
  * <p>客户端收到后写进 {@link EPCANoteClientUnlocks} 的静态缓存（按 UUID），
  * 如果笔记界面正开着就顺手重排一次页，保证“刚走近怪物”这种实时解锁能立刻变成正常文字。</p>
  */
-public class SyncNoteUnlocksPacket {
+public class SyncNoteUnlocksPacket implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<SyncNoteUnlocksPacket> TYPE = new CustomPacketPayload.Type<>(
+            ResourceLocation.fromNamespaceAndPath("epca", "sync_note_unlocks_packet"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, SyncNoteUnlocksPacket> CODEC =
+            StreamCodec.ofMember(SyncNoteUnlocksPacket::encode, SyncNoteUnlocksPacket::decode);
+
+    @Override
+    public CustomPacketPayload.Type<?> type() { return TYPE; }
+
 
     /** 上限：一份集合最多这么多条，防止坏包把客户端内存打爆 */
     public static final int MAX_ENTRIES = 4096;
@@ -50,34 +61,34 @@ public class SyncNoteUnlocksPacket {
         return detailUnlocked;
     }
 
-    public static void encode(SyncNoteUnlocksPacket msg, FriendlyByteBuf buf) {
+    public static void encode(SyncNoteUnlocksPacket msg, RegistryFriendlyByteBuf buf) {
         buf.writeUUID(msg.playerId);
         writeList(buf, msg.unlocked);
         writeList(buf, msg.detailUnlocked);
     }
 
-    public static SyncNoteUnlocksPacket decode(FriendlyByteBuf buf) {
+    public static SyncNoteUnlocksPacket decode(RegistryFriendlyByteBuf buf) {
         UUID playerId = buf.readUUID();
         List<String> unlocked = readList(buf);
         List<String> detail = readList(buf);
         return new SyncNoteUnlocksPacket(playerId, unlocked, detail);
     }
 
-    public static void handle(SyncNoteUnlocksPacket msg, Supplier<NetworkEvent.Context> ctx) {
-        NetworkEvent.Context context = ctx.get();
+    public static void handle(SyncNoteUnlocksPacket msg, IPayloadContext ctx) {
+        IPayloadContext context = ctx;
         context.enqueueWork(() ->
                 EPCANoteClientUnlocks.apply(msg.playerId, msg.unlocked, msg.detailUnlocked));
-        context.setPacketHandled(true);
+
     }
 
-    private static void writeList(FriendlyByteBuf buf, List<String> ids) {
+    private static void writeList(RegistryFriendlyByteBuf buf, List<String> ids) {
         buf.writeVarInt(ids.size());
         for (String id : ids) {
             buf.writeUtf(id == null ? "" : id, 256);
         }
     }
 
-    private static List<String> readList(FriendlyByteBuf buf) {
+    private static List<String> readList(RegistryFriendlyByteBuf buf) {
         int size = buf.readVarInt();
         if (size < 0 || size > MAX_ENTRIES) {
             throw new IllegalArgumentException("SyncNoteUnlocksPacket: " + size + " entries exceeds " + MAX_ENTRIES);

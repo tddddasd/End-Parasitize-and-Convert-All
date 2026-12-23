@@ -52,7 +52,7 @@ public final class ParaCurseRemovalGuard {
         if (instance == null || !isCurativeRemovalActive()) {
             return false;
         }
-        return instance.getEffect() == ModEffects.PARA_CURSE.get()
+        return instance.getEffect() == ModEffects.PARA_CURSE
                 && instance.getAmplifier() >= UNREMOVABLE_AMPLIFIER;
     }
 }

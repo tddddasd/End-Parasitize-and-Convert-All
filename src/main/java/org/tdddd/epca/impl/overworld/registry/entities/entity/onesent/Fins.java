@@ -35,11 +35,11 @@ import org.tdddd.epca.impl.overworld.registry.ModEffects;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
 import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.Objects;
@@ -59,10 +59,10 @@ public class Fins extends PathfinderMob implements GeoEntity, Enemy {
         BLOOD
     }
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
+        super.defineSynchedData(dataBuilder);
 
-        this.entityData.define(DATA_VARIANT, Fins.Variant.DEFAULT.ordinal());
+        dataBuilder.define(DATA_VARIANT, Fins.Variant.DEFAULT.ordinal());
     }
 
     private boolean isSprinting = false;
@@ -110,7 +110,7 @@ public class Fins extends PathfinderMob implements GeoEntity, Enemy {
         this.moveControl = new SmoothSwimmingMoveControl(this, 85, 10, 0.02F, 0.1F, true);
         this.lookControl = new SmoothSwimmingLookControl(this, 10);
 
-        this.setMaxUpStep(0.3F);
+        this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(0.3F);
 
         if (!level.isClientSide) {
             int roll = this.random.nextInt(100);
@@ -221,7 +221,7 @@ public class Fins extends PathfinderMob implements GeoEntity, Enemy {
 
     private void applyBleedingEffect(LivingEntity target) {
 
-        MobEffectInstance existingEffect = target.getEffect(ModEffects.BLEEDING.get());
+        MobEffectInstance existingEffect = target.getEffect(ModEffects.BLEEDING);
         int newAmplifier = 0;
 
         if (existingEffect != null) {
@@ -230,7 +230,7 @@ public class Fins extends PathfinderMob implements GeoEntity, Enemy {
         }
 
         target.addEffect(new MobEffectInstance(
-                ModEffects.BLEEDING.get(),
+                ModEffects.BLEEDING,
                 100,
                 newAmplifier,
                 false, false, true
@@ -354,10 +354,10 @@ public class Fins extends PathfinderMob implements GeoEntity, Enemy {
 
     private void checkAndApplyDeepSneak() {
 
-        if (this.getEffect(ModEffects.DEEP_SNEAK.get()) == null) {
+        if (this.getEffect(ModEffects.DEEP_SNEAK) == null) {
 
             this.addEffect(new MobEffectInstance(
-                    ModEffects.DEEP_SNEAK.get(),
+                    ModEffects.DEEP_SNEAK,
                     Integer.MAX_VALUE,
                     0,
                     false, false, false
@@ -514,10 +514,7 @@ public class Fins extends PathfinderMob implements GeoEntity, Enemy {
         }
     }
 
-    @Override
-    public boolean canBreatheUnderwater() {
-        return true;
-    }
+
 
     @Override
     public boolean isPushedByFluid() {
@@ -535,8 +532,9 @@ public class Fins extends PathfinderMob implements GeoEntity, Enemy {
     }
 
     @Override
-    protected float getStandingEyeHeight(net.minecraft.world.entity.Pose pose, net.minecraft.world.entity.EntityDimensions size) {
-        return size.height * 0.6F;
+    protected net.minecraft.world.entity.EntityDimensions getDefaultDimensions(net.minecraft.world.entity.Pose pose) {
+        var dimensions = super.getDefaultDimensions(pose);
+        return dimensions.withEyeHeight(dimensions.height() * 0.6F);
     }
 
     @Override
@@ -665,9 +663,9 @@ public class Fins extends PathfinderMob implements GeoEntity, Enemy {
     public ResourceLocation getTextureResource() {
         switch (getVariant()) {
             case BLOOD:
-                return new ResourceLocation("epca", "textures/entity/fins_blood.png");
+                return ResourceLocation.fromNamespaceAndPath("epca", "textures/entity/fins_blood.png");
             default:
-                return new ResourceLocation("epca", "textures/entity/fins.png");
+                return ResourceLocation.fromNamespaceAndPath("epca", "textures/entity/fins.png");
         }
     }
 

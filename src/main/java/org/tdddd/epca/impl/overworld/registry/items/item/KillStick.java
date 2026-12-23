@@ -2,6 +2,7 @@ package org.tdddd.epca.impl.overworld.registry.items.item;
 
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
+import org.tdddd.epca.impl.ExperimentalConfig;
 import dev.kosmx.playerAnim.api.layered.IAnimation;
 import dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer;
 import dev.kosmx.playerAnim.api.layered.ModifierLayer;
@@ -35,28 +36,22 @@ import net.minecraft.world.phys.AABB;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraftforge.common.ForgeMod;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.events.ArayaConstants;
 import org.tdddd.epca.impl.events.ArayaSyncHandler;
 import org.tdddd.yawning_neko_api.damages.ModDamageTypes;
 
 public class KillStick extends Item {
-    private final Multimap<Attribute, AttributeModifier> defaultModifiers;
+
     private static final Random RANDOM = new Random();
     private static final double CLEAR_RANGE = 128.0;
 
     public KillStick(Properties properties) {
-        super(properties);
-        ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-        builder.put(ForgeMod.ENTITY_REACH.get(), new AttributeModifier("weapon_reach", 3.0, AttributeModifier.Operation.ADDITION));
-        this.defaultModifiers = builder.build();
+        super(properties.attributes(net.minecraft.world.item.component.ItemAttributeModifiers.builder()
+                .add(net.minecraft.world.entity.ai.attributes.Attributes.ENTITY_INTERACTION_RANGE, new AttributeModifier(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("epca", "weapon_reach"), 3.0, AttributeModifier.Operation.ADD_VALUE), net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND)
+                .build()));
     }
 
-    @Override
-    public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot) {
-        return slot == EquipmentSlot.MAINHAND ? this.defaultModifiers : super.getDefaultAttributeModifiers(slot);
-    }
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand) {
@@ -72,7 +67,7 @@ public class KillStick extends Item {
     }
 
     @Override
-    public int getUseDuration(ItemStack stack) {
+    public int getUseDuration(ItemStack stack, LivingEntity livingEntity) {
         return 72000;
     }
 
@@ -80,21 +75,22 @@ public class KillStick extends Item {
     public void onUseTick(Level level, LivingEntity livingEntity, ItemStack stack, int remainingUseDuration) {
         if (!(livingEntity instanceof Player player)) return;
 
-        int elapsed = getUseDuration(stack) - remainingUseDuration;
+        int elapsed = getUseDuration(stack, livingEntity) - remainingUseDuration;
         if (elapsed == 1) {
-            if (level.isClientSide && player instanceof AbstractClientPlayer clientPlayer) {
+            if (level.isClientSide && ExperimentalConfig.WEAPON_PLAYER_ANIMATIONS.get()
+                    && player instanceof AbstractClientPlayer clientPlayer) {
                 if (player.getCooldowns().isOnCooldown(this)) {
                     return;
                 }
                 ModifierLayer<IAnimation> animation = (ModifierLayer<IAnimation>) PlayerAnimationAccess
                         .getPlayerAssociatedData(clientPlayer)
-                        .get(new ResourceLocation(epca.MODID, "kill_stick"));
+                        .get(ResourceLocation.fromNamespaceAndPath(epca.MODID, "kill_stick"));
                 if (animation != null) {
                     var keyframe = PlayerAnimationRegistry.getAnimation(
-                            new ResourceLocation(epca.MODID, "kill_stick")
+                            ResourceLocation.fromNamespaceAndPath(epca.MODID, "kill_stick")
                     );
                     if (keyframe != null) {
-                        animation.setAnimation(new KeyframeAnimationPlayer(keyframe));
+                        animation.setAnimation(new KeyframeAnimationPlayer((dev.kosmx.playerAnim.core.data.KeyframeAnimation) keyframe));
                     }
                 }
             }
@@ -147,7 +143,7 @@ public class KillStick extends Item {
     private static void clearAnimation(AbstractClientPlayer player) {
         ModifierLayer<IAnimation> animation = (ModifierLayer<IAnimation>) PlayerAnimationAccess
                 .getPlayerAssociatedData(player)
-                .get(new ResourceLocation(epca.MODID, "kill_stick"));
+                .get(ResourceLocation.fromNamespaceAndPath(epca.MODID, "kill_stick"));
         if (animation != null) {
             animation.setAnimation(null);
         }

@@ -10,7 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.tdddd.epca.impl.client.effect.SacrificeRitualClientCache;
@@ -102,7 +102,7 @@ public final class SacrificeRitualRenderer {
             return;
         }
 
-        float time = level.getGameTime() + (float) event.getPartialTick();
+        float time = level.getGameTime() + (float) event.getPartialTick().getGameTimeDeltaPartialTick(false);
         Vec3 camera = event.getCamera().getPosition();
         PoseStack poseStack = event.getPoseStack();
 
@@ -456,9 +456,9 @@ public final class SacrificeRitualRenderer {
     private static void vertex(VertexConsumer consumer, Matrix4f matrix,
                                double x, double y, double z,
                                float red, float green, float blue, float alpha, float v) {
-        consumer.vertex(matrix, (float) x, (float) y, (float) z)
-                .color(red, green, blue, alpha)
-                .endVertex();
+        consumer.addVertex(matrix, (float) x, (float) y, (float) z)
+                .setColor(red, green, blue, alpha)
+                ;
     }
 
     private static float wrap01(float value) {

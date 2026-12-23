@@ -71,6 +71,7 @@ public final class GasCloudLayer implements IGeoLayerProvider {
             int packedLight,
             int packedOverlay
     ) {
+        if (org.tdddd.epca.impl.client.render.compat.IrisShaderCompat.shadowPass()) return;
         if (!isOwner(entity)) {
             return;
         }
@@ -134,7 +135,7 @@ public final class GasCloudLayer implements IGeoLayerProvider {
     }
 
     private static void debugVertex(VertexConsumer consumer, org.joml.Matrix4f matrix, float x, float y) {
-        consumer.vertex(matrix, x, y, 0.0F).color(0.0F, 1.0F, 0.0F, 1.0F).endVertex();
+        consumer.addVertex(matrix, x, y, 0.0F).setColor(0.0F, 1.0F, 0.0F, 1.0F);
     }
 
     private static void logSpace(LivingEntity entity, GasCloudRenderer.Submission submission,

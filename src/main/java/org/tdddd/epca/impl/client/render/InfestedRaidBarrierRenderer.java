@@ -7,16 +7,16 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.raid.InfestedRaidBarrierData;
 
 import java.util.List;
 
-@Mod.EventBusSubscriber(modid = epca.MODID, value = Dist.CLIENT)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID, value = Dist.CLIENT)
 public final class InfestedRaidBarrierRenderer {
 
     private static final int STACKS = 20;
@@ -101,9 +101,9 @@ public final class InfestedRaidBarrierRenderer {
         float g = PINK_G + (0.95F - PINK_G) * shimmer * 0.75F;
         float b = PINK_B + (1.0F - PINK_B) * shimmer * 0.75F;
 
-        vc.vertex(matrix, (float) p.x, (float) p.y, (float) p.z)
-                .color(r, g, b, alpha)
-                .endVertex();
+        vc.addVertex(matrix, (float) p.x, (float) p.y, (float) p.z)
+                .setColor(r, g, b, alpha)
+                ;
     }
 
     private static Vec3 point(Vec3 center, float radius, double phi, double theta) {

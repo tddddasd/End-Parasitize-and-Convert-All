@@ -1,13 +1,24 @@
 package org.tdddd.epca.impl.network.packet.s2c;
 
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.tdddd.epca.impl.client.ClientErosionData;
 
 import java.util.UUID;
 import java.util.function.Supplier;
 
-public class EnderErosionSyncPacket {
+public class EnderErosionSyncPacket implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<EnderErosionSyncPacket> TYPE = new CustomPacketPayload.Type<>(
+            ResourceLocation.fromNamespaceAndPath("epca", "ender_erosion_sync_packet"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, EnderErosionSyncPacket> CODEC =
+            StreamCodec.ofMember(EnderErosionSyncPacket::encode, EnderErosionSyncPacket::decode);
+
+    @Override
+    public CustomPacketPayload.Type<?> type() { return TYPE; }
+
     private final UUID playerUUID;
     private final float erosionValue;
     private final int effectLevel;
@@ -22,7 +33,7 @@ public class EnderErosionSyncPacket {
         this.currentHealth = currentHealth;
     }
 
-    public static void encode(EnderErosionSyncPacket packet, FriendlyByteBuf buffer) {
+    public static void encode(EnderErosionSyncPacket packet, RegistryFriendlyByteBuf buffer) {
         buffer.writeUUID(packet.playerUUID);
         buffer.writeFloat(packet.erosionValue);
         buffer.writeInt(packet.effectLevel);
@@ -30,7 +41,7 @@ public class EnderErosionSyncPacket {
         buffer.writeFloat(packet.currentHealth);
     }
 
-    public static EnderErosionSyncPacket decode(FriendlyByteBuf buffer) {
+    public static EnderErosionSyncPacket decode(RegistryFriendlyByteBuf buffer) {
         UUID playerUUID = buffer.readUUID();
         float erosionValue = buffer.readFloat();
         int effectLevel = buffer.readInt();
@@ -39,11 +50,11 @@ public class EnderErosionSyncPacket {
         return new EnderErosionSyncPacket(playerUUID, erosionValue, effectLevel, maxHealth, currentHealth);
     }
 
-    public static void handle(EnderErosionSyncPacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
-        NetworkEvent.Context context = contextSupplier.get();
+    public static void handle(EnderErosionSyncPacket packet, IPayloadContext contextSupplier) {
+        IPayloadContext context = contextSupplier;
         context.enqueueWork(() -> {
 
-            if (context.getDirection().getReceptionSide().isClient()) {
+            if (context.flow() == net.minecraft.network.protocol.PacketFlow.CLIENTBOUND) {
                 ClientErosionData.setErosionData(
                         packet.playerUUID,
                         packet.erosionValue,
@@ -53,7 +64,7 @@ public class EnderErosionSyncPacket {
                 );
             }
         });
-        context.setPacketHandled(true);
+
     }
 
     public UUID getPlayerUUID() { return playerUUID; }

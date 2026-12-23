@@ -1,0 +1,45 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "epca:curbug",
+      "required": false
+    },
+    {
+      "id": "epca:fins",
+      "required": false
+    },
+    {
+      "id": "epca:beckon",
+      "required": false
+    },
+    {
+      "id": "epca:beckon_stage_1",
+      "required": false
+    },
+    {
+      "id": "epca:beckon_stage_2",
+      "required": false
+    },
+    {
+      "id": "epca:stage_i_beckon",
+      "required": false
+    },
+    {
+      "id": "epca:stage_ii_beckon",
+      "required": false
+    },
+    {
+      "id": "epca:reshape_longarms",
+      "required": false
+    },
+    {
+      "id": "epca:infested_drowned",
+      "required": false
+    },
+    {
+      "id": "epca:walking_drowned_head",
+      "required": false
+    }
+  ]
+}

@@ -21,7 +21,6 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.IPlantable;
 import org.jetbrains.annotations.Nullable;
 import org.tdddd.epca.impl.overworld.registry.ModBlocks;
 import org.tdddd.epca.impl.overworld.registry.blocks.InfestedBlockInterface;
@@ -128,10 +127,9 @@ public class InfestedDirt extends Block implements InfestedBlockInterface {
                 if (belowState.getBlock() == ModBlocks.INFESTED_DIRT.get()) {
                     canPlace = true;
                 } else {
-                    Block aboveBlock = ModBlocks.INFESTED_SWEET_BERRY_BUSH.get();
-                    if (aboveBlock instanceof IPlantable) {
-                        canPlace = belowState.canSustainPlant(level, below, Direction.UP, (IPlantable) aboveBlock);
-                    }
+                    BlockState aboveState = ModBlocks.INFESTED_SWEET_BERRY_BUSH.get().defaultBlockState();
+                    var support = belowState.canSustainPlant(level, below, Direction.UP, aboveState);
+                    canPlace = support.isDefault() ? aboveState.canSurvive(level, targetPos) : support.isTrue();
                 }
                 if (!canPlace) continue;
 

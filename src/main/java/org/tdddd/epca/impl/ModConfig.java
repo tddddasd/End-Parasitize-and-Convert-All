@@ -3,9 +3,8 @@ package org.tdddd.epca.impl;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.fml.ModLoadingContext;
 import org.tdddd.epca.impl.overworld.difficulty.DifficultyLevel;
 
 import java.io.IOException;
@@ -17,15 +16,16 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class ModConfig {
-    public static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
-    public static final ForgeConfigSpec SPEC;
-    public static final ForgeConfigSpec.BooleanValue ALLOW_PARA_CURSE_LEVEL_4;
-    public static final ForgeConfigSpec.BooleanValue PARASITE_PEACEFUL;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> PARASITE_TARGET_WHITELIST;
+    public static final ModConfigSpec.IntValue PARASITE_SPAWN_CAP;
+    public static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
+    public static final ModConfigSpec SPEC;
+    public static final ModConfigSpec.BooleanValue ALLOW_PARA_CURSE_LEVEL_4;
+    public static final ModConfigSpec.BooleanValue PARASITE_PEACEFUL;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> PARASITE_TARGET_WHITELIST;
     private static final Set<ResourceLocation> TARGET_WHITELIST = ConcurrentHashMap.newKeySet();
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> PARASITE_TARGET_EXCLUSIONS;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> PARASITE_TARGET_EXCLUSIONS;
     private static final Set<ResourceLocation> TARGET_EXCLUSIONS = ConcurrentHashMap.newKeySet();
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> CURSE_IMMUNE_ENTITIES;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> CURSE_IMMUNE_ENTITIES;
     private static volatile Set<ResourceLocation> CURSE_IMMUNE_ENTITY_SET = Set.of();
     private static final List<String> DEFAULT_CURSE_IMMUNE_ENTITIES = List.of(
             "minecraft:area_effect_cloud",
@@ -72,45 +72,45 @@ public class ModConfig {
             "minecraft:tnt_minecart",
             "minecraft:trident",
             "minecraft:wither_skull");
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> PARASITE_CONVERSION_MOD_IMMUNITY_WHITELIST;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> PARASITE_CONVERSION_MOD_IMMUNITY_WHITELIST;
     private static final Set<String> CONVERSION_MOD_IMMUNITY_WHITELIST = ConcurrentHashMap.newKeySet();
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> PARASITE_MOD_PEACEFUL_PAIRS;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> PARASITE_MOD_PEACEFUL_PAIRS;
     private static final Map<String, Set<String>> MOD_PEACEFUL_MAP = new ConcurrentHashMap<>();
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> DISABLED_ENTITIES_WHITELIST;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> DISABLED_ENTITIES_WHITELIST;
     private static final Set<ResourceLocation> DISABLED_ENTITIES = ConcurrentHashMap.newKeySet();
 
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> INFECTABLE_MOBS_ADD;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> INFECTABLE_MOBS_REMOVE;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> INFECTABLE_MOBS_ADD;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> INFECTABLE_MOBS_REMOVE;
     private static volatile Map<ResourceLocation, String> CUSTOM_INFECTABLE_TARGETS = Map.of();
     private static volatile Set<ResourceLocation> DISABLED_INFECTABLE_MOBS = Set.of();
     private static volatile Set<String> DISABLED_INFECTABLE_NAMESPACES = Set.of();
 
-    public static final ForgeConfigSpec.ConfigValue<String> DEFAULT_EXTRA_DIFFICULTY;
-    public static final ForgeConfigSpec.BooleanValue SAFETY_DAY_ENABLED;
-    public static final ForgeConfigSpec.BooleanValue BECKON_CORE_DEGRADE;
-    public static final ForgeConfigSpec.IntValue SAFETY_DAY_DURATION_TICKS;
+    public static final ModConfigSpec.ConfigValue<String> DEFAULT_EXTRA_DIFFICULTY;
+    public static final ModConfigSpec.BooleanValue SAFETY_DAY_ENABLED;
+    public static final ModConfigSpec.BooleanValue BECKON_CORE_DEGRADE;
+    public static final ModConfigSpec.IntValue SAFETY_DAY_DURATION_TICKS;
 
-    public static final ForgeConfigSpec.BooleanValue BECKONS_ENABLED;
-    public static final ForgeConfigSpec.BooleanValue BECKON_SURFACE_ONLY;
-    public static final ForgeConfigSpec.BooleanValue BECKON_LOAD_CHUNKS;
-    public static final ForgeConfigSpec.IntValue BECKON_CORE_STAGE_I_THRESHOLD;
-    public static final ForgeConfigSpec.IntValue BECKON_CORE_STAGE_II_MIN_BIOMASS;
-    public static final ForgeConfigSpec.IntValue BECKON_CORE_PLACEMENT_BIOMASS_COST;
-    public static final ForgeConfigSpec.IntValue BECKON_PLAYER_CORE_PLACEMENT_BIOMASS_COST;
-    public static final ForgeConfigSpec.IntValue BECKON_PLAYER_CORE_ADD_BIOMASS_COST;
-    public static final ForgeConfigSpec.IntValue BECKON_MAX_PER_DIMENSION;
-    public static final ForgeConfigSpec.IntValue BECKON_MAX_PER_CHUNK;
-    public static final ForgeConfigSpec.IntValue BECKON_STAGE_I_SUMMON_COOLDOWN_SECONDS;
-    public static final ForgeConfigSpec.IntValue BECKON_STAGE_I_SUMMON_LIMIT;
-    public static final ForgeConfigSpec.IntValue BECKON_STAGE_I_SUMMON_BIOMASS_COST;
-    public static final ForgeConfigSpec.IntValue BECKON_STAGE_I_MAX_ACTIVE_MOBS;
-    public static final ForgeConfigSpec.IntValue BECKON_STAGE_II_SUMMON_COOLDOWN_SECONDS;
-    public static final ForgeConfigSpec.IntValue BECKON_STAGE_II_SUMMON_LIMIT;
-    public static final ForgeConfigSpec.IntValue BECKON_STAGE_II_SUMMON_BIOMASS_COST;
-    public static final ForgeConfigSpec.IntValue BECKON_STAGE_II_MAX_ACTIVE_MOBS;
+    public static final ModConfigSpec.BooleanValue BECKONS_ENABLED;
+    public static final ModConfigSpec.BooleanValue BECKON_SURFACE_ONLY;
+    public static final ModConfigSpec.BooleanValue BECKON_LOAD_CHUNKS;
+    public static final ModConfigSpec.IntValue BECKON_CORE_STAGE_I_THRESHOLD;
+    public static final ModConfigSpec.IntValue BECKON_CORE_STAGE_II_MIN_BIOMASS;
+    public static final ModConfigSpec.IntValue BECKON_CORE_PLACEMENT_BIOMASS_COST;
+    public static final ModConfigSpec.IntValue BECKON_PLAYER_CORE_PLACEMENT_BIOMASS_COST;
+    public static final ModConfigSpec.IntValue BECKON_PLAYER_CORE_ADD_BIOMASS_COST;
+    public static final ModConfigSpec.IntValue BECKON_MAX_PER_DIMENSION;
+    public static final ModConfigSpec.IntValue BECKON_MAX_PER_CHUNK;
+    public static final ModConfigSpec.IntValue BECKON_STAGE_I_SUMMON_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.IntValue BECKON_STAGE_I_SUMMON_LIMIT;
+    public static final ModConfigSpec.IntValue BECKON_STAGE_I_SUMMON_BIOMASS_COST;
+    public static final ModConfigSpec.IntValue BECKON_STAGE_I_MAX_ACTIVE_MOBS;
+    public static final ModConfigSpec.IntValue BECKON_STAGE_II_SUMMON_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.IntValue BECKON_STAGE_II_SUMMON_LIMIT;
+    public static final ModConfigSpec.IntValue BECKON_STAGE_II_SUMMON_BIOMASS_COST;
+    public static final ModConfigSpec.IntValue BECKON_STAGE_II_MAX_ACTIVE_MOBS;
     static {
         BUILDER.comment(ConfigLayout.section("configuration_general", "General configuration",
-                "Difficulty, extra effects, and Safe Day options."))
+                        "Difficulty, extra effects, and Safe Day options."))
                 .push("configuration_general");
 
         ALLOW_PARA_CURSE_LEVEL_4 = BUILDER
@@ -132,8 +132,12 @@ public class ModConfig {
         BUILDER.pop();
 
         BUILDER.comment(ConfigLayout.section("parasite_properties", "Parasite Properties",
-                "Whitelists and rules that control which creatures parasites attack or convert."))
+                        "Whitelists and rules that control which creatures parasites attack or convert."))
                 .push("parasite_properties");
+
+        PARASITE_SPAWN_CAP = BUILDER
+                .comment(ConfigLayout.value("Independent parasite natural spawn cap per 289 eligible chunks. Zero disables natural spawning. [default: 70]"))
+                .defineInRange("parasiteSpawnCap", 70, 0, 1024);
 
         PARASITE_PEACEFUL = BUILDER
                 .comment(ConfigLayout.value("Set to true if parasites should not attack or convert creatures, except entries on the target whitelist. [default: false]"))
@@ -202,7 +206,7 @@ public class ModConfig {
         BUILDER.pop();
 
         BUILDER.comment(ConfigLayout.section("beckon_system", "Beckon System",
-                "Spawn gates and summon limits for beckons and beckon cores."))
+                        "Spawn gates and summon limits for beckons and beckon cores."))
                 .push("beckon_system");
 
         BECKONS_ENABLED = BUILDER
@@ -293,17 +297,23 @@ public class ModConfig {
     }
 
     public static void register() {
-        
+
         Path configPath = Paths.get("E-PCA", "epca_main_config.toml");
         migrateLegacyTargetExclusionKey(configPath);
 
-        ModLoadingContext.get().registerConfig(
-                net.minecraftforge.fml.config.ModConfig.Type.COMMON,
+        ModLoadingContext.get().getActiveContainer().registerConfig(
+                net.neoforged.fml.config.ModConfig.Type.COMMON,
                 SPEC,
-                configPath.toString() 
+                configPath.toString()
         );
-        refreshInfectableMobs();
-        refreshCurseImmuneEntities();
+        try {
+            if (SPEC.isLoaded()) {
+                refreshInfectableMobs();
+                refreshCurseImmuneEntities();
+            }
+        } catch (IllegalStateException configNotLoadedYet) {
+            epca.LOGGER.debug("[epca] Config not loaded yet, deferring refresh to ModConfigEvent");
+        }
     }
 
     private static void migrateLegacyTargetExclusionKey(Path configPath) {
@@ -345,7 +355,7 @@ public class ModConfig {
     }
 
     public static boolean isCurseImmune(Entity entity) {
-        return entity != null && isCurseImmune(ForgeRegistries.ENTITY_TYPES.getKey(entity.getType()));
+        return entity != null && isCurseImmune(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()));
     }
 
     public static boolean isCurseImmune(ResourceLocation entityId) {
@@ -429,7 +439,7 @@ public class ModConfig {
     }
 
     public static boolean isInfectableMobDisabled(LivingEntity entity) {
-        return isInfectableMobDisabled(ForgeRegistries.ENTITY_TYPES.getKey(entity.getType()));
+        return isInfectableMobDisabled(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()));
     }
 
     public static boolean hasCustomInfectableRule(ResourceLocation entityId) {
@@ -449,15 +459,15 @@ public class ModConfig {
         return PARASITE_PEACEFUL.get();
     }
 
-    
+
     public static boolean isInTargetWhitelist(ResourceLocation entityId) {
-        
+
         if (TARGET_WHITELIST.isEmpty()) {
             for (String id : PARASITE_TARGET_WHITELIST.get()) {
                 try {
-                    TARGET_WHITELIST.add(new ResourceLocation(id));
+                    TARGET_WHITELIST.add(ResourceLocation.parse(id));
                 } catch (Exception e) {
-                    
+
                 }
             }
         }
@@ -465,27 +475,27 @@ public class ModConfig {
     }
 
     public static boolean isInTargetWhitelist(LivingEntity entity) {
-        return isInTargetWhitelist(ForgeRegistries.ENTITY_TYPES.getKey(entity.getType()));
+        return isInTargetWhitelist(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()));
     }
 
     public static boolean isParasiteTargetExcluded(ResourceLocation entityId) {
-        
+
         if (TARGET_EXCLUSIONS.isEmpty()) {
             for (String id : PARASITE_TARGET_EXCLUSIONS.get()) {
                 try {
-                    TARGET_EXCLUSIONS.add(new ResourceLocation(id));
+                    TARGET_EXCLUSIONS.add(ResourceLocation.parse(id));
                 } catch (Exception e) {
-                    
+
                 }
             }
         }
         return TARGET_EXCLUSIONS.contains(entityId);
     }
-    
+
     public static boolean isParasiteTargetExcluded(LivingEntity entity) {
-        return isParasiteTargetExcluded(ForgeRegistries.ENTITY_TYPES.getKey(entity.getType()));
+        return isParasiteTargetExcluded(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()));
     }
-    
+
     public static boolean isInConversionModImmunityWhitelist(ResourceLocation entityId) {
         if (CONVERSION_MOD_IMMUNITY_WHITELIST.isEmpty()) {
             for (String modId : PARASITE_CONVERSION_MOD_IMMUNITY_WHITELIST.get()) {
@@ -496,18 +506,18 @@ public class ModConfig {
     }
 
     public static boolean isInConversionModImmunityWhitelist(LivingEntity entity) {
-        ResourceLocation entityId = ForgeRegistries.ENTITY_TYPES.getKey(entity.getType());
+        ResourceLocation entityId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
         return entityId != null && isInConversionModImmunityWhitelist(entityId);
     }
 
     public static boolean areModsPeaceful(LivingEntity entity1, LivingEntity entity2) {
-        
+
         if (MOD_PEACEFUL_MAP.isEmpty()) {
             initModPeacefulMap();
         }
 
-        ResourceLocation key1 = ForgeRegistries.ENTITY_TYPES.getKey(entity1.getType());
-        ResourceLocation key2 = ForgeRegistries.ENTITY_TYPES.getKey(entity2.getType());
+        ResourceLocation key1 = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity1.getType());
+        ResourceLocation key2 = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity2.getType());
 
         if (key1 == null || key2 == null) {
             return false;
@@ -516,10 +526,10 @@ public class ModConfig {
         String mod1 = key1.getNamespace();
         String mod2 = key2.getNamespace();
 
-        
+
         if (mod1.equals(mod2)) return false;
 
-        
+
         Set<String> peacefulMods1 = MOD_PEACEFUL_MAP.get(mod1);
         Set<String> peacefulMods2 = MOD_PEACEFUL_MAP.get(mod2);
 
@@ -527,14 +537,14 @@ public class ModConfig {
                 (peacefulMods2 != null && peacefulMods2.contains(mod1));
     }
 
-    
+
     public static boolean isInDisabledEntitiesWhitelist(ResourceLocation entityId) {
         if (DISABLED_ENTITIES.isEmpty()) {
             for (String id : DISABLED_ENTITIES_WHITELIST.get()) {
                 try {
-                    DISABLED_ENTITIES.add(new ResourceLocation(id));
+                    DISABLED_ENTITIES.add(ResourceLocation.parse(id));
                 } catch (Exception e) {
-                    
+
                 }
             }
         }
@@ -542,12 +552,12 @@ public class ModConfig {
     }
 
     public static boolean isInDisabledEntitiesWhitelist(LivingEntity entity) {
-        ResourceLocation entityId = ForgeRegistries.ENTITY_TYPES.getKey(entity.getType());
+        ResourceLocation entityId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
         return entityId != null && isInDisabledEntitiesWhitelist(entityId);
     }
-    
+
     private static synchronized void initModPeacefulMap() {
-        
+
         if (!MOD_PEACEFUL_MAP.isEmpty()) return;
 
         for (String pair : PARASITE_MOD_PEACEFUL_PAIRS.get()) {
@@ -557,7 +567,7 @@ public class ModConfig {
             String modA = mods[0];
             String modB = mods[1];
 
-            
+
             MOD_PEACEFUL_MAP.computeIfAbsent(modA, k -> ConcurrentHashMap.newKeySet()).add(modB);
             MOD_PEACEFUL_MAP.computeIfAbsent(modB, k -> ConcurrentHashMap.newKeySet()).add(modA);
         }
@@ -566,7 +576,7 @@ public class ModConfig {
     public static boolean isSafetyDayEnabled() { return SAFETY_DAY_ENABLED.get(); }
     public static int getSafetyDayDurationTicks() { return SAFETY_DAY_DURATION_TICKS.get(); }
 
-    
+
     public static DifficultyLevel getDefaultExtraDifficulty() {
         String val = DEFAULT_EXTRA_DIFFICULTY.get().toLowerCase();
         return switch (val) {

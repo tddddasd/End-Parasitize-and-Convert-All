@@ -17,6 +17,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
+import org.tdddd.epca.impl.overworld.registry.ModTags;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -24,15 +25,13 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.Nullable;
-import org.tdddd.eej.api.AltarBlockTags;
+import org.tdddd.epca.impl.compat.EejCompat;
 import org.tdddd.epca.impl.network.ModNetwork;
 import org.tdddd.epca.impl.network.packet.s2c.InfestedSourcePacket;
 import org.tdddd.epca.impl.network.packet.s2c.SyncRitualAuraPacket;
@@ -66,7 +65,7 @@ public class BlockConversionManager {
         loadStageIConfig();
         loadStageIIConfig();
         loadGeneralConfig();
-        MinecraftForge.EVENT_BUS.register(this);
+        NeoForge.EVENT_BUS.register(this);
     }
 
     public static BlockConversionManager getInstance() {
@@ -96,7 +95,7 @@ public class BlockConversionManager {
 
     private StageConfig loadConfig(String fileName) {
         try {
-            ResourceLocation loc = new ResourceLocation(epca.MODID, fileName);
+            ResourceLocation loc = ResourceLocation.fromNamespaceAndPath(epca.MODID, fileName);
             InputStream inputStream = BlockConversionManager.class.getClassLoader()
                     .getResourceAsStream("data/" + loc.getNamespace() + "/block_conversions/" + loc.getPath());
             if (inputStream != null) {
@@ -124,8 +123,7 @@ public class BlockConversionManager {
             return false;
         }
         float multiplier = 1.0f;
-        if (org.tdddd.epca.impl.compat.EejCompat.loaded()
-                    && org.tdddd.epca.impl.compat.EejAltarCompat.isAltarBlock(state)) {
+        if (EejCompat.isAltarBlock(state)) {
             multiplier = 2.0f;
         }
         return convertBlockUsingMap(level, pos, state, stageIConfig.conversions, multiplier);
@@ -145,8 +143,7 @@ public class BlockConversionManager {
 
     public boolean convertBlockUsingStageIIConfig(ServerLevel level, BlockPos pos, BlockState state) {
         float multiplier = 1.0f;
-        if (org.tdddd.epca.impl.compat.EejCompat.loaded()
-                    && org.tdddd.epca.impl.compat.EejAltarCompat.isAltarBlock(state)) {
+        if (EejCompat.isAltarBlock(state)) {
             multiplier = 2.0f;
         }
         return convertBlockUsingMap(level, pos, state, stageIIConfig.conversions, multiplier);
@@ -166,8 +163,7 @@ public class BlockConversionManager {
 
     public boolean convertBlockUsingGeneralConfig(ServerLevel level, BlockPos pos, BlockState state) {
         float multiplier = 1.0f;
-        if (org.tdddd.epca.impl.compat.EejCompat.loaded()
-                    && org.tdddd.epca.impl.compat.EejAltarCompat.isAltarBlock(state)) {
+        if (EejCompat.isAltarBlock(state)) {
             multiplier = 2.0f;
         }
         return convertBlockUsingMap(level, pos, state, generalConfig.conversions, multiplier);
@@ -186,13 +182,14 @@ public class BlockConversionManager {
     }
 
     private boolean convertBlockUsingMap(ServerLevel level, BlockPos pos, BlockState state, Map<String, String> map, float hardnessMultiplier) {
+        if (state.is(ModTags.PARA_CURSE_BLOCK) || level.getBlockState(pos).is(ModTags.PARA_CURSE_BLOCK)) return false;
         Block originalBlock = state.getBlock();
         ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(originalBlock);
         String fullBlockId = blockId.toString();
         String targetBlockId = map.get(fullBlockId);
 
         if (targetBlockId != null) {
-            Block targetBlock = BuiltInRegistries.BLOCK.get(new ResourceLocation(targetBlockId));
+            Block targetBlock = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(targetBlockId));
             if (targetBlock != null && targetBlock != Blocks.AIR) {
                 BlockState newState = targetBlock.defaultBlockState();
                 newState = copyCommonBlockProperties(state, newState);
@@ -215,11 +212,10 @@ public class BlockConversionManager {
             if (state.isAir() || !state.getFluidState().isEmpty()) {
                 return false;
             }
-            ResourceLocation id = ForgeRegistries.BLOCKS.getKey(state.getBlock());
-            boolean isAltarBlock = org.tdddd.epca.impl.compat.EejCompat.loaded()
-                    && org.tdddd.epca.impl.compat.EejAltarCompat.isAltarBlock(state);
+            ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock());
+            boolean isAltarBlock = EejCompat.isAltarBlock(state);
             if (id.getNamespace().equals("minecraft")
-                    || (id.getNamespace().equals("epca") || id.getNamespace().equals("eej")) && !isAltarBlock) {
+                    || (id.getNamespace().equals("epca") || id.getNamespace().equals(EejCompat.MOD_ID)) && !isAltarBlock) {
                 return false;
             }
             float hardness = state.getDestroySpeed(level, pos) * hardnessMultiplier;
@@ -290,12 +286,13 @@ public class BlockConversionManager {
     }
 
     private void convertLilyPadWithBelow(ServerLevel level, BlockPos pos) {
+        if (level.getBlockState(pos).is(ModTags.PARA_CURSE_BLOCK)) return;
 
         String fullBlockId = BuiltInRegistries.BLOCK.getKey(Blocks.LILY_PAD).toString();
         String targetBlockId = generalConfig.conversions.get(fullBlockId);
         Block targetBlock = null;
         if (targetBlockId != null) {
-            targetBlock = BuiltInRegistries.BLOCK.get(new ResourceLocation(targetBlockId));
+            targetBlock = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(targetBlockId));
         }
         if (targetBlock == null || targetBlock == Blocks.AIR) return;
 
@@ -422,11 +419,12 @@ public class BlockConversionManager {
 
             BlockPos upperPos = lowerPos.above();
             BlockState upperState = level.getBlockState(upperPos);
+            if (lowerState.is(ModTags.PARA_CURSE_BLOCK) || upperState.is(ModTags.PARA_CURSE_BLOCK)) continue;
             if (!upperState.isAir() && !upperState.canBeReplaced() && !upperState.is(lowerState.getBlock())) {
                 continue;
             }
 
-            RegistryObject<Block> targetBlock = lowerState.is(Blocks.TALL_GRASS) ?
+            DeferredHolder<Block, Block> targetBlock = lowerState.is(Blocks.TALL_GRASS) ?
                     ModBlocks.INFESTED_TALL_GRASS : ModBlocks.INFESTED_TALL_FERN;
 
             level.setBlock(upperPos, Blocks.AIR.defaultBlockState(), 2);
@@ -482,7 +480,8 @@ public class BlockConversionManager {
     }
 
     public void convertPlantAtPosition(ServerLevel level, BlockPos pos, BlockState state) {
-        if (state.is(Blocks.GRASS)) {
+        if (state.is(ModTags.PARA_CURSE_BLOCK)) return;
+        if (state.is(Blocks.SHORT_GRASS)) {
             BlockState targetState;
             if (level.random.nextFloat() < 0.35f) {
                 targetState = ModBlocks.INFESTED_SHORT_GRASS.get().defaultBlockState();
@@ -508,6 +507,7 @@ public class BlockConversionManager {
     }
 
     public void convertVineToInfested(Level level, BlockPos pos, BlockState vineState) {
+        if (vineState.is(ModTags.PARA_CURSE_BLOCK)) return;
         BlockState infestedVineState = ModBlocks.INFESTED_VINE.get().defaultBlockState();
         for (Direction dir : Direction.values()) {
             BooleanProperty property = net.minecraft.world.level.block.VineBlock.getPropertyForFace(dir);
@@ -571,6 +571,7 @@ public class BlockConversionManager {
     }
 
     public boolean isConvertibleLeaves(BlockState state) {
+        if (state.is(ModTags.PARA_CURSE_BLOCK)) return false;
         return state.is(Blocks.OAK_LEAVES) ||
                 state.is(Blocks.SPRUCE_LEAVES) ||
                 state.is(Blocks.BIRCH_LEAVES) ||
@@ -608,7 +609,7 @@ public class BlockConversionManager {
     }
 
     private static final Set<Block> SPECIAL_PLANT_BLOCKS = Set.of(
-            Blocks.GRASS,
+            Blocks.SHORT_GRASS,
             Blocks.FERN,
             Blocks.DEAD_BUSH,
             Blocks.TALL_GRASS,
@@ -653,6 +654,7 @@ public class BlockConversionManager {
     }
 
     public boolean isChunkConvertibleBlock(BlockState state) {
+        if (state.is(ModTags.PARA_CURSE_BLOCK)) return false;
         return convertibleBlocks().contains(state.getBlock());
     }
 
@@ -703,7 +705,8 @@ public class BlockConversionManager {
     private static final int CHUNK_CONVERSION_UPDATE_FLAGS = 2;
 
     private boolean convertSingleBlockSilently(ServerLevel level, BlockPos pos, BlockState state) {
-        if (state.is(Blocks.GRASS)) {
+        if (state.is(ModTags.PARA_CURSE_BLOCK)) return false;
+        if (state.is(Blocks.SHORT_GRASS)) {
 
             level.setBlock(pos, ModBlocks.INFESTED_GRASS.get().defaultBlockState(), CHUNK_CONVERSION_UPDATE_FLAGS);
             return true;
@@ -759,7 +762,7 @@ public class BlockConversionManager {
             lowerPos = pos.below();
             lowerState = level.getBlockState(lowerPos);
         }
-        RegistryObject<Block> target = null;
+        DeferredHolder<Block, Block> target = null;
         if (lowerState.is(Blocks.TALL_GRASS)) {
             target = ModBlocks.INFESTED_TALL_GRASS;
         } else if (lowerState.is(Blocks.LARGE_FERN)) {
@@ -769,6 +772,8 @@ public class BlockConversionManager {
             return convertGeneralBlockSilently(level, pos, state);
         }
 
+        if (lowerState.is(ModTags.PARA_CURSE_BLOCK)
+                || level.getBlockState(lowerPos.above()).is(ModTags.PARA_CURSE_BLOCK)) return false;
         Block targetBlock = target.get();
         BlockState lowerTarget = targetBlock.defaultBlockState();
         if (lowerTarget.hasProperty(DoublePlantBlock.HALF)) {
@@ -878,7 +883,7 @@ public class BlockConversionManager {
     public Block getTargetLilyPadBlock() {
         String targetId = generalConfig.conversions.get("minecraft:lily_pad");
         if (targetId != null) {
-            Block block = BuiltInRegistries.BLOCK.get(new ResourceLocation(targetId));
+            Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(targetId));
             if (block != null && block != Blocks.AIR) {
                 return block;
             }
@@ -943,8 +948,7 @@ public class BlockConversionManager {
     }
 
     @SubscribeEvent
-    public void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
+    public void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
 
         if (!pendingDoublePlantConversions.isEmpty()) {
             Map<ServerLevel, Set<BlockPos>> toProcess;
@@ -1069,13 +1073,15 @@ public class BlockConversionManager {
         BlockPos center = task.center;
 
         BlockPos belowPos = center.below();
-        level.setBlock(belowPos, ModBlocks.INFESTED_METALLIKE.get().defaultBlockState(), 3);
+        if (!level.getBlockState(belowPos).is(ModTags.PARA_CURSE_BLOCK)) {
+            level.setBlock(belowPos, ModBlocks.INFESTED_METALLIKE.get().defaultBlockState(), 3);
+        }
 
         LightningBolt lightning = new LightningBolt(EntityType.LIGHTNING_BOLT, level);
         lightning.setPos(center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5);
         level.addFreshEntity(lightning);
 
-        MobEffectInstance para_curseEffect = new MobEffectInstance(ModEffects.PARA_CURSE.get(), 1200, 4);
+        MobEffectInstance para_curseEffect = new MobEffectInstance(ModEffects.PARA_CURSE, 1200, 4);
         AABB effectBox = new AABB(center).inflate(72);
         List<LivingEntity> livingEntities = level.getEntitiesOfClass(LivingEntity.class, effectBox);
         for (LivingEntity living : livingEntities) {

@@ -8,8 +8,8 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageType;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.tdddd.epca.impl.client.entity.EpcaGeoAnimations;
 import org.tdddd.epca.impl.client.entity.IGlowRenderable;
 import org.tdddd.epca.impl.client.entity.IHeadRotatable;
@@ -57,11 +57,11 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.PlaceBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
 import org.tdddd.yawning_neko_api.damages.ModDamageTypes;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 import org.tdddd.epca.impl.overworld.registry.ModParticles;
 import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
 
@@ -76,8 +76,8 @@ public class InfestedEnderman extends InfestedMob implements GeoEntity, Enemy , 
     private final Set<UUID> chargedTargets = new HashSet<>();
     private static final EntityDataAccessor<Boolean> DATA_IS_RUNNING = SynchedEntityData.defineId(InfestedEnderman.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_IS_WALKING = SynchedEntityData.defineId(InfestedEnderman.class, EntityDataSerializers.BOOLEAN);
-    private static final UUID WANDER_SPEED_ID = UUID.fromString("A2766B59-7066-4402-AD81-0E3B7B6C2B9B");
-    private static final AttributeModifier WANDER_SPEED_REDUCTION = new AttributeModifier(WANDER_SPEED_ID, "Wander speed reduction", -0.35, AttributeModifier.Operation.MULTIPLY_TOTAL);
+    private static final net.minecraft.resources.ResourceLocation WANDER_SPEED_ID = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("epca", "wander_speed_id");
+    private static final AttributeModifier WANDER_SPEED_REDUCTION = new AttributeModifier(WANDER_SPEED_ID, -0.35, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     private int ambientSoundTime;
     private static final int MIN_AMBIENT_SOUND_DELAY = 12 * 20;
     private static final int MAX_AMBIENT_SOUND_DELAY = 16 * 20;
@@ -161,13 +161,13 @@ public class InfestedEnderman extends InfestedMob implements GeoEntity, Enemy , 
         }
 
         this.ambientSoundTime = this.random.nextInt(MIN_AMBIENT_SOUND_DELAY, MAX_AMBIENT_SOUND_DELAY);
-        this.setMaxUpStep(0.5F);
+        this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(0.5F);
         this.navigation = new GroundPathNavigation(this, level);
     }
 
     @Override
     public ResourceLocation getGlowTexture() {
-        return new ResourceLocation(epca.MODID, "textures/entity/infested_enderman_unstable_glow.png");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "textures/entity/infested_enderman_unstable_glow.png");
     }
 
     public enum Variant {
@@ -420,9 +420,9 @@ public class InfestedEnderman extends InfestedMob implements GeoEntity, Enemy , 
                         cloud.setDuration(60);
                         cloud.setRadiusPerTick(0);
                         cloud.setWaitTime(0);
-                        cloud.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 1200, 1, false, true));
+                        cloud.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 1200, 1, false, true));
                         cloud.addEffect(new MobEffectInstance(MobEffects.POISON, 200, 0, false, true));
-                        cloud.addEffect(new MobEffectInstance(ModEffects.ENDER_EROSION.get(), 20, 0, false, true));
+                        cloud.addEffect(new MobEffectInstance(ModEffects.ENDER_EROSION, 20, 0, false, true));
                         serverLevel.addFreshEntity(cloud);
                     }
                 }
@@ -463,7 +463,7 @@ this.discard();
                 updateCarriedEntityPosition(carried);
 
                 if (this.isOnFire()) {
-                    carried.setSecondsOnFire(5);
+                    carried.igniteForSeconds(5);
                 } else {
                     carried.setRemainingFireTicks(-1);
                 }
@@ -562,8 +562,8 @@ this.discard();
         List<LivingEntity> entities = level().getEntitiesOfClass(LivingEntity.class, aabb,
                 e -> e != this && e.isAlive() && !ParasiteEvents.isParasiteByTagOrInterface(e));
         for (LivingEntity entity : entities) {
-            entity.addEffect(new MobEffectInstance(ModEffects.ENDER_EROSION.get(), 60, 5, false, false));
-            entity.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 600, 0, false, false));
+            entity.addEffect(new MobEffectInstance(ModEffects.ENDER_EROSION, 60, 5, false, false));
+            entity.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 600, 0, false, false));
 
             if (!chargedTargets.contains(entity.getUUID())) {
                 Level level = entity.level();
@@ -734,9 +734,9 @@ this.discard();
         int choice = random.nextInt(4);
         switch (choice) {
             case 0 -> target.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0));
-            case 1 -> target.addEffect(new MobEffectInstance(ModEffects.BLEEDING.get(), 120, 0));
+            case 1 -> target.addEffect(new MobEffectInstance(ModEffects.BLEEDING, 120, 0));
             case 2 -> target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0));
-            case 3 -> target.setSecondsOnFire(6);
+            case 3 -> target.igniteForSeconds(6);
         }
     }
 
@@ -889,18 +889,18 @@ this.discard();
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_IS_FAKING_DEATH, false);
-        this.entityData.define(DATA_IS_INVULNERABLE, false);
-        this.entityData.define(DATA_IS_RUNNING, false);
-        this.entityData.define(DATA_IS_WALKING, false);
-        this.entityData.define(DATA_IDLE2_PROBABILITY, DEFAULT_IDLE2_PROB);
-        this.entityData.define(DATA_CARRY_IDLE2_PROBABILITY, DEFAULT_CARRY_IDLE2_PROB);
-        this.entityData.define(DATA_CARRIED_ENTITY_ID, -1);
-        this.entityData.define(DATA_VARIANT, InfestedEnderman.Variant.DEFAULT.ordinal());
-        this.entityData.define(DATA_IS_STATIONARY_MINION, false);
-        this.entityData.define(DATA_IS_ARAYA_MODE, false);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
+        super.defineSynchedData(dataBuilder);
+        dataBuilder.define(DATA_IS_FAKING_DEATH, false);
+        dataBuilder.define(DATA_IS_INVULNERABLE, false);
+        dataBuilder.define(DATA_IS_RUNNING, false);
+        dataBuilder.define(DATA_IS_WALKING, false);
+        dataBuilder.define(DATA_IDLE2_PROBABILITY, DEFAULT_IDLE2_PROB);
+        dataBuilder.define(DATA_CARRY_IDLE2_PROBABILITY, DEFAULT_CARRY_IDLE2_PROB);
+        dataBuilder.define(DATA_CARRIED_ENTITY_ID, -1);
+        dataBuilder.define(DATA_VARIANT, InfestedEnderman.Variant.DEFAULT.ordinal());
+        dataBuilder.define(DATA_IS_STATIONARY_MINION, false);
+        dataBuilder.define(DATA_IS_ARAYA_MODE, false);
     }
 
     @Override
@@ -1144,7 +1144,7 @@ this.discard();
         controllers.add(normalController, stationaryController);
     }
 
-    private PlayState normalAnimationPredicate(software.bernie.geckolib.core.animation.AnimationState<InfestedEnderman> event) {
+    private PlayState normalAnimationPredicate(software.bernie.geckolib.animation.AnimationState<InfestedEnderman> event) {
 
         if (event.getAnimatable().isStationaryMinion()) {
             return PlayState.STOP;
@@ -1513,7 +1513,7 @@ this.discard();
     }
 
     @SubscribeEvent
-    public static void onLivingHurt(LivingHurtEvent event) {
+    public static void onLivingHurt(LivingIncomingDamageEvent event) {
         LivingEntity victim = event.getEntity();
         if (victim == null) return;
 
@@ -1552,9 +1552,9 @@ this.discard();
     public ResourceLocation getTextureResource() {
         switch (getVariant()) {
             case UNSTABLE:
-                return new ResourceLocation("epca", "textures/entity/infested_enderman_unstable.png");
+                return ResourceLocation.fromNamespaceAndPath("epca", "textures/entity/infested_enderman_unstable.png");
             default:
-                return new ResourceLocation("epca", "textures/entity/infested_enderman.png");
+                return ResourceLocation.fromNamespaceAndPath("epca", "textures/entity/infested_enderman.png");
         }
     }
 

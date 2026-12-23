@@ -1,19 +1,20 @@
 package org.tdddd.epca.impl.overworld.registry.particles;
 
-import com.mojang.serialization.Codec;
-import net.minecraft.core.particles.ParticleOptions;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.particles.ParticleType;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 
-public class ConversionParticleType extends ParticleType<ConversionParticleOptions> {
-    public ConversionParticleType() {
-        super(false, new ParticleOptions.Deserializer<ConversionParticleOptions>() {
-            @Override public ConversionParticleOptions fromCommand(ParticleType<ConversionParticleOptions> type, com.mojang.brigadier.StringReader reader) {
-                return new ConversionParticleOptions(0x3F5A2A, 0);
-            }
-            @Override public ConversionParticleOptions fromNetwork(ParticleType<ConversionParticleOptions> type, net.minecraft.network.FriendlyByteBuf buf) {
-                return new ConversionParticleOptions(buf.readInt(), buf.readUnsignedByte());
-            }
-        });
-    }
-    @Override public Codec<ConversionParticleOptions> codec() { return ConversionParticleOptions.CODEC.codec(); }
+public final class ConversionParticleType extends ParticleType<ConversionParticleOptions> {
+    private static final StreamCodec<RegistryFriendlyByteBuf, ConversionParticleOptions> STREAM_CODEC = StreamCodec.of(
+            (buffer, data) -> { buffer.writeInt(data.color()); buffer.writeByte(data.variant()); },
+            buffer -> new ConversionParticleOptions(buffer.readInt(), buffer.readUnsignedByte()));
+
+    public ConversionParticleType() { super(false); }
+
+    @Override
+    public MapCodec<ConversionParticleOptions> codec() { return ConversionParticleOptions.CODEC; }
+
+    @Override
+    public StreamCodec<? super RegistryFriendlyByteBuf, ConversionParticleOptions> streamCodec() { return STREAM_CODEC; }
 }

@@ -1,0 +1,10 @@
+{
+  "entries": [
+    {
+      "enum": "net/minecraft/world/entity/MobCategory",
+      "name": "EPCA_PARASITE",
+      "constructor": "(Ljava/lang/String;IZZI)V",
+      "parameters": ["epca:parasite", 70, false, false, 128]
+    }
+  ]
+}

@@ -55,15 +55,14 @@ float noise(vec2 p) {
 
 // ── main ──────────────────────────────────────────────────────────────
 
-void main() {
+vec4 corruptionColor() {
     vec2 uv = texCoord0;
     float i = clamp(intensity, 0.0, 1.0);
     float split = clamp(splitStrength, 0.0, 4.0);
     vec4 base = texture(Sampler0, uv);
 
     if (i < 0.005) {
-        fragColor = base * vertexColor * ColorModulator;
-        return;
+        return base * vertexColor * ColorModulator;
     }
 
     // ── 1. RGB 色散分离（随时间缓慢旋转方向） ──
@@ -130,5 +129,9 @@ void main() {
 
     // 少量保留物品自身光照，避免完全脱离环境
     vec3 lit = mix(color.rgb, color.rgb * vertexColor.rgb, 0.2);
-    fragColor = linear_fog(vec4(lit, color.a) * ColorModulator, vertexDistance, FogStart, FogEnd, FogColor);
+    return linear_fog(vec4(lit, color.a) * ColorModulator, vertexDistance, FogStart, FogEnd, FogColor);
+}
+
+void main() {
+    fragColor = corruptionColor();
 }

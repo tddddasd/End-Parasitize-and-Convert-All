@@ -41,12 +41,12 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.GoToBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PlaceBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
 import software.bernie.geckolib.util.GeckoLibUtil;
 import org.tdddd.epca.impl.utils.EntityHealthUtils;
@@ -164,11 +164,11 @@ public class LightCarrier extends PathfinderMob implements GeoEntity, Enemy {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_VARIANT, LightCarrier.Variant.DEFAULT.ordinal());
-        this.entityData.define(DATA_IS_EXPLODING, false);
-        this.entityData.define(DATA_IS_BOOMING, false);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
+        super.defineSynchedData(dataBuilder);
+        dataBuilder.define(DATA_VARIANT, LightCarrier.Variant.DEFAULT.ordinal());
+        dataBuilder.define(DATA_IS_EXPLODING, false);
+        dataBuilder.define(DATA_IS_BOOMING, false);
     }
 
     private static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(
@@ -319,8 +319,8 @@ public class LightCarrier extends PathfinderMob implements GeoEntity, Enemy {
                 cloud.setWaitTime(0);
                 cloud.setDuration(120);
 
-                cloud.addEffect(new MobEffectInstance(ModEffects.VIRAL.get(), 300, 1));
-                cloud.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 600, 0));
+                cloud.addEffect(new MobEffectInstance(ModEffects.VIRAL, 300, 1));
+                cloud.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 600, 0));
                 this.level().addFreshEntity(cloud);
             }
         }
@@ -520,11 +520,11 @@ public class LightCarrier extends PathfinderMob implements GeoEntity, Enemy {
     public ResourceLocation getTextureResource() {
         switch (getVariant()) {
             case BLEED:
-                return new ResourceLocation("epca", "textures/entity/light_carrier_blood.png");
+                return ResourceLocation.fromNamespaceAndPath("epca", "textures/entity/light_carrier_blood.png");
             case VIRAL:
-                return new ResourceLocation("epca", "textures/entity/light_carrier_viral.png");
+                return ResourceLocation.fromNamespaceAndPath("epca", "textures/entity/light_carrier_viral.png");
             default:
-                return new ResourceLocation("epca", "textures/entity/light_carrier.png");
+                return ResourceLocation.fromNamespaceAndPath("epca", "textures/entity/light_carrier.png");
         }
     }
 

@@ -12,16 +12,16 @@ import org.tdddd.epca.impl.overworld.data.HiveLeaderManager;
 import java.util.UUID;
 
 public class HyperplasiaEffect extends MobEffect {
-    public static final UUID HEALTH_MOD = UUID.fromString("8f4c1c7e-6d0f-4d0e-9a1e-2b7a4c5d6e7f");
+    public static final net.minecraft.resources.ResourceLocation HEALTH_MOD = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("epca", "health_mod");
     public static final String HEALTH_MARK = "epca:hyperplasia_health";
 
     public HyperplasiaEffect() {
         super(MobEffectCategory.BENEFICIAL, 0x9C3B6E);
     }
 
-    @Override public boolean isDurationEffectTick(int duration, int amplifier) { return duration % 20 == 0; }
+    @Override public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) { return duration % 20 == 0; }
 
-    @Override public void applyEffectTick(LivingEntity entity, int amplifier) {
+    @Override public boolean applyEffectTick(LivingEntity entity, int amplifier) {
         boolean parasite = ParasiteEvents.isParasiteEntity(entity)
                 || (entity instanceof Player player && HiveLeaderManager.isHiveLeader(player.getUUID()));
         if (parasite) {
@@ -30,16 +30,16 @@ public class HyperplasiaEffect extends MobEffect {
             var attribute = entity.getAttribute(Attributes.MAX_HEALTH);
             if (attribute != null) {
                 var old = attribute.getModifier(HEALTH_MOD);
-                double amount = (old == null ? 0.0D : old.getAmount()) + 2.0D + amplifier * 2.0D;
+                double amount = (old == null ? 0.0D : old.amount()) + 2.0D + amplifier * 2.0D;
                 if (old != null) attribute.removeModifier(HEALTH_MOD);
-                attribute.addTransientModifier(new AttributeModifier(HEALTH_MOD, "epca:hyperplasia",
-                        amount, AttributeModifier.Operation.ADDITION));
+                attribute.addTransientModifier(new AttributeModifier(HEALTH_MOD, amount, AttributeModifier.Operation.ADD_VALUE));
                 entity.getPersistentData().putBoolean(HEALTH_MARK, true);
             }
             minimum(entity, 1.0F + amplifier);
         } else {
             minimum(entity, 1.0F + amplifier);
         }
+        return true;
     }
 
     private static void minimum(LivingEntity entity, float amount) {

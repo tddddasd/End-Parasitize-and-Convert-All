@@ -1,22 +1,32 @@
 package org.tdddd.epca.impl.network.packet.s2c;
 
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
-import org.tdddd.epca.impl.overworld.data.HiveLeaderClientCache;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 
-public class SyncHiveLeadersPacket {
+public class SyncHiveLeadersPacket implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<SyncHiveLeadersPacket> TYPE = new CustomPacketPayload.Type<>(
+            ResourceLocation.fromNamespaceAndPath("epca", "sync_hive_leaders_packet"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, SyncHiveLeadersPacket> CODEC =
+            StreamCodec.ofMember(SyncHiveLeadersPacket::encode, SyncHiveLeadersPacket::new);
+
+    @Override
+    public CustomPacketPayload.Type<?> type() { return TYPE; }
+
     private final Set<UUID> leaders;
 
     public SyncHiveLeadersPacket(Set<UUID> leaders) {
         this.leaders = new HashSet<>(leaders);
     }
 
-    public SyncHiveLeadersPacket(FriendlyByteBuf buf) {
+    public SyncHiveLeadersPacket(RegistryFriendlyByteBuf buf) {
         int size = buf.readInt();
         leaders = new HashSet<>(size);
         for (int i = 0; i < size; i++) {
@@ -24,15 +34,14 @@ public class SyncHiveLeadersPacket {
         }
     }
 
-    public void encode(FriendlyByteBuf buf) {
+    public void encode(RegistryFriendlyByteBuf buf) {
         buf.writeInt(leaders.size());
         for (UUID uuid : leaders) {
             buf.writeUUID(uuid);
         }
     }
 
-    public static void handle(SyncHiveLeadersPacket packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> HiveLeaderClientCache.updateLeaders(packet.leaders));
-        ctx.get().setPacketHandled(true);
+    public static void handle(SyncHiveLeadersPacket packet, IPayloadContext ctx) {
+
     }
 }

@@ -10,7 +10,7 @@ public class EffectApplicationInterceptor {
 
     public static boolean canApplyEffect(LivingEntity target, MobEffectInstance effect) {
 
-        if (effect.getEffect() != ModEffects.PARA_CURSE.get()) {
+        if (effect.getEffect() != ModEffects.PARA_CURSE) {
             return true;
         }
 

@@ -4,7 +4,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.tdddd.epca.impl.client.render.IItemShaderLayer;
 import org.tdddd.epca.impl.client.render.IItemShaderRenderable;
 import org.tdddd.epca.impl.client.render.ItemLayerBinding;
@@ -149,11 +148,11 @@ public final class ItemRenderRegistry {
     }
 
     public static ResourceLocation defaultMaskFor(ItemStack stack) {
-        ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(stack.getItem());
+        ResourceLocation itemId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (itemId == null) {
-            return new ResourceLocation(epca.MODID, "item/unknown");
+            return ResourceLocation.fromNamespaceAndPath(epca.MODID, "item/unknown");
         }
-        return new ResourceLocation(itemId.getNamespace(), "item/" + itemId.getPath());
+        return ResourceLocation.fromNamespaceAndPath(itemId.getNamespace(), "item/" + itemId.getPath());
     }
 
     private static final class LazyItemPredicate implements Predicate<ItemStack> {

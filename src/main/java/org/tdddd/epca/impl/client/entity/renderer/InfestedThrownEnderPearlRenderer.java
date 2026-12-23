@@ -15,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public class InfestedThrownEnderPearlRenderer extends EntityRenderer<InfestedThrownEnderPearl> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(epca.MODID, "textures/item/infested_ender_pearl.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(epca.MODID, "textures/item/infested_ender_pearl.png");
     private final ItemRenderer itemRenderer;
 
     public InfestedThrownEnderPearlRenderer(EntityRendererProvider.Context context) {

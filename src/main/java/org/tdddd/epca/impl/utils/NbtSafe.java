@@ -2,7 +2,7 @@ package org.tdddd.epca.impl.utils;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
 import org.tdddd.epca.impl.epca;
 
 import javax.annotation.Nullable;
@@ -78,7 +78,7 @@ public final class NbtSafe {
      * forced back to the handler's own slot count before deserialising; out of range slot indices
      * are dropped by Forge itself.</p>
      */
-    public static void loadItemHandler(@Nullable CompoundTag tag, ItemStackHandler handler) {
+    public static void loadItemHandler(@Nullable CompoundTag tag, ItemStackHandler handler, net.minecraft.core.HolderLookup.Provider registries) {
         if (tag == null || tag.isEmpty()) {
             // nothing stored: keep the freshly constructed (empty) inventory
             return;
@@ -86,7 +86,7 @@ public final class NbtSafe {
         CompoundTag safe = tag.copy();
         safe.putInt("Size", handler.getSlots());
         try {
-            handler.deserializeNBT(safe);
+            handler.deserializeNBT(registries, safe);
         } catch (RuntimeException exception) {
             warn("Inventory", exception);
             for (int slot = 0; slot < handler.getSlots(); slot++) {

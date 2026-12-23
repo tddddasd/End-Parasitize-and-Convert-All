@@ -18,8 +18,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.fluids.FluidType;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
 import org.tdddd.epca.impl.network.ModNetwork;
 import org.tdddd.epca.impl.network.packet.s2c.AcidWaterColorPacket;
@@ -31,7 +31,7 @@ import java.util.function.Supplier;
 
 public class AcidSolutionBlock extends LiquidBlock {
     public AcidSolutionBlock(Supplier<? extends FlowingFluid> fluid, Properties properties) {
-        super(fluid, properties);
+        super(fluid.get(), properties);
     }
 
     @Override
@@ -51,9 +51,7 @@ public class AcidSolutionBlock extends LiquidBlock {
                         waterPos, pos, distance, true
                 );
 
-                ModNetwork.INSTANCE.send(
-                        PacketDistributor.ALL.noArg(),
-                        packet
+                ModNetwork.sendToAll(packet
                 );
             }
         }
@@ -72,9 +70,7 @@ public class AcidSolutionBlock extends LiquidBlock {
                         waterPos, pos, 0, false
                 );
 
-                ModNetwork.INSTANCE.send(
-                        PacketDistributor.ALL.noArg(),
-                        packet
+                ModNetwork.sendToAll(packet
                 );
             }
         }
@@ -120,7 +116,7 @@ public class AcidSolutionBlock extends LiquidBlock {
         if (level.getGameTime() % 20 == 0) {
 
             entity.addEffect(new MobEffectInstance(
-                    ModEffects.PARA_CURSE.get(),
+                    ModEffects.PARA_CURSE,
                     1200,
                     1,
                     false,
@@ -128,7 +124,7 @@ public class AcidSolutionBlock extends LiquidBlock {
             ));
 
             entity.addEffect(new MobEffectInstance(
-                    ModEffects.CORROSIVE.get(),
+                    ModEffects.CORROSIVE,
                     300,
                     0,
                     false,

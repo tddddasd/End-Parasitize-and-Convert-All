@@ -21,7 +21,6 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.tdddd.epca.impl.ModConfig;
 import org.tdddd.epca.impl.MobStatsConfig;
 import org.tdddd.epca.impl.overworld.difficulty.DifficultyEffects;
@@ -82,10 +81,10 @@ public class ParaCurseEffect extends MobEffect implements RemovableEffect {
         if (!canApplyInLevel(target.level())) return false;
 
         int cappedAmplifier = Math.min(amplifier, MAX_PARA_CURSE_LEVEL - 1);
-        MobEffectInstance existing = target.getEffect(ModEffects.PARA_CURSE.get());
+        MobEffectInstance existing = target.getEffect(ModEffects.PARA_CURSE);
         int previousAmplifier = existing == null ? -1 : existing.getAmplifier();
         MobEffectInstance effect = new MobEffectInstance(
-                ModEffects.PARA_CURSE.get(),
+                ModEffects.PARA_CURSE,
                 duration,
                 cappedAmplifier,
                 false, false, true
@@ -104,7 +103,7 @@ public class ParaCurseEffect extends MobEffect implements RemovableEffect {
     }
 
     public static boolean canApplyEffect(LivingEntity target, int newAmplifier) {
-        MobEffectInstance existingEffect = target.getEffect(ModEffects.PARA_CURSE.get());
+        MobEffectInstance existingEffect = target.getEffect(ModEffects.PARA_CURSE);
 
         if (existingEffect == null) {
             return true;
@@ -118,27 +117,27 @@ public class ParaCurseEffect extends MobEffect implements RemovableEffect {
     }
 
     @Override
-    public void applyEffectTick(LivingEntity entity, int amplifier) {
+    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
         Level level = entity.level();
 
         if (ModConfig.isCurseImmune(entity)) {
             if (!level.isClientSide) {
-                entity.removeEffect(ModEffects.PARA_CURSE.get());
+                entity.removeEffect(ModEffects.PARA_CURSE);
                 entity.getPersistentData().remove("PARA_CURSE");
             }
-            return;
+            return true;
         }
 
         if (level.isClientSide) {
             if (level.getGameTime() % PARTICLE_SPAWN_INTERVAL == 0) {
                 spawnParaCurseParticles(entity);
             }
-            return;
+            return true;
         }
 
         if (entity instanceof Player || ParasiteHelper.isParasite(entity)) {
             executeOriginalLogic(entity, amplifier);
-            return;
+            return true;
         }
 
         if (DifficultyEffects.getEffectiveDifficulty(level) == DifficultyLevel.LEGENDARY) {
@@ -146,6 +145,7 @@ public class ParaCurseEffect extends MobEffect implements RemovableEffect {
         }
 
         executeOriginalLogic(entity, amplifier);
+        return true;
     }
 
     private void executeOriginalLogic(LivingEntity entity, int amplifier) {
@@ -158,7 +158,7 @@ public class ParaCurseEffect extends MobEffect implements RemovableEffect {
             }
         }
 
-        MobEffectInstance effect = entity.getEffect(ModEffects.PARA_CURSE.get());
+        MobEffectInstance effect = entity.getEffect(ModEffects.PARA_CURSE);
         if (effect == null) return;
 
         int duration = effect.getDuration();
@@ -230,9 +230,8 @@ public class ParaCurseEffect extends MobEffect implements RemovableEffect {
         if (org.tdddd.epca.impl.overworld.data.HiveLeaderManager.isHiveLeader(id)) {
             return true;
         }
-        // 客户端（专用服务器上的远程玩家）只有同步过来的缓存可用
         return player.level().isClientSide
-                && org.tdddd.epca.impl.overworld.data.HiveLeaderClientCache.isHiveLeader(id);
+                && org.tdddd.epca.impl.overworld.data.HiveLeaderManager.isHiveLeader(id);
     }
 
     public static void tryConvertEntity(LivingEntity entity, int amplifier, boolean forceConversion) {
@@ -302,8 +301,8 @@ public class ParaCurseEffect extends MobEffect implements RemovableEffect {
         else {
 
             float healthThreshold = 0.3f;
-            if (entity.hasEffect(org.tdddd.epca.impl.overworld.registry.ModEffects.SYMBIOSIS_LIE.get())) {
-                healthThreshold = entity.hasEffect(org.tdddd.epca.impl.overworld.registry.ModEffects.CONTEMPT_INORGANIC.get())
+            if (entity.hasEffect(org.tdddd.epca.impl.overworld.registry.ModEffects.SYMBIOSIS_LIE)) {
+                healthThreshold = entity.hasEffect(org.tdddd.epca.impl.overworld.registry.ModEffects.CONTEMPT_INORGANIC)
                         ? 0.10f : 0.05f;
             }
             canConvert = (entity.getHealth() <= entity.getMaxHealth() * healthThreshold) ||
@@ -328,7 +327,7 @@ public class ParaCurseEffect extends MobEffect implements RemovableEffect {
             return new ConversionPlan(null, true, isSmallEntity, isLargeEntity);
         }
 
-        boolean isFinsConversion = hasFinsNearby(entity) && entity.hasEffect(ModEffects.PARA_CURSE.get());
+        boolean isFinsConversion = hasFinsNearby(entity) && entity.hasEffect(ModEffects.PARA_CURSE);
         if (isFinsConversion && rule != null && rule.fins_to != null && !rule.fins_to.isEmpty()) {
             return new ConversionPlan(rule.fins_to, false, isSmallEntity, isLargeEntity);
         }
@@ -409,8 +408,8 @@ public class ParaCurseEffect extends MobEffect implements RemovableEffect {
             return;
         }
 
-        ResourceLocation target = new ResourceLocation(targetEntity);
-        EntityType<?> entityType = ForgeRegistries.ENTITY_TYPES.getValue(target);
+        ResourceLocation target = ResourceLocation.parse(targetEntity);
+        EntityType<?> entityType = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(target);
 
         if (entityType != null && entity.level() instanceof ServerLevel serverLevel) {
             try {
@@ -466,12 +465,12 @@ public class ParaCurseEffect extends MobEffect implements RemovableEffect {
                     }
 
                     if (entity.getType() == EntityType.SKELETON &&
-                            target.equals(new ResourceLocation("epca:infested_skeleton")) &&
+                            target.equals(ResourceLocation.parse("epca:infested_skeleton")) &&
                             newEntity instanceof InfestedSkeleton infestedSkeleton) {
 
                         LivingEntity livingEntity = (LivingEntity) entity;
                         ItemStack bow = livingEntity.getItemInHand(InteractionHand.MAIN_HAND);
-                        boolean hasFlame = bow.getEnchantmentLevel(Enchantments.FLAMING_ARROWS) > 0;
+                        boolean hasFlame = bow.getEnchantmentLevel(entity.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.FLAME)) > 0;
                         infestedSkeleton.setVariant(hasFlame ?
                                 InfestedSkeleton.Variant.FIRED :
                                 InfestedSkeleton.Variant.DEFAULT);
@@ -585,13 +584,13 @@ public class ParaCurseEffect extends MobEffect implements RemovableEffect {
 
         for (LivingEntity target : level.getEntitiesOfClass(
                 LivingEntity.class, area,
-                e -> !e.hasEffect(ModEffects.PARA_CURSE.get()) &&
+                e -> !e.hasEffect(ModEffects.PARA_CURSE) &&
                         !isImmuneEntity(e) &&
                         !ParasiteHelper.isParasite(e) &&
                         (!ModConfig.isParasitePeaceful() || ModConfig.isInTargetWhitelist(e))
         )) {
             target.addEffect(new MobEffectInstance(
-                    ModEffects.PARA_CURSE.get(),
+                    ModEffects.PARA_CURSE,
                     duration,
                     amplifier,
                     false, false, true
@@ -627,9 +626,9 @@ public class ParaCurseEffect extends MobEffect implements RemovableEffect {
             }
         }
 
-        entity.removeEffect(ModEffects.PARA_CURSE.get());
+        entity.removeEffect(ModEffects.PARA_CURSE);
         entity.addEffect(new MobEffectInstance(
-                ModEffects.PARA_CURSE.get(),
+                ModEffects.PARA_CURSE,
                 BASE_DURATION,
                 newAmplifier,
                 false, false, true
@@ -656,13 +655,13 @@ public class ParaCurseEffect extends MobEffect implements RemovableEffect {
         for (LivingEntity target : source.level().getEntitiesOfClass(
                 LivingEntity.class, area,
                 e -> e != source &&
-                        !e.hasEffect(ModEffects.PARA_CURSE.get()) &&
+                        !e.hasEffect(ModEffects.PARA_CURSE) &&
                         !isImmuneEntity(e) &&
                         !ParasiteHelper.isParasite(e) &&
                         (!ModConfig.isParasitePeaceful() || ModConfig.isInTargetWhitelist(e))
         )) {
             target.addEffect(new MobEffectInstance(
-                    ModEffects.PARA_CURSE.get(),
+                    ModEffects.PARA_CURSE,
                     BASE_DURATION,
                     0,
                     false, false, true
@@ -690,7 +689,7 @@ public class ParaCurseEffect extends MobEffect implements RemovableEffect {
         )) {
 
             target.addEffect(new MobEffectInstance(
-                    ModEffects.PARA_CURSE.get(),
+                    ModEffects.PARA_CURSE,
                     LEVEL3_DURATION,
                     LEVEL3_AMPLIFIER,
                     false, false, true
@@ -752,7 +751,7 @@ public class ParaCurseEffect extends MobEffect implements RemovableEffect {
     }
 
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         return true;
     }
 

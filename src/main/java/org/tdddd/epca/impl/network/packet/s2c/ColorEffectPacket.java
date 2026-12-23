@@ -1,13 +1,24 @@
 package org.tdddd.epca.impl.network.packet.s2c;
 
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.tdddd.epca.impl.client.ClientColorEffect;
 
 import java.util.function.Supplier;
 
-public class ColorEffectPacket {
+public class ColorEffectPacket implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<ColorEffectPacket> TYPE = new CustomPacketPayload.Type<>(
+            ResourceLocation.fromNamespaceAndPath("epca", "color_effect_packet"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, ColorEffectPacket> CODEC =
+            StreamCodec.ofMember(ColorEffectPacket::encode, ColorEffectPacket::new);
+
+    @Override
+    public CustomPacketPayload.Type<?> type() { return TYPE; }
+
 
     public static final int DEFAULT_DURATION = 10;
 
@@ -25,23 +36,23 @@ public class ColorEffectPacket {
         this.duration = duration;
     }
 
-    public ColorEffectPacket(FriendlyByteBuf buf) {
+    public ColorEffectPacket(RegistryFriendlyByteBuf buf) {
         this.entityId = buf.readInt();
         this.type = buf.readInt();
         this.duration = buf.readInt();
     }
 
-    public void encode(FriendlyByteBuf buf) {
+    public void encode(RegistryFriendlyByteBuf buf) {
         buf.writeInt(entityId);
         buf.writeInt(type);
         buf.writeInt(duration);
     }
 
-    public static void handle(ColorEffectPacket packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
+    public static void handle(ColorEffectPacket packet, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
 
             ClientColorEffect.setEffect(packet.entityId, packet.type, packet.duration);
         });
-        ctx.get().setPacketHandled(true);
+
     }
 }

@@ -17,10 +17,10 @@ public class SoulBreakingCurseEffect extends MobEffect implements RemovableEffec
     }
 
     @Override
-    public void applyEffectTick(LivingEntity entity, int amplifier) {
+    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
         super.applyEffectTick(entity, amplifier);
 
-            if (entity.level().isClientSide) return;
+            if (entity.level().isClientSide) return true;
 
             Level level = entity.level();
             double x = entity.getX();
@@ -61,11 +61,12 @@ public class SoulBreakingCurseEffect extends MobEffect implements RemovableEffec
                         }
                     });
 
-            entity.removeEffect(this);
+            entity.removeEffect(org.tdddd.epca.impl.overworld.registry.ModEffects.SOUL_BREAKING_CURSE);
+        return true;
     }
 
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
 
         return true;
     }

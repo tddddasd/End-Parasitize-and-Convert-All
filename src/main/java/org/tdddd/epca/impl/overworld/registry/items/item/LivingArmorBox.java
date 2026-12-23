@@ -1,5 +1,7 @@
 package org.tdddd.epca.impl.overworld.registry.items.item;
 
+import org.tdddd.epca.impl.utils.ItemCustomData;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -15,7 +17,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentCategory;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.BundleContents;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
@@ -81,19 +85,15 @@ public class LivingArmorBox extends Item {
     }
 
     @Override
-    public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
-        EnchantmentCategory category = enchantment.category;
-
-        return category == EnchantmentCategory.ARMOR ||
-                category == EnchantmentCategory.ARMOR_HEAD ||
-                category == EnchantmentCategory.ARMOR_CHEST ||
-                category == EnchantmentCategory.ARMOR_LEGS ||
-                category == EnchantmentCategory.ARMOR_FEET ||
-                category == EnchantmentCategory.WEARABLE;
+    public boolean supportsEnchantment(ItemStack stack, net.minecraft.core.Holder<Enchantment> enchantment) {
+        return enchantment.value().isSupportedItem(new ItemStack(ModItems.LIVING_HELMET.get()))
+                || enchantment.value().isSupportedItem(new ItemStack(ModItems.LIVING_CHESTPLATE.get()))
+                || enchantment.value().isSupportedItem(new ItemStack(ModItems.LIVING_LEGGINGS.get()))
+                || enchantment.value().isSupportedItem(new ItemStack(ModItems.LIVING_BOOTS.get()));
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
+    public void appendHoverText(@NotNull ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
 
         tooltip.add(Component.literal(""));
@@ -213,12 +213,12 @@ public class LivingArmorBox extends Item {
 
             biomassToAdd = 20;
             itemsToConsume = calculateConsumableItems(currentBiomass, biomassToAdd, heldItem.getCount());
-        } else if (heldItem.isEdible()) {
+        } else if (heldItem.has(net.minecraft.core.component.DataComponents.FOOD)) {
 
             FoodProperties foodProperties = heldItem.getFoodProperties(player);
             if (foodProperties != null) {
-                int nutrition = foodProperties.getNutrition();
-                float saturation = foodProperties.getSaturationModifier();
+                int nutrition = foodProperties.nutrition();
+                float saturation = foodProperties.saturation();
                 biomassToAdd = (int) Math.ceil((nutrition + saturation) * 2);
                 itemsToConsume = calculateConsumableItems(currentBiomass, biomassToAdd, heldItem.getCount());
             }
@@ -261,7 +261,7 @@ public class LivingArmorBox extends Item {
         }
 
         for (ItemStack storedItem : storedItems) {
-            if (ItemStack.isSameItemSameTags(storedItem, itemToStore)) {
+            if (ItemStack.isSameItemSameComponents(storedItem, itemToStore)) {
                 return false;
             }
         }
@@ -289,40 +289,13 @@ public class LivingArmorBox extends Item {
     }
 
     public List<ItemStack> getStoredItems(ItemStack boxStack) {
-        List<ItemStack> items = new ArrayList<>();
-
-        if (!boxStack.hasTag()) {
-            return items;
-        }
-
-        CompoundTag tag = boxStack.getTag();
-        if (!tag.contains(TAG_STORED_ITEMS)) {
-            return items;
-        }
-
-        ListTag itemsList = tag.getList(TAG_STORED_ITEMS, CompoundTag.TAG_COMPOUND);
-        for (int i = 0; i < itemsList.size(); i++) {
-            CompoundTag itemTag = itemsList.getCompound(i);
-            ItemStack itemStack = ItemStack.of(itemTag);
-            if (!itemStack.isEmpty()) {
-                items.add(itemStack);
-            }
-        }
-
-        return items;
+        return boxStack.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
+                .itemCopyStream().collect(java.util.stream.Collectors.toCollection(ArrayList::new));
     }
 
     private void setStoredItems(ItemStack boxStack, List<ItemStack> items) {
-        CompoundTag tag = boxStack.getOrCreateTag();
-        ListTag itemsList = new ListTag();
-
-        for (ItemStack item : items) {
-            CompoundTag itemTag = new CompoundTag();
-            item.save(itemTag);
-            itemsList.add(itemTag);
-        }
-
-        tag.put(TAG_STORED_ITEMS, itemsList);
+        if (items.isEmpty()) boxStack.remove(DataComponents.BUNDLE_CONTENTS);
+        else boxStack.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(items));
     }
 
     public int getStoredItemCount(ItemStack boxStack) {
@@ -354,30 +327,32 @@ public class LivingArmorBox extends Item {
 
     private void equipLivingArmorSet(Player player, ItemStack boxStack) {
         int boxAdaptationCount = getBoxAdaptationCount(boxStack);
-        Map<Enchantment, Integer> enchantments = EnchantmentHelper.getEnchantments(boxStack);
+        ItemEnchantments enchantments = EnchantmentHelper.getEnchantmentsForCrafting(boxStack);
+        var binding = player.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getHolderOrThrow(Enchantments.BINDING_CURSE);
 
         ItemStack helmet = new ItemStack(ModItems.LIVING_HELMET.get());
         syncAdaptationFromBox(helmet, boxAdaptationCount);
-        EnchantmentHelper.setEnchantments(enchantments, helmet);
-        helmet.enchant(Enchantments.BINDING_CURSE, 1);
+        EnchantmentHelper.setEnchantments(helmet, enchantments);
+        helmet.enchant(binding, 1);
         player.setItemSlot(EquipmentSlot.HEAD, helmet);
 
         ItemStack chestplate = new ItemStack(ModItems.LIVING_CHESTPLATE.get());
         syncAdaptationFromBox(chestplate, boxAdaptationCount);
-        EnchantmentHelper.setEnchantments(enchantments, chestplate);
-        chestplate.enchant(Enchantments.BINDING_CURSE, 1);
+        EnchantmentHelper.setEnchantments(chestplate, enchantments);
+        chestplate.enchant(binding, 1);
         player.setItemSlot(EquipmentSlot.CHEST, chestplate);
 
         ItemStack leggings = new ItemStack(ModItems.LIVING_LEGGINGS.get());
         syncAdaptationFromBox(leggings, boxAdaptationCount);
-        EnchantmentHelper.setEnchantments(enchantments, leggings);
-        leggings.enchant(Enchantments.BINDING_CURSE, 1);
+        EnchantmentHelper.setEnchantments(leggings, enchantments);
+        leggings.enchant(binding, 1);
         player.setItemSlot(EquipmentSlot.LEGS, leggings);
 
         ItemStack boots = new ItemStack(ModItems.LIVING_BOOTS.get());
         syncAdaptationFromBox(boots, boxAdaptationCount);
-        EnchantmentHelper.setEnchantments(enchantments, boots);
-        boots.enchant(Enchantments.BINDING_CURSE, 1);
+        EnchantmentHelper.setEnchantments(boots, enchantments);
+        boots.enchant(binding, 1);
         player.setItemSlot(EquipmentSlot.FEET, boots);
     }
 
@@ -408,25 +383,25 @@ public class LivingArmorBox extends Item {
     }
 
     private void syncAdaptationFromBox(ItemStack armorStack, int adaptationCount) {
-        armorStack.getOrCreateTag().putInt(TAG_ADAPTATION_COUNT, Math.min(adaptationCount, MAX_ADAPTATIONS_PER_PIECE));
+        ItemCustomData.update(armorStack, tag -> tag.putInt(TAG_ADAPTATION_COUNT, Math.min(adaptationCount, MAX_ADAPTATIONS_PER_PIECE)));
     }
 
     private int getArmorAdaptationCount(ItemStack armorStack) {
-        if (!armorStack.hasTag()) {
+        if (!ItemCustomData.has(armorStack)) {
             return 0;
         }
-        return armorStack.getTag().getInt(TAG_ADAPTATION_COUNT);
+        return ItemCustomData.read(armorStack).getInt(TAG_ADAPTATION_COUNT);
     }
 
     public int getBoxAdaptationCount(ItemStack boxStack) {
-        if (!boxStack.hasTag()) {
+        if (!ItemCustomData.has(boxStack)) {
             return 0;
         }
-        return boxStack.getTag().getInt(TAG_ADAPTATION_COUNT);
+        return ItemCustomData.read(boxStack).getInt(TAG_ADAPTATION_COUNT);
     }
 
     public void setBoxAdaptationCount(ItemStack boxStack, int count) {
-        boxStack.getOrCreateTag().putInt(TAG_ADAPTATION_COUNT, Math.min(count, MAX_ADAPTATIONS_PER_PIECE * 4));
+        ItemCustomData.update(boxStack, tag -> tag.putInt(TAG_ADAPTATION_COUNT, Math.min(count, MAX_ADAPTATIONS_PER_PIECE * 4)));
     }
 
     public void addAdaptationToBox(ItemStack boxStack) {
@@ -442,18 +417,18 @@ public class LivingArmorBox extends Item {
     }
 
     public boolean getState(ItemStack stack) {
-        return stack.getOrCreateTag().getBoolean(TAG_STATE);
+        return ItemCustomData.readOrEmpty(stack).getBoolean(TAG_STATE);
     }
 
     public void setState(ItemStack stack, boolean state) {
-        stack.getOrCreateTag().putBoolean(TAG_STATE, state);
+        ItemCustomData.update(stack, tag -> tag.putBoolean(TAG_STATE, state));
     }
 
     public int getBiomass(ItemStack boxStack) {
         if (boxStack == null || boxStack.isEmpty()) {
             return 0;
         }
-        CompoundTag tag = boxStack.getTag();
+        CompoundTag tag = ItemCustomData.read(boxStack);
         if (tag == null || !tag.contains(TAG_BIOMASS)) {
             return 0;
         }
@@ -464,8 +439,9 @@ public class LivingArmorBox extends Item {
         if (boxStack == null || boxStack.isEmpty()) {
             return;
         }
-        CompoundTag tag = boxStack.getOrCreateTag();
+        CompoundTag tag = ItemCustomData.readOrEmpty(boxStack);
         tag.putInt(TAG_BIOMASS, Math.min(Math.max(biomass, 0), MAX_BIOMASS));
+        ItemCustomData.write(boxStack, tag);
     }
 
     public int consumeBiomass(ItemStack boxStack, int amount) {
@@ -481,23 +457,6 @@ public class LivingArmorBox extends Item {
         int newBiomass = currentBiomass - amount;
         setBiomass(boxStack, newBiomass);
         return amount;
-    }
-
-    @Override
-    public boolean isFireResistant() {
-
-        return hasNetheriteModuleI(this.getDefaultInstance());
-    }
-
-    @Override
-    public boolean canBeHurtBy(DamageSource damageSource) {
-
-        if (hasNetheriteModuleI(this.getDefaultInstance())) {
-            if (damageSource.is(DamageTypeTags.IS_FIRE)) {
-                return false;
-            }
-        }
-        return super.canBeHurtBy(damageSource);
     }
 
     private boolean hasNetheriteModuleI(ItemStack boxStack) {
@@ -569,9 +528,9 @@ public class LivingArmorBox extends Item {
         }
 
         if (biomass >= BIOMASS_THRESHOLD_SOUL_II) {
-            player.addEffect(new MobEffectInstance(ModEffects.SOUL_PROTECTION.get(), duration, 1, false, false, true));
+            player.addEffect(new MobEffectInstance(ModEffects.SOUL_PROTECTION, duration, 1, false, false, true));
         } else if (biomass >= BIOMASS_THRESHOLD_SOUL_I) {
-            player.addEffect(new MobEffectInstance(ModEffects.SOUL_PROTECTION.get(), duration, 0, false, false, true));
+            player.addEffect(new MobEffectInstance(ModEffects.SOUL_PROTECTION, duration, 0, false, false, true));
         }
     }
 }

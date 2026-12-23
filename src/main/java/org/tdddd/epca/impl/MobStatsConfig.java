@@ -10,8 +10,8 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.fml.ModLoadingContext;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.fml.ModLoadingContext;
 import org.tdddd.epca.impl.mixin.common.MobXpAccessor;
 
 import java.util.ArrayList;
@@ -23,28 +23,28 @@ import java.util.Map;
 import java.util.Set;
 
 public final class MobStatsConfig {
-    public static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
-    public static final ForgeConfigSpec SPEC;
-    private static final Map<String, Attribute> ATTRIBUTES = new LinkedHashMap<>();
+    public static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
+    public static final ModConfigSpec SPEC;
+    private static final Map<String, net.minecraft.core.Holder<Attribute>> ATTRIBUTES = new LinkedHashMap<>();
     private static final Map<String, Double> BASE_ATTRIBUTE_DEFAULTS = new LinkedHashMap<>();
     private static final Map<String, Map<String, Double>> DEFAULT_ATTRIBUTES = new LinkedHashMap<>();
     private static final Map<String, Integer> DEFAULT_XP = new LinkedHashMap<>();
-    private static final Map<String, Map<String, ForgeConfigSpec.DoubleValue>> ATTRIBUTE_VALUES = new LinkedHashMap<>();
-    private static final Map<String, ForgeConfigSpec.IntValue> XP_VALUES = new LinkedHashMap<>();
-    private static final Map<String, ForgeConfigSpec.IntValue> BIOMASS_VALUES = new LinkedHashMap<>();
-    private static final Map<String, ForgeConfigSpec.IntValue> LIFETIME_VALUES = new LinkedHashMap<>();
-    private static final Map<String, ForgeConfigSpec.BooleanValue> CAN_CONVERT_VALUES = new LinkedHashMap<>();
-    private static final Map<String, ForgeConfigSpec.BooleanValue> BURN_IMMUNITY_VALUES = new LinkedHashMap<>();
-    private static final Map<String, ForgeConfigSpec.BooleanValue> DROWN_IMMUNITY_VALUES = new LinkedHashMap<>();
-    private static final Map<String, ForgeConfigSpec.BooleanValue> FALL_DAMAGE_IMMUNITY_VALUES = new LinkedHashMap<>();
-    private static final Map<String, ForgeConfigSpec.BooleanValue> PARA_CURSE_IMMUNITY_VALUES = new LinkedHashMap<>();
-    private static final Map<String, ForgeConfigSpec.ConfigValue<String>> GRIEFING_VALUES = new LinkedHashMap<>();
-    private static ForgeConfigSpec.BooleanValue GRIEFING_ENABLED;
-    private static ForgeConfigSpec.DoubleValue HEALTH_MULTIPLIER;
-    private static ForgeConfigSpec.DoubleValue ARMOR_MULTIPLIER;
-    private static ForgeConfigSpec.DoubleValue DAMAGE_MULTIPLIER;
-    private static ForgeConfigSpec.DoubleValue SPEED_MULTIPLIER;
-    private static ForgeConfigSpec.ConfigValue<List<? extends String>> BREAKABLE_BLOCKS;
+    private static final Map<String, Map<String, ModConfigSpec.DoubleValue>> ATTRIBUTE_VALUES = new LinkedHashMap<>();
+    private static final Map<String, ModConfigSpec.IntValue> XP_VALUES = new LinkedHashMap<>();
+    private static final Map<String, ModConfigSpec.IntValue> BIOMASS_VALUES = new LinkedHashMap<>();
+    private static final Map<String, ModConfigSpec.IntValue> LIFETIME_VALUES = new LinkedHashMap<>();
+    private static final Map<String, ModConfigSpec.BooleanValue> CAN_CONVERT_VALUES = new LinkedHashMap<>();
+    private static final Map<String, ModConfigSpec.BooleanValue> BURN_IMMUNITY_VALUES = new LinkedHashMap<>();
+    private static final Map<String, ModConfigSpec.BooleanValue> DROWN_IMMUNITY_VALUES = new LinkedHashMap<>();
+    private static final Map<String, ModConfigSpec.BooleanValue> FALL_DAMAGE_IMMUNITY_VALUES = new LinkedHashMap<>();
+    private static final Map<String, ModConfigSpec.BooleanValue> PARA_CURSE_IMMUNITY_VALUES = new LinkedHashMap<>();
+    private static final Map<String, ModConfigSpec.ConfigValue<String>> GRIEFING_VALUES = new LinkedHashMap<>();
+    private static ModConfigSpec.BooleanValue GRIEFING_ENABLED;
+    private static ModConfigSpec.DoubleValue HEALTH_MULTIPLIER;
+    private static ModConfigSpec.DoubleValue ARMOR_MULTIPLIER;
+    private static ModConfigSpec.DoubleValue DAMAGE_MULTIPLIER;
+    private static ModConfigSpec.DoubleValue SPEED_MULTIPLIER;
+    private static ModConfigSpec.ConfigValue<List<? extends String>> BREAKABLE_BLOCKS;
     private static volatile boolean GRIEFING_ENABLED_SNAPSHOT = true;
     private static volatile Set<ResourceLocation> BREAKABLE_BLOCK_SNAPSHOT = Set.of();
     private static final List<String> DEFAULT_BREAKABLE_BLOCKS = List.of(
@@ -332,8 +332,8 @@ public final class MobStatsConfig {
     }
 
     public static void register() {
-        ModLoadingContext.get().registerConfig(
-                net.minecraftforge.fml.config.ModConfig.Type.COMMON,
+        ModLoadingContext.get().getActiveContainer().registerConfig(
+                net.neoforged.fml.config.ModConfig.Type.COMMON,
                 SPEC,
                 "E-PCA/epca_mob_config.toml");
     }
@@ -346,7 +346,7 @@ public final class MobStatsConfig {
         DEFAULT_ATTRIBUTES.put(name, values);
     }
 
-    public static void build(ForgeConfigSpec.Builder builder) {
+    public static void build(ModConfigSpec.Builder builder) {
         if (MobStatRegistry.entries().isEmpty()) {
             Object ignored = org.tdddd.epca.impl.overworld.registry.ModEntities.ENTITIES;
         }
@@ -377,8 +377,8 @@ public final class MobStatsConfig {
             boolean parasite = PARASITE_MOBS.contains(name);
             builder.comment(ConfigLayout.mobSection(name, defaults)).push(name);
 
-            Map<String, ForgeConfigSpec.DoubleValue> values = new LinkedHashMap<>();
-            for (Map.Entry<String, Attribute> stat : ATTRIBUTES.entrySet()) {
+            Map<String, ModConfigSpec.DoubleValue> values = new LinkedHashMap<>();
+            for (Map.Entry<String, net.minecraft.core.Holder<Attribute>> stat : ATTRIBUTES.entrySet()) {
                 Double baseValue = defaults == null ? null : defaults.get(stat.getKey());
                 if (baseValue == null) {
                     continue;
@@ -405,7 +405,7 @@ public final class MobStatsConfig {
                     .defineInRange("lifetimeTicks", -1, -1, 1000000));
             if (GRIEFING_MOBS.contains(name)) {
                 GRIEFING_VALUES.put(name, builder.defineInList(
-                        "griefing", "default", List.of("default", "true", "false")));
+                        "griefing", "default", java.util.Arrays.asList("default", "true", "false")));
             }
             if (!parasite) {
                 CAN_CONVERT_VALUES.put(name, builder
@@ -463,28 +463,36 @@ public final class MobStatsConfig {
     }
 
     public static synchronized void refresh() {
+        // Forge loads the spec only after the registry stage, but createAttributes() already calls
+        // refresh() while entities are being registered. Reading values that early works in
+        // production (the defaults are returned) and throws IllegalStateException in the dev
+        // environment, which aborted runData/runClient/runServer. Keep the snapshot seeded by
+        // loadDefaults() until ModConfigEvent arrives; epca#onModConfigChanged refreshes it then.
+        if (!SPEC.isLoaded()) {
+            return;
+        }
         double healthMultiplier = HEALTH_MULTIPLIER == null ? 1.0D : HEALTH_MULTIPLIER.get();
         double armorMultiplier = ARMOR_MULTIPLIER == null ? 1.0D : ARMOR_MULTIPLIER.get();
         double damageMultiplier = DAMAGE_MULTIPLIER == null ? 1.0D : DAMAGE_MULTIPLIER.get();
         double speedMultiplier = SPEED_MULTIPLIER == null ? 1.0D : SPEED_MULTIPLIER.get();
         Map<String, StatOverride> next = new LinkedHashMap<>();
-        for (Map.Entry<String, Map<String, ForgeConfigSpec.DoubleValue>> entry : ATTRIBUTE_VALUES.entrySet()) {
+        for (Map.Entry<String, Map<String, ModConfigSpec.DoubleValue>> entry : ATTRIBUTE_VALUES.entrySet()) {
             Map<String, Double> values = new LinkedHashMap<>();
-            for (Map.Entry<String, ForgeConfigSpec.DoubleValue> stat : entry.getValue().entrySet()) {
+            for (Map.Entry<String, ModConfigSpec.DoubleValue> stat : entry.getValue().entrySet()) {
                 values.put(stat.getKey(), scaledStatValue(
                         stat.getKey(), stat.getValue().get(),
                         healthMultiplier, armorMultiplier, damageMultiplier, speedMultiplier));
             }
             String name = entry.getKey();
-            ForgeConfigSpec.IntValue xp = XP_VALUES.get(name);
-            ForgeConfigSpec.IntValue biomass = BIOMASS_VALUES.get(name);
-            ForgeConfigSpec.IntValue lifetime = LIFETIME_VALUES.get(name);
-            ForgeConfigSpec.BooleanValue canConvert = CAN_CONVERT_VALUES.get(name);
-            ForgeConfigSpec.BooleanValue burnImmunity = BURN_IMMUNITY_VALUES.get(name);
-            ForgeConfigSpec.BooleanValue drownImmunity = DROWN_IMMUNITY_VALUES.get(name);
-            ForgeConfigSpec.BooleanValue fallDamageImmunity = FALL_DAMAGE_IMMUNITY_VALUES.get(name);
-            ForgeConfigSpec.BooleanValue paraCurseImmunity = PARA_CURSE_IMMUNITY_VALUES.get(name);
-            ForgeConfigSpec.ConfigValue<String> griefing = GRIEFING_VALUES.get(name);
+            ModConfigSpec.IntValue xp = XP_VALUES.get(name);
+            ModConfigSpec.IntValue biomass = BIOMASS_VALUES.get(name);
+            ModConfigSpec.IntValue lifetime = LIFETIME_VALUES.get(name);
+            ModConfigSpec.BooleanValue canConvert = CAN_CONVERT_VALUES.get(name);
+            ModConfigSpec.BooleanValue burnImmunity = BURN_IMMUNITY_VALUES.get(name);
+            ModConfigSpec.BooleanValue drownImmunity = DROWN_IMMUNITY_VALUES.get(name);
+            ModConfigSpec.BooleanValue fallDamageImmunity = FALL_DAMAGE_IMMUNITY_VALUES.get(name);
+            ModConfigSpec.BooleanValue paraCurseImmunity = PARA_CURSE_IMMUNITY_VALUES.get(name);
+            ModConfigSpec.ConfigValue<String> griefing = GRIEFING_VALUES.get(name);
             next.put(name, new StatOverride(
                     Map.copyOf(values),
                     xp == null ? 0 : xp.get(),
@@ -552,7 +560,7 @@ public final class MobStatsConfig {
         }
         AttributeSupplier.Builder builder = new AttributeSupplier.Builder(supplier);
         for (Map.Entry<String, Double> stat : override.attributes.entrySet()) {
-            Attribute attribute = ATTRIBUTES.get(stat.getKey());
+            net.minecraft.core.Holder<Attribute> attribute = ATTRIBUTES.get(stat.getKey());
             if (attribute != null) {
                 builder.add(attribute, stat.getValue());
             }

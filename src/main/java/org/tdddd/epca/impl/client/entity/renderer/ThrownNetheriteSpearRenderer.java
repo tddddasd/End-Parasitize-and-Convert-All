@@ -50,6 +50,6 @@ public class ThrownNetheriteSpearRenderer extends EntityRenderer<ThrownNetherite
 
     @Override
     public ResourceLocation getTextureLocation(ThrownNetheriteSpear entity) {
-        return new ResourceLocation(epca.MODID, "textures/entity/netherite_spear.png");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "textures/entity/netherite_spear.png");
     }
 }

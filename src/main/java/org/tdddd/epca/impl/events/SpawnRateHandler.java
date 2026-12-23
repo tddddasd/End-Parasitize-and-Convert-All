@@ -3,13 +3,13 @@ package org.tdddd.epca.impl.events;
 import net.minecraft.world.entity.Entity;
 import org.tdddd.epca.impl.events.ParasiteEvents;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.overworld.difficulty.DifficultyEffects;
 import org.tdddd.epca.impl.epca;
 
-@Mod.EventBusSubscriber(modid = epca.MODID)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID)
 public class SpawnRateHandler {
     @SubscribeEvent
     public static void onEntityJoin(EntityJoinLevelEvent event) {

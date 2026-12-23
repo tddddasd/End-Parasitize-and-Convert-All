@@ -2,10 +2,9 @@ package org.tdddd.epca.impl.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.SectionPos;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.epca;
 
 import java.util.Collection;
@@ -24,7 +23,7 @@ import java.util.Set;
  * rebuilding thousands of chunk meshes inside a single frame is a multi second freeze. Draining a
  * small budget per tick spreads the same work over a few seconds without any visible difference.</p>
  */
-@Mod.EventBusSubscriber(modid = epca.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID, value = Dist.CLIENT, bus = net.neoforged.fml.common.EventBusSubscriber.Bus.GAME)
 public final class LikeBiomeClientRerender {
 
     /**
@@ -61,10 +60,7 @@ public final class LikeBiomeClientRerender {
     }
 
     @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
+    public static void onClientTick(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null || minecraft.levelRenderer == null) {
             if (!QUEUE.isEmpty()) {

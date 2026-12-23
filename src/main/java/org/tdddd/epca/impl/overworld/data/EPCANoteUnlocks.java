@@ -6,7 +6,6 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.tdddd.epca.impl.epca;
 
 import java.util.ArrayList;
@@ -62,9 +61,9 @@ public final class EPCANoteUnlocks {
         if (!matcher.matches()) {
             return id;
         }
-        ResourceLocation canonical = new ResourceLocation(id.getNamespace(), matcher.group(1) + "0");
+        ResourceLocation canonical = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), matcher.group(1) + "0");
         try {
-            if (ForgeRegistries.ENTITY_TYPES.containsKey(canonical)) {
+            if (net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.containsKey(canonical)) {
                 return canonical;
             }
         } catch (Throwable ignored) {
@@ -196,7 +195,7 @@ public final class EPCANoteUnlocks {
             return false;
         }
         try {
-            ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
+            ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type);
             if (id == null || !epca.MODID.equals(id.getNamespace())) {
                 return false;
             }

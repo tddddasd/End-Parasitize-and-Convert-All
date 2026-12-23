@@ -13,7 +13,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.tdddd.epca.impl.ModConfig;
 import org.tdddd.epca.impl.overworld.data.EntityConversionManager;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
@@ -43,23 +42,23 @@ public class ContemptInorganicEffect extends MobEffect {
     }
 
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         return true;
     }
 
     @Override
-    public void applyEffectTick(LivingEntity entity, int amplifier) {
-        if (entity.level().isClientSide) return;
+    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+        if (entity.level().isClientSide) return true;
         ServerLevel serverLevel = (ServerLevel) entity.level();
         long gameTime = serverLevel.getGameTime();
 
-        MobEffectInstance currentEffect = entity.getEffect(this);
-        if (currentEffect == null) return;
+        MobEffectInstance currentEffect = entity.getEffect(org.tdddd.epca.impl.overworld.registry.ModEffects.CONTEMPT_INORGANIC);
+        if (currentEffect == null) return true;
         int duration = currentEffect.getDuration();
 
         if (duration <= 1 && !(entity instanceof Player)) {
-            entity.addEffect(new MobEffectInstance(this, BASE_DURATION, 0, false, false, true));
-            return;
+            entity.addEffect(new MobEffectInstance(org.tdddd.epca.impl.overworld.registry.ModEffects.CONTEMPT_INORGANIC, BASE_DURATION, 0, false, false, true));
+            return true;
         }
 
         long lastParaCurseTime = entity.getPersistentData().getLong(TAG_LAST_PARA_CURSE_TIME);
@@ -68,7 +67,7 @@ public class ContemptInorganicEffect extends MobEffect {
             entity.getPersistentData().putLong(TAG_LAST_PARA_CURSE_TIME, lastParaCurseTime);
         }
         if (gameTime - lastParaCurseTime >= PARA_CURSE_INTERVAL) {
-            entity.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), PARA_CURSE_DURATION, PARA_CURSE_LEVEL_III, false, false, true));
+            entity.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, PARA_CURSE_DURATION, PARA_CURSE_LEVEL_III, false, false, true));
             entity.getPersistentData().putLong(TAG_LAST_PARA_CURSE_TIME, gameTime);
         }
 
@@ -88,12 +87,13 @@ public class ContemptInorganicEffect extends MobEffect {
         }
 
         if (!entity.getPersistentData().getBoolean(TAG_CONVERTED_BY_CONTEMPT)) {
-            MobEffectInstance para_curse = entity.getEffect(ModEffects.PARA_CURSE.get());
+            MobEffectInstance para_curse = entity.getEffect(ModEffects.PARA_CURSE);
             if (para_curse != null && entity.getHealth() <= entity.getMaxHealth() * 0.5f) {
 
                 tryPerformConversion(entity);
             }
         }
+        return true;
     }
 
     private void tryPerformConversion(LivingEntity entity) {
@@ -114,8 +114,8 @@ public class ContemptInorganicEffect extends MobEffect {
 
         if (rule != null && rule.mozzie_to != null && !rule.mozzie_to.isEmpty()) {
             String targetEntityId = rule.mozzie_to;
-            ResourceLocation targetLocation = new ResourceLocation(targetEntityId);
-            EntityType<?> targetType = ForgeRegistries.ENTITY_TYPES.getValue(targetLocation);
+            ResourceLocation targetLocation = ResourceLocation.parse(targetEntityId);
+            EntityType<?> targetType = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(targetLocation);
 
             if (targetType != null && entity.level() instanceof ServerLevel serverLevel) {
                 try {

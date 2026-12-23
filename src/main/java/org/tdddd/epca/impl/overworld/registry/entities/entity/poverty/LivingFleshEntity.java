@@ -35,12 +35,12 @@ import org.tdddd.epca.impl.overworld.registry.ModParticles;
 import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
 import org.tdddd.epca.impl.overworld.registry.ModTags;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
@@ -62,7 +62,7 @@ public abstract class LivingFleshEntity extends PathfinderMob implements GeoEnti
         super(type, level);
         this.size = size;
         this.xpReward = 0;
-        this.setMaxUpStep(size <= 1 ? 0.5F : 1.0F);
+        this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(size <= 1 ? 0.5F : 1.0F);
         this.moveControl = new WaterMoveControl(this);
         this.navigation = new WaterBoundPathNavigation(this, level);
 
@@ -147,8 +147,8 @@ public abstract class LivingFleshEntity extends PathfinderMob implements GeoEnti
     }
 
     @Override
-    public void onAddedToWorld() {
-        super.onAddedToWorld();
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
         this.addEffect(new MobEffectInstance(MobEffects.REGENERATION, Integer.MAX_VALUE, 1, false, false));
         this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, Integer.MAX_VALUE, 0, false, false));
         this.isInWaterAtSpawn = this.isInWater();
@@ -176,7 +176,7 @@ public abstract class LivingFleshEntity extends PathfinderMob implements GeoEnti
             areaEffectCloud.setDuration(100);
             areaEffectCloud.setWaitTime(0);
             areaEffectCloud.setRadiusPerTick(0.0F);
-            areaEffectCloud.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 1200, 1));
+            areaEffectCloud.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 1200, 1));
             areaEffectCloud.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 1));
             areaEffectCloud.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 200, 1));
             this.level().addFreshEntity(areaEffectCloud);

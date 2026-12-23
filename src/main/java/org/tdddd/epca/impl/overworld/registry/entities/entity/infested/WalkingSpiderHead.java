@@ -10,7 +10,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -58,48 +57,30 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
 import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
 import org.tdddd.epca.impl.utils.EntityHealthUtils;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 
 import java.util.Collection;
 import java.util.EnumSet;
 
 public class WalkingSpiderHead extends WalkingHeadEntity implements GeoEntity, Enemy {
-
     public static final double WALK_SPEED = 0.15D;
-
     public static final double CAVE_WALK_SPEED = 0.12D;
-
     private static final String VARIANT_TAG = "Variant";
-
     private static final double POUNCE_RANGE = 5.0D;
     private static final int POUNCE_COOLDOWN_TICKS = 40;
-
     private static final double POUNCE_SPEED_MULTIPLIER = 1.44D;
-
     private static final double CLIMB_SPEED_FACTOR = 1.6D;
-
     private static final int CLIMB_COOLDOWN_TICKS = 200;
-
     private int climbCooldown = 0;
 
-    /** 攀爬起步起跳冷却（tick）。 */
     private static final int CLIMB_JUMP_COOLDOWN_TICKS = 20;
 
-    /**
-     * 攀爬动画的「正在上升」阈值（格/tick）。
-     * 0.02 高于贴墙摩擦/重力造成的微小 y 抖动，又远小于攀爬推进速度（约 0.24），
-     * 因此只有真正被向上推进时才算上升。
-     */
     private static final double CLIMB_ANIM_MIN_RISE = 0.02D;
 
-    /**
-     * 攀爬动画的「朝墙内推力」阈值（{@code Entity#zza}，0..1，AI 前进时约为 1）。
-     * 低于 0.1 视为「只是贴着墙站着」，不判为攀爬。
-     */
     private static final float CLIMB_ANIM_MIN_FORWARD = 0.1F;
 
     private int climbJumpCooldown;
@@ -146,7 +127,6 @@ public class WalkingSpiderHead extends WalkingHeadEntity implements GeoEntity, E
     private static final EntityDataAccessor<Boolean> DATA_IS_FAKING_DEATH =
             SynchedEntityData.defineId(WalkingSpiderHead.class, EntityDataSerializers.BOOLEAN);
 
-    /** 攀爬动画状态（服务端按「水平碰撞 + 上升/朝墙推力」判定后同步）。 */
     private static final EntityDataAccessor<Boolean> DATA_CLIMBING_ANIM =
             SynchedEntityData.defineId(WalkingSpiderHead.class, EntityDataSerializers.BOOLEAN);
 
@@ -161,7 +141,7 @@ public class WalkingSpiderHead extends WalkingHeadEntity implements GeoEntity, E
         this.xpReward = 3;
         this.navigation = new GroundPathNavigation(this, level);
 
-        this.setMaxUpStep(1.0F);
+        this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(1.0F);
     }
 
     public static AttributeSupplier setAttributes() {
@@ -176,13 +156,13 @@ public class WalkingSpiderHead extends WalkingHeadEntity implements GeoEntity, E
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_VARIANT, Variant.DEFAULT.ordinal());
-        this.entityData.define(DATA_IS_POUNCING, false);
-        this.entityData.define(DATA_IS_DETONATING, false);
-        this.entityData.define(DATA_IS_FAKING_DEATH, false);
-        this.entityData.define(DATA_CLIMBING_ANIM, false);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
+        super.defineSynchedData(dataBuilder);
+        dataBuilder.define(DATA_VARIANT, Variant.DEFAULT.ordinal());
+        dataBuilder.define(DATA_IS_POUNCING, false);
+        dataBuilder.define(DATA_IS_DETONATING, false);
+        dataBuilder.define(DATA_IS_FAKING_DEATH, false);
+        dataBuilder.define(DATA_CLIMBING_ANIM, false);
     }
 
     public boolean isFakingDeath() {
@@ -236,11 +216,11 @@ public class WalkingSpiderHead extends WalkingHeadEntity implements GeoEntity, E
     public ResourceLocation getTextureResource() {
         switch (getVariant()) {
             case CAVE:
-                return new ResourceLocation("epca", "textures/entity/walking_cave_spider_head.png");
+                return ResourceLocation.fromNamespaceAndPath("epca", "textures/entity/walking_cave_spider_head.png");
             case BLOOD:
-                return new ResourceLocation("epca", "textures/entity/walking_spider_head_blood.png");
+                return ResourceLocation.fromNamespaceAndPath("epca", "textures/entity/walking_spider_head_blood.png");
             default:
-                return new ResourceLocation("epca", "textures/entity/walking_spider_head.png");
+                return ResourceLocation.fromNamespaceAndPath("epca", "textures/entity/walking_spider_head.png");
         }
     }
 
@@ -258,7 +238,6 @@ public class WalkingSpiderHead extends WalkingHeadEntity implements GeoEntity, E
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        // 移动控制器统一使用 6 tick 交叉淡入淡出，让「攀爬 ↔ 走路/待机」平滑过渡而不是硬切
         controllers.add(new AnimationController<>(this, "controller",
                 EpcaGeoAnimations.CLIMB_TRANSITION_TICKS, this::animationPredicate));
 
@@ -274,7 +253,6 @@ public class WalkingSpiderHead extends WalkingHeadEntity implements GeoEntity, E
         if (this.isDetonating()) {
             event.getController().setAnimation(RawAnimation.begin().thenPlay(CLIP_DEAD + suffix));
         } else if (isClimbingAnimationState()) {
-            // 攀爬优先级最高（仅次于死亡）：判定为攀爬就强制播放攀爬动画
             event.getController().setAnimation(RawAnimation.begin().thenLoop(CLIP_CLIMB + suffix));
         } else if (isPouncing()) {
             event.getController().setAnimation(RawAnimation.begin().thenLoop(CLIP_FLYING + suffix));
@@ -313,15 +291,6 @@ public class WalkingSpiderHead extends WalkingHeadEntity implements GeoEntity, E
         return this.isNearWall() && this.getTarget() != null;
     }
 
-    /**
-     * 攀爬动画判定（第 6 项）：水平碰撞（撞到侧面方块）+ 有上升/朝墙推力。
-     * <p>
-     * 判定在服务端计算并同步（{@link #DATA_CLIMBING_ANIM}）：非玩家生物的
-     * {@code horizontalCollision}/{@code zza} 由 {@code Entity#move} 与 AI 在服务端更新，
-     * 客户端本地值基本恒为 false。客户端另用本地碰撞 + 本地 y 速度兜底。
-     * <p>
-     * 「贴着墙站着不走」时 {@code zza≈0} 且未离地，不会被判成攀爬。
-     */
     public boolean isClimbingAnimationState() {
         if (this.entityData.get(DATA_CLIMBING_ANIM)) {
             return true;
@@ -330,7 +299,6 @@ public class WalkingSpiderHead extends WalkingHeadEntity implements GeoEntity, E
                 && this.getDeltaMovement().y > CLIMB_ANIM_MIN_RISE;
     }
 
-    /** 服务端每 tick 计算攀爬动画状态并同步。 */
     private void updateClimbingAnimationState() {
         boolean climbing = this.horizontalCollision
                 && (this.getDeltaMovement().y > CLIMB_ANIM_MIN_RISE
@@ -414,6 +382,14 @@ public class WalkingSpiderHead extends WalkingHeadEntity implements GeoEntity, E
             return;
         }
 
+        if (this.isFakingDeath()) {
+            if (this.burstCountdown > 0 && --this.burstCountdown <= 0) {
+                DamageSource src = this.fakeDeathSource;
+                resolveFakeDeath(src != null ? src : this.damageSources().generic());
+            }
+            return;
+        }
+
         if (this.burstLocked) {
             if (this.burstCountdown > 0 && --this.burstCountdown <= 0) {
 
@@ -427,7 +403,6 @@ public class WalkingSpiderHead extends WalkingHeadEntity implements GeoEntity, E
             setPouncing(false);
         }
 
-        // 攀爬起步：目标在上方且贴着墙时起跳，之后交给 travel() 的攀爬推进接手
         if (this.climbJumpCooldown > 0) this.climbJumpCooldown--;
         if (this.climbJumpCooldown <= 0 && this.onGround() && this.isNearWall()
                 && this.getTarget() != null
@@ -438,7 +413,6 @@ public class WalkingSpiderHead extends WalkingHeadEntity implements GeoEntity, E
             this.climbJumpCooldown = CLIMB_JUMP_COOLDOWN_TICKS;
         }
 
-        // 攀爬动画状态（水平碰撞 + 上升意图，服务端判定后同步）
         updateClimbingAnimationState();
 
         if (this.climbCooldown > 0) {
@@ -485,7 +459,6 @@ public class WalkingSpiderHead extends WalkingHeadEntity implements GeoEntity, E
     private void burstLock(DamageSource source) {
         this.fakeDeathSource = source;
         this.burstLocked = true;
-
         this.setHealth(EntityHealthUtils.burstHealth(this, 0.02F));
         this.setInvulnerable(true);
         this.setNoAi(true);
@@ -493,7 +466,6 @@ public class WalkingSpiderHead extends WalkingHeadEntity implements GeoEntity, E
         this.setPose(Pose.DYING);
         this.getNavigation().stop();
         this.setDeltaMovement(Vec3.ZERO);
-
         this.entityData.set(DATA_IS_DETONATING, true);
         this.triggerAnim("dead_controller", "dead");
         this.burstCountdown = DETONATE_TICKS;
@@ -524,7 +496,7 @@ public class WalkingSpiderHead extends WalkingHeadEntity implements GeoEntity, E
             return;
         }
         this.burstApplied = true;
-
+        this.triggerFakeDeath(this.fakeDeathSource);
         if (this.level() instanceof ServerLevel serverLevel) {
             applyBurstDamage(serverLevel);
             applyVariantEffectToNearby(serverLevel);
@@ -553,7 +525,7 @@ public class WalkingSpiderHead extends WalkingHeadEntity implements GeoEntity, E
                 e -> e != null && e.isAlive() && !ParasiteEvents.isParasiteByTagOrInterface(e))) {
             switch (getVariant()) {
                 case BLOOD -> living.addEffect(
-                        new MobEffectInstance(ModEffects.BLEEDING.get(), 100, 0, false, true));
+                        new MobEffectInstance(ModEffects.BLEEDING, 100, 0, false, true));
                 case CAVE -> living.addEffect(
                         new MobEffectInstance(MobEffects.POISON, 100, 1, false, true));
                 default -> {
@@ -590,9 +562,8 @@ public class WalkingSpiderHead extends WalkingHeadEntity implements GeoEntity, E
 
     @Override
     public void die(DamageSource source) {
-
         super.die(source);
-        if (!this.isOnFire()) {
+        if (!this.isOnFire() && !this.isFakingDeath() && !this.fakeDeathResolved && !this.level().isClientSide) {
             selfDestruct();
         }
     }
@@ -600,7 +571,6 @@ public class WalkingSpiderHead extends WalkingHeadEntity implements GeoEntity, E
     private void triggerFakeDeath(DamageSource source) {
         setFakingDeath(true);
         fakeDeathTimer = 30;
-
         burstLock(source);
     }
 
@@ -640,12 +610,12 @@ public class WalkingSpiderHead extends WalkingHeadEntity implements GeoEntity, E
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.SPIDER_HURT;
+        return ModSoundEvents.INFESTED_SPIDER_SAY.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.SPIDER_DEATH;
+        return ModSoundEvents.INFESTED_SPIDER_DEATH.get();
     }
 
     public static boolean checkWalkingSpiderHeadSpawnRules(EntityType<WalkingSpiderHead> entityType,

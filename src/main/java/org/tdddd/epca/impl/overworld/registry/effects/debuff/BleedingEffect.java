@@ -6,7 +6,7 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.overworld.difficulty.DifficultyEffects;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.registry.effects.RemovableEffect;
@@ -15,7 +15,6 @@ import org.tdddd.epca.impl.overworld.registry.ModParticles;
 import java.util.Random;
 import java.util.WeakHashMap;
 
-@Mod.EventBusSubscriber(modid = epca.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class BleedingEffect extends MobEffect implements RemovableEffect {
     private static final WeakHashMap<LivingEntity, Long> LAST_DAMAGE_TIME = new WeakHashMap<>();
     private static final WeakHashMap<LivingEntity, Vec3> LAST_POSITIONS = new WeakHashMap<>();
@@ -32,8 +31,8 @@ public class BleedingEffect extends MobEffect implements RemovableEffect {
         super(MobEffectCategory.BENEFICIAL, 0xFF0000);}
 
     @Override
-    public void applyEffectTick(LivingEntity entity, int amplifier) {
-        if (entity.level().isClientSide) return;
+    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+        if (entity.level().isClientSide) return true;
 
         long currentTime = entity.level().getGameTime();
         long lastTime = LAST_DAMAGE_TIME.getOrDefault(entity, 0L);
@@ -122,7 +121,7 @@ public class BleedingEffect extends MobEffect implements RemovableEffect {
 
             PARTICLE_TICK_COUNTER.put(entity, tickCounter);
         }
-
+        return true;
     }
 
     private boolean isEntityMoving(LivingEntity entity) {
@@ -143,7 +142,7 @@ public class BleedingEffect extends MobEffect implements RemovableEffect {
     }
 
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
 
         return true;
     }

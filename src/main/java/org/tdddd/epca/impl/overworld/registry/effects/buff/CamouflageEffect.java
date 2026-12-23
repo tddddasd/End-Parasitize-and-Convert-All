@@ -17,7 +17,7 @@ public class CamouflageEffect extends MobEffect implements RemovableEffect {
     }
 
     @Override
-    public void applyEffectTick(LivingEntity livingEntity, int amplifier) {
+    public boolean applyEffectTick(LivingEntity livingEntity, int amplifier) {
         if (!livingEntity.level().isClientSide && livingEntity.tickCount % 20 == 0) {
             livingEntity.level().getEntitiesOfClass(Mob.class,
                     livingEntity.getBoundingBox().inflate(30),
@@ -28,6 +28,7 @@ public class CamouflageEffect extends MobEffect implements RemovableEffect {
                 }
             });
         }
+        return true;
     }
 
     private boolean shouldClearTarget(LivingEntity holder, LivingEntity entity) {
@@ -50,12 +51,12 @@ public class CamouflageEffect extends MobEffect implements RemovableEffect {
     }
 
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         return duration % 20 == 0;
     }
 
     public static boolean tryRemoveOnAttack(LivingEntity attacker, LivingEntity target) {
-        if (attacker == null || !attacker.hasEffect(ModEffects.CAMOUFLAGE.get())) {
+        if (attacker == null || !attacker.hasEffect(ModEffects.CAMOUFLAGE)) {
             return false;
         }
 
@@ -76,13 +77,13 @@ public class CamouflageEffect extends MobEffect implements RemovableEffect {
         }
 
         if (shouldRemove) {
-            attacker.removeEffect(ModEffects.CAMOUFLAGE.get());
+            attacker.removeEffect(ModEffects.CAMOUFLAGE);
         }
         return shouldRemove;
     }
 
     public static boolean hasCamouflageEffect(@Nullable LivingEntity entity) {
-        return entity != null && entity.hasEffect(ModEffects.CAMOUFLAGE.get());
+        return entity != null && entity.hasEffect(ModEffects.CAMOUFLAGE);
     }
 
     @Override

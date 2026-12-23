@@ -1,13 +1,24 @@
 package org.tdddd.epca.impl.network.packet.s2c;
 
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.tdddd.epca.impl.client.effect.ArayaClientCache;
 import org.tdddd.epca.impl.events.ArayaConstants;
 
 import java.util.function.Supplier;
 
-public class SyncArayaAuraPacket {
+public class SyncArayaAuraPacket implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<SyncArayaAuraPacket> TYPE = new CustomPacketPayload.Type<>(
+            ResourceLocation.fromNamespaceAndPath("epca", "sync_araya_aura_packet"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, SyncArayaAuraPacket> CODEC =
+            StreamCodec.ofMember(SyncArayaAuraPacket::encode, SyncArayaAuraPacket::decode);
+
+    @Override
+    public CustomPacketPayload.Type<?> type() { return TYPE; }
+
 
     public static final int MAX_ENTRIES = ArayaConstants.AURA_MAX_ENTRIES;
 
@@ -20,7 +31,7 @@ public class SyncArayaAuraPacket {
         this.positions = positions;
     }
 
-    public void encode(FriendlyByteBuf buf) {
+    public void encode(RegistryFriendlyByteBuf buf) {
         int size = Math.min(this.entityIds.length, this.positions.length / 3);
         buf.writeVarInt(size);
         for (int i = 0; i < size; i++) {
@@ -31,7 +42,7 @@ public class SyncArayaAuraPacket {
         }
     }
 
-    public static SyncArayaAuraPacket decode(FriendlyByteBuf buf) {
+    public static SyncArayaAuraPacket decode(RegistryFriendlyByteBuf buf) {
         int size = buf.readVarInt();
 
         if (size < 0 || size > MAX_ENTRIES) {
@@ -49,8 +60,8 @@ public class SyncArayaAuraPacket {
         return new SyncArayaAuraPacket(entityIds, positions);
     }
 
-    public void handle(Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> ArayaClientCache.applyHolders(this.entityIds, this.positions));
-        ctx.get().setPacketHandled(true);
+    public void handle(IPayloadContext ctx) {
+        ctx.enqueueWork(() -> ArayaClientCache.applyHolders(this.entityIds, this.positions));
+
     }
 }

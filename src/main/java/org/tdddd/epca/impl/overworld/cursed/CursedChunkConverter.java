@@ -9,7 +9,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.registry.blocks.BlockConversionManager;
@@ -88,7 +88,7 @@ public final class CursedChunkConverter {
                 continue;
             }
 
-            if (!chunk.getStatus().isOrAfter(ChunkStatus.FULL)) {
+            if (!chunk.getPersistedStatus().isOrAfter(ChunkStatus.FULL)) {
                 notReady.add(packed);
                 continue;
             }

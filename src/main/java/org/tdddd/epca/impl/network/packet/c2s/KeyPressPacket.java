@@ -1,13 +1,24 @@
 package org.tdddd.epca.impl.network.packet.c2s;
 
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.tdddd.epca.impl.events.KeyInputHandler;
 
 import java.util.UUID;
 import java.util.function.Supplier;
 
-public class KeyPressPacket {
+public class KeyPressPacket implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<KeyPressPacket> TYPE = new CustomPacketPayload.Type<>(
+            ResourceLocation.fromNamespaceAndPath("epca", "key_press_packet"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, KeyPressPacket> CODEC =
+            StreamCodec.ofMember(KeyPressPacket::encode, KeyPressPacket::decode);
+
+    @Override
+    public CustomPacketPayload.Type<?> type() { return TYPE; }
+
     private final UUID playerId;
     private final boolean spacePressed;
     private final boolean shiftPressed;
@@ -18,23 +29,23 @@ public class KeyPressPacket {
         this.shiftPressed = shiftPressed;
     }
 
-    public static void encode(KeyPressPacket packet, FriendlyByteBuf buffer) {
+    public static void encode(KeyPressPacket packet, RegistryFriendlyByteBuf buffer) {
         buffer.writeUUID(packet.playerId);
         buffer.writeBoolean(packet.spacePressed);
         buffer.writeBoolean(packet.shiftPressed);
     }
 
-    public static KeyPressPacket decode(FriendlyByteBuf buffer) {
+    public static KeyPressPacket decode(RegistryFriendlyByteBuf buffer) {
         return new KeyPressPacket(buffer.readUUID(),
                 buffer.readBoolean(),
                 buffer.readBoolean());
     }
 
-    public static void handle(KeyPressPacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
-        NetworkEvent.Context context = contextSupplier.get();
+    public static void handle(KeyPressPacket packet, IPayloadContext contextSupplier) {
+        IPayloadContext context = contextSupplier;
         context.enqueueWork(() -> {
 
-            if (!context.getDirection().getReceptionSide().isServer()) {
+            if (context.flow() != net.minecraft.network.protocol.PacketFlow.SERVERBOUND) {
                 return;
             }
 
@@ -44,6 +55,6 @@ public class KeyPressPacket {
                     packet.shiftPressed
             );
         });
-        context.setPacketHandled(true);
+
     }
 }

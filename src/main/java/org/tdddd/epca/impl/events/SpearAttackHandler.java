@@ -1,5 +1,6 @@
 package org.tdddd.epca.impl.events;
 
+import org.tdddd.epca.impl.ExperimentalConfig;
 import dev.kosmx.playerAnim.api.layered.IAnimation;
 import dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer;
 import dev.kosmx.playerAnim.api.layered.ModifierLayer;
@@ -9,13 +10,13 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.entity.player.AttackEntityEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.registry.ModItems;
 
-@Mod.EventBusSubscriber(modid = epca.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = net.minecraftforge.api.distmarker.Dist.CLIENT)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID, bus = net.neoforged.fml.common.EventBusSubscriber.Bus.GAME, value = net.neoforged.api.distmarker.Dist.CLIENT)
 public class SpearAttackHandler {
 
     @SubscribeEvent
@@ -37,17 +38,17 @@ public class SpearAttackHandler {
 
         boolean isLiving = event.getTarget() instanceof LivingEntity;
 
-        if (isSpear && isLiving) {
+        if (isSpear && isLiving && ExperimentalConfig.WEAPON_PLAYER_ANIMATIONS.get()) {
 
             ModifierLayer<IAnimation> animation = (ModifierLayer<IAnimation>) PlayerAnimationAccess
                     .getPlayerAssociatedData(player)
-                    .get(new ResourceLocation(epca.MODID, "stab"));
+                    .get(ResourceLocation.fromNamespaceAndPath(epca.MODID, "stab"));
 
             if (animation != null) {
 
-                var keyframe = PlayerAnimationRegistry.getAnimation(new ResourceLocation(epca.MODID, "stab"));
+                var keyframe = PlayerAnimationRegistry.getAnimation(ResourceLocation.fromNamespaceAndPath(epca.MODID, "stab"));
                 if (keyframe != null) {
-                    animation.setAnimation(new KeyframeAnimationPlayer(keyframe));
+                    animation.setAnimation(new KeyframeAnimationPlayer((dev.kosmx.playerAnim.core.data.KeyframeAnimation) keyframe));
                 }
             }
         }

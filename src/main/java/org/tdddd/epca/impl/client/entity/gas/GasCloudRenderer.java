@@ -1,5 +1,6 @@
 package org.tdddd.epca.impl.client.entity.gas;
 
+import org.tdddd.epca.impl.client.render.compat.WorldShaderPass;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -17,7 +18,7 @@ public final class GasCloudRenderer {
 
     public static final float QUAD_HALF_EXTENT = 0.5F;
 
-    public static final float SPIN_DEGREES_PER_TICK = 1.4F;
+
 
     public static final float MIN_VISIBLE_ALPHA = 0.004F;
 
@@ -87,7 +88,7 @@ public final class GasCloudRenderer {
         float poseBaseY = pose.m31();
         float poseBaseZ = pose.m32();
 
-        VertexConsumer consumer = bufferSource.getBuffer(GasCloudRenderType.get());
+        VertexConsumer consumer = WorldShaderPass.collecting() ? null : bufferSource.getBuffer(GasCloudRenderType.get());
         Vec3 origin = owner.getPosition(partialTick);
 
         int cloudsDrawn = 0;
@@ -114,8 +115,7 @@ public final class GasCloudRenderer {
                 }
 
                 int packedSeed = GasCloudRenderType.packSeed(cloud.getRenderSeed());
-                renderCloud(consumer, poseStack, cloud, partialTick, alpha, packedSeed,
-                        cameraYaw, cameraPitch, origin);
+                renderCloud(consumer, poseStack, cloud, partialTick, alpha, packedSeed, origin);
                 cloudsDrawn++;
                 minAlpha = Math.min(minAlpha, alpha);
                 maxAlpha = Math.max(maxAlpha, alpha);
@@ -145,35 +145,27 @@ public final class GasCloudRenderer {
 
     private static void renderCloud(VertexConsumer consumer, PoseStack poseStack, GasCloud cloud,
                                     float partialTick, float alpha, int packedSeed,
-                                    float cameraYaw, float cameraPitch, Vec3 origin) {
-        Vec3 position = cloud.getPosition(partialTick);
-        float scale = cloud.getScale(partialTick);
-        float spread = cloud.getSpreadFactor(partialTick);
-        int age = cloud.getAge();
-
-        poseStack.pushPose();
-        poseStack.translate(position.x - origin.x, position.y - origin.y, position.z - origin.z);
-
-        poseStack.mulPose(Axis.YP.rotationDegrees(-cameraYaw));
-        poseStack.mulPose(Axis.XP.rotationDegrees(cameraPitch));
-
-        for (int i = 0; i < cloud.getSubQuadCount(); i++) {
-            GasCloud.SubQuad quad = cloud.getSubQuad(i);
-            poseStack.pushPose();
-            poseStack.translate(quad.offsetX * scale * spread,
-                    quad.offsetY * scale * spread,
-                    quad.offsetZ * scale * spread);
-            poseStack.mulPose(Axis.YP.rotationDegrees(quad.yaw));
-            poseStack.mulPose(Axis.XP.rotationDegrees(quad.pitch));
-            poseStack.mulPose(Axis.ZP.rotationDegrees(
-                    quad.roll + (quad.spinPhase + age * quad.spinSpeed * SPIN_DEGREES_PER_TICK)));
-
-            float half = QUAD_HALF_EXTENT * scale * quad.scale;
-            drawBillboardQuad(consumer, poseStack.last().pose(), half,
-                    quad.colorR, quad.colorG, quad.colorB, alpha, packedSeed, i);
-            poseStack.popPose();
+                                    Vec3 origin) {
+        Vec3 pos = cloud.getPosition(partialTick).subtract(origin);
+        Matrix4f center = new Matrix4f(poseStack.last().pose()).translate((float) pos.x, (float) pos.y, (float) pos.z);
+        float half = QUAD_HALF_EXTENT * cloud.getScale(partialTick);
+        if (consumer == null) {
+            WorldShaderPass.submit(GasCloudRenderType.get(), out -> cube(out, center, half, alpha, packedSeed));
+        } else {
+            cube(consumer, center, half, alpha, packedSeed);
         }
-        poseStack.popPose();
+    }
+
+    // One axis-aligned cube per cloud. UV2.y identifies its face, independent of camera yaw.
+    private static void cube(VertexConsumer out, Matrix4f center, float half, float alpha, int seed) {
+        Matrix4f face = new Matrix4f();
+        for (int i = 0; i < 6; i++) {
+            face.set(center);
+            if (i < 4) face.rotateY(i * (float)(Math.PI / 2));
+            else face.rotateX(i == 4 ? -(float)(Math.PI / 2) : (float)(Math.PI / 2));
+            face.translate(0, 0, half);
+            drawBillboardQuad(out, face, half, 1, 1, 1, alpha, seed, i);
+        }
     }
 
     private static void renderSpec(VertexConsumer consumer, PoseStack poseStack, WaterSpec speck,
@@ -187,9 +179,16 @@ public final class GasCloudRenderer {
 
         float half = speck.getHalfExtent();
 
-        drawBillboardQuad(consumer, poseStack.last().pose(), half,
+        if (consumer == null) {
+            Matrix4f copy = new Matrix4f(poseStack.last().pose());
+            WorldShaderPass.submit(GasCloudRenderType.get(), out -> drawBillboardQuad(out, copy, half,
+                speck.getColorRed(), speck.getColorGreen(), speck.getColorBlue(), alpha,
+                0, GasCloudRenderType.SPEC_STYLE_CHANNEL));
+        } else {
+            drawBillboardQuad(consumer, poseStack.last().pose(), half,
                 speck.getColorRed(), speck.getColorGreen(), speck.getColorBlue(), alpha,
                 0, GasCloudRenderType.SPEC_STYLE_CHANNEL);
+        }
         poseStack.popPose();
     }
 
@@ -225,7 +224,7 @@ public final class GasCloudRenderer {
         Minecraft minecraft = Minecraft.getInstance();
         float cameraYaw = minecraft.gameRenderer.getMainCamera().getYRot();
 
-        VertexConsumer consumer = bufferSource.getBuffer(renderType);
+        VertexConsumer consumer = WorldShaderPass.collecting() ? null : bufferSource.getBuffer(renderType);
         poseStack.pushPose();
         poseStack.translate(offsetX, offsetY, offsetZ);
 
@@ -233,8 +232,14 @@ public final class GasCloudRenderer {
         if (tiltWithCameraPitch) {
             poseStack.mulPose(Axis.XP.rotationDegrees(minecraft.gameRenderer.getMainCamera().getXRot()));
         }
-        drawBillboardQuad(consumer, poseStack.last().pose(), halfWidth, halfHeight,
+        if (consumer == null) {
+            Matrix4f copy = new Matrix4f(poseStack.last().pose());
+            WorldShaderPass.submit(renderType, out -> drawBillboardQuad(out, copy, halfWidth, halfHeight,
+                red, green, blue, alpha, packedSeed, subQuadChannel));
+        } else {
+            drawBillboardQuad(consumer, poseStack.last().pose(), halfWidth, halfHeight,
                 red, green, blue, alpha, packedSeed, subQuadChannel);
+        }
         poseStack.popPose();
     }
 
@@ -253,33 +258,29 @@ public final class GasCloudRenderer {
         float vBottom = 1.0F;
         float vTop = 0.0F;
 
-        consumer.vertex(matrix, -halfWidth, -halfHeight, 0.0F)
-                .color(red, green, blue, alpha)
-                .uv(0.0F, vBottom)
-                .uv2(packedSeed, subQuadIndex)
-                .normal(0.0F, 0.0F, 1.0F)
-                .endVertex();
+        consumer.addVertex(matrix, -halfWidth, -halfHeight, 0.0F)
+                .setColor(red, green, blue, alpha)
+                .setUv(0.0F, vBottom)
+                .setUv2(packedSeed, subQuadIndex)
+                ;
 
-        consumer.vertex(matrix, halfWidth, -halfHeight, 0.0F)
-                .color(red, green, blue, alpha)
-                .uv(1.0F, vBottom)
-                .uv2(packedSeed, subQuadIndex)
-                .normal(0.0F, 0.0F, 1.0F)
-                .endVertex();
+        consumer.addVertex(matrix, halfWidth, -halfHeight, 0.0F)
+                .setColor(red, green, blue, alpha)
+                .setUv(1.0F, vBottom)
+                .setUv2(packedSeed, subQuadIndex)
+                ;
 
-        consumer.vertex(matrix, halfWidth, halfHeight, 0.0F)
-                .color(red, green, blue, alpha)
-                .uv(1.0F, vTop)
-                .uv2(packedSeed, subQuadIndex)
-                .normal(0.0F, 0.0F, 1.0F)
-                .endVertex();
+        consumer.addVertex(matrix, halfWidth, halfHeight, 0.0F)
+                .setColor(red, green, blue, alpha)
+                .setUv(1.0F, vTop)
+                .setUv2(packedSeed, subQuadIndex)
+                ;
 
-        consumer.vertex(matrix, -halfWidth, halfHeight, 0.0F)
-                .color(red, green, blue, alpha)
-                .uv(0.0F, vTop)
-                .uv2(packedSeed, subQuadIndex)
-                .normal(0.0F, 0.0F, 1.0F)
-                .endVertex();
+        consumer.addVertex(matrix, -halfWidth, halfHeight, 0.0F)
+                .setColor(red, green, blue, alpha)
+                .setUv(0.0F, vTop)
+                .setUv2(packedSeed, subQuadIndex)
+                ;
     }
 
     public static String fmt(double value) {

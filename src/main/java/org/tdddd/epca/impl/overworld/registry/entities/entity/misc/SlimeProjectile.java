@@ -19,12 +19,12 @@ import org.tdddd.epca.impl.client.entity.EpcaGeoAnimations;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.infested.InfestedSlime;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 import org.tdddd.epca.impl.overworld.registry.ModItems;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
@@ -59,13 +59,13 @@ public class SlimeProjectile extends ThrowableProjectile implements GeoEntity {
     private UUID ownerUuid;
 
     @Override
-    protected void defineSynchedData() {
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
 
     }
 
     @Override
-    public void onAddedToWorld() {
-        super.onAddedToWorld();
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
         if (this.getOwner() != null) {
             this.ownerUuid = this.getOwner().getUUID();
         }
@@ -130,21 +130,21 @@ public class SlimeProjectile extends ThrowableProjectile implements GeoEntity {
                     && infestedSlime.getSize() == InfestedSlime.SIZE_LARGE) {
 
                 MobEffectInstance solidifyEffect = new MobEffectInstance(
-                        ModEffects.SOLIDIFY.get(),
+                        ModEffects.SOLIDIFY,
                         30,
                         0,
                         false,
                         true
                 );
                 MobEffectInstance slownessEffect = new MobEffectInstance(
-                        ModEffects.FEAR.get(),
+                        ModEffects.FEAR,
                         300,
                         0,
                         false,
                         true
                 );
                 MobEffectInstance para_curseEffect = new MobEffectInstance(
-                        ModEffects.PARA_CURSE.get(),
+                        ModEffects.PARA_CURSE,
                         600,
                         0,
                         false,
@@ -156,14 +156,14 @@ public class SlimeProjectile extends ThrowableProjectile implements GeoEntity {
             } else if (realOwner == null) {
 
                 MobEffectInstance solidifyEffect = new MobEffectInstance(
-                        ModEffects.SOLIDIFY.get(),
+                        ModEffects.SOLIDIFY,
                         30,
                         0,
                         false,
                         true
                 );
                 MobEffectInstance para_curseEffect = new MobEffectInstance(
-                        ModEffects.PARA_CURSE.get(),
+                        ModEffects.PARA_CURSE,
                         600,
                         0,
                         false,

@@ -6,14 +6,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.overworld.data.WorldDifficultyData;
 import org.tdddd.epca.impl.overworld.difficulty.DifficultyLevel;
 import org.tdddd.epca.impl.epca;
 
-@Mod.EventBusSubscriber(modid = epca.MODID)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID)
 public class MasterDifficultyAdvancementHandler {
 
     @SubscribeEvent
@@ -23,7 +23,7 @@ public class MasterDifficultyAdvancementHandler {
         var server = player.getServer();
         if (server == null) return;
 
-        boolean allowCommands = server.getWorldData().getAllowCommands();
+        boolean allowCommands = server.getWorldData().isAllowCommands();
 
         boolean isHardDifficulty = server.getLevel(player.level().dimension()).getDifficulty() == Difficulty.HARD;
 
@@ -33,8 +33,8 @@ public class MasterDifficultyAdvancementHandler {
 
         if (!allowCommands && isHardDifficulty && isMasterDifficulty) {
 
-            Advancement advancement = server.getAdvancements().getAdvancement(
-                    new ResourceLocation(epca.MODID, "master_difficulty")
+            net.minecraft.advancements.AdvancementHolder advancement = server.getAdvancements().get(
+                    ResourceLocation.fromNamespaceAndPath(epca.MODID, "master_difficulty")
             );
             if (advancement != null) {
                 AdvancementProgress progress = player.getAdvancements().getOrStartProgress(advancement);

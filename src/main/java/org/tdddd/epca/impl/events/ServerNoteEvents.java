@@ -1,18 +1,18 @@
 package org.tdddd.epca.impl.events;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.server.ServerStartingEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStartingEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.network.ModNetwork;
 import org.tdddd.epca.impl.network.packet.s2c.SyncNoteTabsPacket;
 import org.tdddd.epca.impl.overworld.data.EPCANoteDetailCosts;
 import org.tdddd.epca.impl.overworld.data.EPCANoteTabData;
 
-@Mod.EventBusSubscriber(modid = epca.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID, bus = net.neoforged.fml.common.EventBusSubscriber.Bus.GAME)
 public class ServerNoteEvents {
 
     @SubscribeEvent
@@ -28,8 +28,7 @@ public class ServerNoteEvents {
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
             var tabs = EPCANoteTabData.getCurrentTabs();
-            ModNetwork.INSTANCE.send(PacketDistributor.PLAYER.with(() -> serverPlayer),
-                    new SyncNoteTabsPacket(tabs));
+            ModNetwork.sendToPlayer(serverPlayer, new SyncNoteTabsPacket(tabs));
 
             // 虫咒笔记的解锁集合：登录先同步一份，打开笔记时客户端还会再拉一次
             NoteUnlockEvents.syncTo(serverPlayer);

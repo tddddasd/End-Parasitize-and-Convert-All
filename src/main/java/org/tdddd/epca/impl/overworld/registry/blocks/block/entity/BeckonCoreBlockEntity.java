@@ -71,8 +71,8 @@ public class BeckonCoreBlockEntity extends BlockEntity
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    public void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         this.biomassCount = Math.min(tag.getInt(BIOMASS_COUNT_KEY), MAX_BIOMASS_COUNT);
         this.generationTimer = tag.getInt(GENERATION_TIMER_KEY);
         this.isGenerating = tag.getBoolean(IS_GENERATING_KEY);
@@ -80,8 +80,8 @@ public class BeckonCoreBlockEntity extends BlockEntity
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         tag.putInt(BIOMASS_COUNT_KEY, this.biomassCount);
         tag.putInt(GENERATION_TIMER_KEY, this.generationTimer);
         tag.putBoolean(IS_GENERATING_KEY, this.isGenerating);

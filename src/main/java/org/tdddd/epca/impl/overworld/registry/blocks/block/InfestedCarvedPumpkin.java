@@ -2,6 +2,10 @@ package org.tdddd.epca.impl.overworld.registry.blocks.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -24,9 +28,15 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 import org.tdddd.epca.impl.overworld.registry.blocks.InfestedBlockInterface;
+import org.tdddd.epca.impl.overworld.registry.blocks.InfestedPumpkinMotion;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.infested.InfestedSilverfish;
 
 public class InfestedCarvedPumpkin extends HorizontalDirectionalBlock implements InfestedBlockInterface {
+    public static final com.mojang.serialization.MapCodec<InfestedCarvedPumpkin> CODEC = simpleCodec(InfestedCarvedPumpkin::new);
+
+    @Override
+    protected com.mojang.serialization.MapCodec<InfestedCarvedPumpkin> codec() { return CODEC; }
+
 
     public static final BooleanProperty NATURAL_SPAWN = BooleanProperty.create("natural_spawn");
 
@@ -72,21 +82,24 @@ public class InfestedCarvedPumpkin extends HorizontalDirectionalBlock implements
     }
 
     @Override
-    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-
-        boolean silkTouch = net.minecraft.world.item.enchantment.EnchantmentHelper
-                .getItemEnchantmentLevel(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH,
-                        player.getMainHandItem()) > 0;
-
-        if (!silkTouch && !level.isClientSide
-                && level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
-            org.tdddd.epca.impl.compat.vs.InfestedPumpkinShip.spawn(serverLevel, pos, state);
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (level instanceof ServerLevel serverLevel) {
+            var silkTouch = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT)
+                    .getHolderOrThrow(Enchantments.SILK_TOUCH);
+            if (!player.isCreative() && EnchantmentHelper.getItemEnchantmentLevel(silkTouch, player.getMainHandItem()) == 0) {
+                InfestedPumpkinMotion.queue(serverLevel, pos, state);
+            } else {
+                InfestedPumpkinMotion.ignoreBreak(serverLevel, pos);
+            }
         }
-        super.playerWillDestroy(level, pos, state, player);
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (!moved && newState.isAir() && level instanceof ServerLevel serverLevel) {
+            InfestedPumpkinMotion.queue(serverLevel, pos, state);
+        }
         if (!level.isClientSide && !state.is(newState.getBlock())) {
 
             level.updateNeighborsAt(pos, Blocks.AIR);

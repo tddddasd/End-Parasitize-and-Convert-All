@@ -118,7 +118,7 @@ public class InfestedCaveSpiderWeb extends WebBlock implements EntityBlock, Infe
 
         long lastEffect = data.getLong("InfestedWebLastEffect");
         if (now - lastEffect >= 20) {
-            living.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 20 * 20, 0));
+            living.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 20 * 20, 0));
             living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 15 * 20, 0));
             data.putLong("InfestedWebLastEffect", now);
         }

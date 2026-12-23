@@ -24,14 +24,20 @@ public class EvolutionDataStorage extends SavedData {
     private final Map<ResourceKey<Level>, Long> dimensionCooldowns = new ConcurrentHashMap<>();
     private final Map<ResourceKey<Level>, Integer> overriddenStages = new ConcurrentHashMap<>();
 
+    private final Map<ResourceKey<Level>, RiftState> rifts = new ConcurrentHashMap<>();
+
+    public RiftState rift(ResourceKey<Level> dim) {
+        return rifts.computeIfAbsent(dim, key -> new RiftState());
+    }
+
     public EvolutionDataStorage() {
 
         dimensionPoints.put(Level.OVERWORLD, 0);
         dimensionPoints.put(Level.NETHER, -50);
         dimensionPoints.put(Level.END, -50);
 
-        ResourceKey<Level> twilightForest = ResourceKey.create(ResourceKey.createRegistryKey(new ResourceLocation("dimension")),
-                new ResourceLocation("twilightforest:twilight_forest"));
+        ResourceKey<Level> twilightForest = ResourceKey.create(ResourceKey.createRegistryKey(ResourceLocation.parse("dimension")),
+                ResourceLocation.parse("twilightforest:twilight_forest"));
         dimensionPoints.put(twilightForest, -50);
     }
 
@@ -43,6 +49,11 @@ public class EvolutionDataStorage extends SavedData {
             ResourceKey<Level> dim = createDimensionKey(tag.getString("Dimension"));
             int points = tag.getInt("Points");
             dimensionPoints.put(dim, points);
+        }
+        ListTag skyList = nbt.getList("SkyRifts", Tag.TAG_COMPOUND);
+        for (int i = 0; i < skyList.size(); i++) {
+            CompoundTag tag = skyList.getCompound(i);
+            rift(createDimensionKey(tag.getString("Dimension"))).load(tag);
         }
 
         if (nbt.contains("Cooldowns", Tag.TAG_LIST)) {
@@ -66,7 +77,7 @@ public class EvolutionDataStorage extends SavedData {
     }
 
     @Override
-    public @NotNull CompoundTag save(CompoundTag nbt) {
+    public @NotNull CompoundTag save(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries) {
 
         ListTag pointsList = new ListTag();
         dimensionPoints.forEach((dim, points) -> {
@@ -94,16 +105,20 @@ public class EvolutionDataStorage extends SavedData {
             stageList.add(tag);
         });
         nbt.put("OverriddenStages", stageList);
+        ListTag skyList = new ListTag();
+        rifts.forEach((dim, state) -> {
+            CompoundTag tag = new CompoundTag();
+            tag.putString("Dimension", dim.location().toString());
+            state.save(tag);
+            skyList.add(tag);
+        });
+        nbt.put("SkyRifts", skyList);
         return nbt;
     }
 
     public static EvolutionDataStorage get(ServerLevel level) {
         DimensionDataStorage storage = level.getServer().overworld().getDataStorage();
-        return storage.computeIfAbsent(
-                EvolutionDataStorage::new,
-                EvolutionDataStorage::new,
-                DATA_NAME
-        );
+        return storage.computeIfAbsent(new SavedData.Factory<>(EvolutionDataStorage::new, (tag, registries) -> new EvolutionDataStorage(tag), null), DATA_NAME);
     }
 
     public int getPointsForDimension(ResourceKey<Level> dimension) {
@@ -162,7 +177,7 @@ public class EvolutionDataStorage extends SavedData {
     }
 
     private ResourceKey<Level> createDimensionKey(String location) {
-        return ResourceKey.create(ResourceKey.createRegistryKey(new ResourceLocation("dimension")),
-                new ResourceLocation(location));
+        return ResourceKey.create(ResourceKey.createRegistryKey(ResourceLocation.parse("dimension")),
+                ResourceLocation.parse(location));
     }
 }

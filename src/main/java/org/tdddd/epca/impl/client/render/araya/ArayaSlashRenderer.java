@@ -1,5 +1,6 @@
 package org.tdddd.epca.impl.client.render.araya;
 
+import org.tdddd.epca.impl.client.render.compat.WorldShaderPass;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -8,7 +9,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
 import org.tdddd.epca.impl.client.effect.ArayaSlashClientCache;
 import org.tdddd.epca.impl.events.ArayaConstants;
@@ -28,12 +29,23 @@ public final class ArayaSlashRenderer {
             return;
         }
 
-        ArayaSceneCopy.captureFrame(ArayaSlashClientCache.frameToken());
 
-        float time = level.getGameTime() + (float) event.getPartialTick();
+
+        float time = level.getGameTime() + (float) event.getPartialTick().getGameTimeDeltaPartialTick(false);
         Vec3 camera = event.getCamera().getPosition();
 
         PoseStack poseStack = event.getPoseStack();
+        if (WorldShaderPass.collecting()) {
+            PoseStack copy = new PoseStack();
+            copy.last().pose().set(poseStack.last().pose());
+            WorldShaderPass.slash(() -> draw(minecraft, time, camera, copy));
+        } else {
+            draw(minecraft, time, camera, poseStack);
+        }
+    }
+
+    private static void draw(Minecraft minecraft, float time, Vec3 camera, PoseStack poseStack) {
+        ArayaSceneCopy.captureFrame(ArayaSlashClientCache.frameToken());
         poseStack.pushPose();
         poseStack.translate(-camera.x, -camera.y, -camera.z);
         Matrix4f matrix = poseStack.last().pose();
@@ -56,7 +68,6 @@ public final class ArayaSlashRenderer {
             buffers.endBatch(glow);
         } finally {
 
-            buffers.endBatch();
             poseStack.popPose();
         }
     }
@@ -171,9 +182,9 @@ public final class ArayaSlashRenderer {
         double x = centre.x + u.x * alongLength + w.x * alongWidth + n.x * alongNormal;
         double y = centre.y + u.y * alongLength + w.y * alongWidth + n.y * alongNormal;
         double z = centre.z + u.z * alongLength + w.z * alongWidth + n.z * alongNormal;
-        consumer.vertex(matrix, (float) x, (float) y, (float) z)
-                .color(1.0F, 1.0F, 1.0F, alpha)
-                .uv((float) uvX, (float) halfWidth)
-                .endVertex();
+        consumer.addVertex(matrix, (float) x, (float) y, (float) z)
+                .setColor(1.0F, 1.0F, 1.0F, alpha)
+                .setUv((float) uvX, (float) halfWidth)
+                ;
     }
 }

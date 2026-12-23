@@ -1,0 +1,23 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "epca_physics_lib"
+version = "${version}"
+displayName = "EPCA Physics Lib"
+description = "Single-block rolling physics for EPCA."
+
+[[dependencies.epca_physics_lib]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.228,21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.epca_physics_lib]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"

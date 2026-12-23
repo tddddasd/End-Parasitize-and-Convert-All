@@ -56,7 +56,7 @@ public class LikeBiomeSavedData extends SavedData {
 
     private static LikeBiomeSavedData obtain(ServerLevel level) {
         DimensionDataStorage storage = level.getDataStorage();
-        return storage.computeIfAbsent(LikeBiomeSavedData::load, LikeBiomeSavedData::new, DATA_NAME);
+        return storage.computeIfAbsent(new SavedData.Factory<>(LikeBiomeSavedData::new, LikeBiomeSavedData::load, null), DATA_NAME);
     }
 
     @Nullable
@@ -168,7 +168,7 @@ public class LikeBiomeSavedData extends SavedData {
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag) {
+    public CompoundTag save(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         CompoundTag entries = new CompoundTag();
         this.byUnit.forEach((key, value) -> entries.put(Long.toString(key), value.save()));
         tag.put(KEY_ENTRIES, entries);
@@ -183,7 +183,7 @@ public class LikeBiomeSavedData extends SavedData {
         return tag;
     }
 
-    public static LikeBiomeSavedData load(CompoundTag tag) {
+    public static LikeBiomeSavedData load(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         LikeBiomeSavedData data = new LikeBiomeSavedData();
         CompoundTag entries = tag.getCompound(KEY_ENTRIES);
         int storedVersion = tag.contains(KEY_VERSION, Tag.TAG_INT) ? tag.getInt(KEY_VERSION) : 1;

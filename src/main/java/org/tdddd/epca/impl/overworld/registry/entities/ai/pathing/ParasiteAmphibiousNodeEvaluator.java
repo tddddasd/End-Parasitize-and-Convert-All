@@ -1,6 +1,6 @@
 package org.tdddd.epca.impl.overworld.registry.entities.ai.pathing;
 
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 
 public class ParasiteAmphibiousNodeEvaluator extends ParasiteNodeEvaluator {
 
@@ -14,7 +14,7 @@ public class ParasiteAmphibiousNodeEvaluator extends ParasiteNodeEvaluator {
     }
 
     @Override
-    protected boolean isLeapLandingType(BlockPathTypes pathType) {
-        return super.isLeapLandingType(pathType) || pathType == BlockPathTypes.WATER;
+    protected boolean isLeapLandingType(PathType pathType) {
+        return super.isLeapLandingType(pathType) || pathType == PathType.WATER;
     }
 }

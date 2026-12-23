@@ -50,6 +50,6 @@ public class ThrownCopperSpearRenderer extends EntityRenderer<ThrownCopperSpear>
 
     @Override
     public ResourceLocation getTextureLocation(ThrownCopperSpear entity) {
-        return new ResourceLocation(epca.MODID, "textures/entity/copper_spear.png");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "textures/entity/copper_spear.png");
     }
 }

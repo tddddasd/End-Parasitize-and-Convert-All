@@ -1,5 +1,7 @@
 package org.tdddd.epca.impl.client.render.layer;
 
+import org.tdddd.epca.impl.utils.ItemCustomData;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.nbt.CompoundTag;
@@ -27,7 +29,7 @@ public final class CorruptionPulse {
         if (stack == null || stack.isEmpty()) {
             return 0f;
         }
-        CompoundTag tag = stack.getTag();
+        CompoundTag tag = ItemCustomData.read(stack);
         if (tag != null && tag.contains(NBT_INTENSITY)) {
             return Mth.clamp(tag.getFloat(NBT_INTENSITY), 0f, 1f);
         }

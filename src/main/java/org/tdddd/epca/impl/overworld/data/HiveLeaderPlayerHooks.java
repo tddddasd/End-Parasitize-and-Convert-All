@@ -14,7 +14,6 @@ import org.tdddd.epca.impl.overworld.registry.ModEffects;
 import org.tdddd.yawning_neko_api.data.DamageAdaptation;
 import org.tdddd.yawning_neko_api.data.DamageAdaptationConfig;
 import org.tdddd.yawning_neko_api.data.DamageAdaptationManager;
-import net.minecraftforge.registries.ForgeRegistries;
 
 public final class HiveLeaderPlayerHooks {
 
@@ -43,35 +42,12 @@ public final class HiveLeaderPlayerHooks {
             int currentTick = (int) level.getGameTime();
             CompoundTag tag = player.getPersistentData();
             if (currentTick - tag.getInt(LAST_RAGE_TRIGGER_KEY) >= 10) {
-                MobEffectInstance current = player.getEffect(ModEffects.RAGE.get());
+                MobEffectInstance current = player.getEffect(ModEffects.RAGE);
                 int amplifier = current != null ? Math.min(current.getAmplifier() + 1, 49) : 0;
-                player.addEffect(new MobEffectInstance(ModEffects.RAGE.get(), 300, amplifier, false, true, true));
+                player.addEffect(new MobEffectInstance(ModEffects.RAGE, 300, amplifier, false, true, true));
                 tag.putInt(LAST_RAGE_TRIGGER_KEY, currentTick);
             }
         }
         return amount;
-    }
-
-    public static boolean hasDamageAdaptationConfig(Player player) {
-        if (!isHiveLeader(player)) return false;
-        return getDamageAdaptationConfig(player) != null;
-    }
-
-    public static DamageAdaptationConfig getDamageAdaptationConfig(Player player) {
-        if (!isHiveLeader(player)) return null;
-        return org.tdddd.yawning_neko_api.data.AdaptationConfigResolver.getConfig(player);
-    }
-
-    public static boolean isDamageAdaptationInvulnerable(Player player) {
-        return isHiveLeader(player) && DamageAdaptation.isInvulnerable(player);
-    }
-
-    public static void applyDifficultyStatModifiers(Player player) {
-        if (!isHiveLeader(player)) return;
-        float multiplier = org.tdddd.epca.impl.overworld.difficulty.DifficultyEffects
-                .getParasiteStatMultiplier(player.level());
-        float newMaxHealth = player.getMaxHealth() * multiplier;
-        player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(newMaxHealth);
-        player.setHealth(newMaxHealth);
     }
 }

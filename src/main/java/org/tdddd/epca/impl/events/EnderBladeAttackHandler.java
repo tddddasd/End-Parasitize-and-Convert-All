@@ -1,5 +1,7 @@
 package org.tdddd.epca.impl.events;
 
+import org.tdddd.epca.impl.utils.ItemCustomData;
+
 import com.google.common.collect.Multimap;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -16,18 +18,18 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.yawning_neko_api.damages.ModDamageTypes;
 
 import java.util.Collection;
 
-@Mod.EventBusSubscriber(modid = epca.MODID)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID)
 public class EnderBladeAttackHandler {
     @SubscribeEvent
-    public static void onLivingHurt(LivingHurtEvent event) {
+    public static void onLivingHurt(LivingIncomingDamageEvent event) {
         Level level = event.getEntity().level();
         DamageSource source = event.getSource();
         if (!(source.getEntity() instanceof Player player)) return;
@@ -37,7 +39,7 @@ public class EnderBladeAttackHandler {
         ItemStack weapon = player.getMainHandItem();
         if (weapon.isEmpty()) return;
 
-        CompoundTag tag = weapon.getTag();
+        CompoundTag tag = ItemCustomData.read(weapon);
         if (tag == null || !tag.getBoolean("epca:ender_blade")) return;
 
         float baseAttack = getWeaponAttackDamage(weapon);
@@ -50,8 +52,8 @@ public class EnderBladeAttackHandler {
     }
 
     private static float getWeaponAttackDamage(ItemStack stack) {
-        Multimap<Attribute, AttributeModifier> modifiers = stack.getAttributeModifiers(EquipmentSlot.MAINHAND);
-        Collection<AttributeModifier> damages = modifiers.get(Attributes.ATTACK_DAMAGE);
-        return (float) damages.stream().mapToDouble(AttributeModifier::getAmount).sum();
+        return (float) stack.getAttributeModifiers().modifiers().stream()
+                .filter(entry -> entry.slot().test(EquipmentSlot.MAINHAND) && entry.attribute().equals(Attributes.ATTACK_DAMAGE))
+                .mapToDouble(entry -> entry.modifier().amount()).sum();
     }
 }

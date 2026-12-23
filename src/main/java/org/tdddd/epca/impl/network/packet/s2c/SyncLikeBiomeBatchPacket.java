@@ -1,8 +1,10 @@
 package org.tdddd.epca.impl.network.packet.s2c;
 
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.tdddd.epca.impl.overworld.data.LikeBiome;
 import org.tdddd.epca.impl.overworld.data.LikeBiomeClientCache;
 import org.tdddd.epca.impl.overworld.data.LikeBiomeManager;
@@ -33,7 +35,15 @@ import java.util.function.Supplier;
  * A typical upsert costs 6-8 bytes, a removal 3-6 bytes, so even a few thousand units per tick stay
  * far below the vanilla payload limit.
  */
-public class SyncLikeBiomeBatchPacket {
+public class SyncLikeBiomeBatchPacket implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<SyncLikeBiomeBatchPacket> TYPE = new CustomPacketPayload.Type<>(
+            ResourceLocation.fromNamespaceAndPath("epca", "sync_like_biome_batch_packet"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, SyncLikeBiomeBatchPacket> CODEC =
+            StreamCodec.ofMember(SyncLikeBiomeBatchPacket::encode, SyncLikeBiomeBatchPacket::decode);
+
+    @Override
+    public CustomPacketPayload.Type<?> type() { return TYPE; }
+
 
     private static final int FLAG_COLORS = 1;
 
@@ -68,7 +78,7 @@ public class SyncLikeBiomeBatchPacket {
         this.reset = reset;
     }
 
-    public void encode(FriendlyByteBuf buf) {
+    public void encode(RegistryFriendlyByteBuf buf) {
         buf.writeResourceLocation(this.dimension);
         buf.writeBoolean(this.reset);
 
@@ -107,7 +117,7 @@ public class SyncLikeBiomeBatchPacket {
         }
     }
 
-    public static SyncLikeBiomeBatchPacket decode(FriendlyByteBuf buf) {
+    public static SyncLikeBiomeBatchPacket decode(RegistryFriendlyByteBuf buf) {
         ResourceLocation dimension = buf.readResourceLocation();
         boolean reset = buf.readBoolean();
 
@@ -129,7 +139,7 @@ public class SyncLikeBiomeBatchPacket {
             int stage = (flags & FLAG_STAGE) != 0 ? readSignedVarInt(buf) : LikeBiome.STAGE_INHERIT;
             ResourceLocation id;
             if (palette.isEmpty()) {
-                id = new ResourceLocation("minecraft", "plains");
+                id = ResourceLocation.fromNamespaceAndPath("minecraft", "plains");
             } else {
                 id = palette.get(Math.max(0, Math.min(paletteIdx, palette.size() - 1)));
             }
@@ -145,8 +155,8 @@ public class SyncLikeBiomeBatchPacket {
         return new SyncLikeBiomeBatchPacket(dimension, upserts, removals, reset);
     }
 
-    public void handle(Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
+    public void handle(IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
             if (this.reset) {
                 // first page of a paged snapshot: forget everything the previous session cached
                 LikeBiomeClientCache.clear();
@@ -157,27 +167,27 @@ public class SyncLikeBiomeBatchPacket {
                 org.tdddd.epca.impl.client.LikeBiomeClientRerender.invalidateSections(dirtySections);
             }
         });
-        ctx.get().setPacketHandled(true);
+
     }
 
-    private static void writeUnitKey(FriendlyByteBuf buf, long key) {
+    private static void writeUnitKey(RegistryFriendlyByteBuf buf, long key) {
         writeSignedVarInt(buf, LikeBiomeManager.unitX(key));
         writeSignedVarInt(buf, LikeBiomeManager.unitY(key));
         writeSignedVarInt(buf, LikeBiomeManager.unitZ(key));
     }
 
-    private static long readUnitKey(FriendlyByteBuf buf) {
+    private static long readUnitKey(RegistryFriendlyByteBuf buf) {
         int x = readSignedVarInt(buf);
         int y = readSignedVarInt(buf);
         int z = readSignedVarInt(buf);
         return LikeBiomeManager.unitKey(x, y, z);
     }
 
-    private static void writeSignedVarInt(FriendlyByteBuf buf, int value) {
+    private static void writeSignedVarInt(RegistryFriendlyByteBuf buf, int value) {
         buf.writeVarInt((value << 1) ^ (value >> 31));
     }
 
-    private static int readSignedVarInt(FriendlyByteBuf buf) {
+    private static int readSignedVarInt(RegistryFriendlyByteBuf buf) {
         int raw = buf.readVarInt();
         return (raw >>> 1) ^ -(raw & 1);
     }

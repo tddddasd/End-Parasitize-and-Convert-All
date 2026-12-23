@@ -17,7 +17,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraftforge.registries.ForgeRegistries;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -160,7 +159,7 @@ public class EntityIntegrationManager implements ResourceManagerReloadListener {
         ResourceLocation loc = ResourceLocation.tryParse(tagName);
         if (loc == null) return Collections.emptyList();
         TagKey<EntityType<?>> tagKey = TagKey.create(Registries.ENTITY_TYPE, loc);
-        return ForgeRegistries.ENTITY_TYPES.getValues().stream()
+        return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.stream().toList().stream()
                 .filter(type -> type.is(tagKey))
                 .collect(Collectors.toList());
     }
@@ -279,13 +278,13 @@ public class EntityIntegrationManager implements ResourceManagerReloadListener {
     }
 
     public static boolean matchesEntityRequirement(Mob entity, EntityRequirement requirement) {
-        ResourceLocation entityId = ForgeRegistries.ENTITY_TYPES.getKey(entity.getType());
+        ResourceLocation entityId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
         if (entityId == null) return false;
 
         boolean typeMatches;
         if (isTag(requirement.entity)) {
             TagKey<EntityType<?>> tagKey = TagKey.create(Registries.ENTITY_TYPE,
-                    new ResourceLocation(requirement.entity.substring(1)));
+                    ResourceLocation.parse(requirement.entity.substring(1)));
             typeMatches = entity.getType().is(tagKey);
         } else {
             typeMatches = entityId.toString().equals(requirement.entity);
@@ -309,7 +308,7 @@ public class EntityIntegrationManager implements ResourceManagerReloadListener {
     private static String generateGroupId(List<Mob> entities) {
         List<String> entityIds = new ArrayList<>();
         for (Mob entity : entities) {
-            ResourceLocation entityId = ForgeRegistries.ENTITY_TYPES.getKey(entity.getType());
+            ResourceLocation entityId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
             if (entityId != null) {
                 entityIds.add(entityId.toString());
             }
@@ -611,8 +610,8 @@ public class EntityIntegrationManager implements ResourceManagerReloadListener {
                 else if (id.contains("poverty")) variant = 3;
                 else if (id.contains("reshape")) variant = 4;
             } else if (rule.results != null && !rule.results.isEmpty()) {
-                var type = net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getValue(
-                        new net.minecraft.resources.ResourceLocation(rule.results.get(0).entity));
+                var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(
+                        ResourceLocation.parse(rule.results.get(0).entity));
                 if (type != null) {
                     var probe = type.create(level);
                     if (probe.getType().is(org.tdddd.epca.impl.overworld.registry.ModTags.INFESTED)) variant = 1;

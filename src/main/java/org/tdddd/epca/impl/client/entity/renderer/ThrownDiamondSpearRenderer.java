@@ -50,6 +50,6 @@ public class ThrownDiamondSpearRenderer extends EntityRenderer<ThrownDiamondSpea
 
     @Override
     public ResourceLocation getTextureLocation(ThrownDiamondSpear entity) {
-        return new ResourceLocation(epca.MODID, "textures/entity/diamond_spear.png");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "textures/entity/diamond_spear.png");
     }
 }

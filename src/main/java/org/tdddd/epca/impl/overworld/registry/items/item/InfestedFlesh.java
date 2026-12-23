@@ -15,9 +15,9 @@ public class InfestedFlesh extends Item {
 
         return new FoodProperties.Builder()
                 .nutrition(5)
-                .saturationMod(0.1F)
+                .saturationModifier(0.1F)
                 .effect(() -> new MobEffectInstance(
-                        ModEffects.PARA_CURSE.get(),
+                        ModEffects.PARA_CURSE,
                         15 * 20,
                         0
                 ), 0.7F)

@@ -3,9 +3,8 @@ package org.tdddd.epca.impl.datagen.gen;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.*;
-import net.minecraftforge.client.model.generators.ItemModelProvider;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.tdddd.epca.impl.epca;
 
 import java.util.Set;
@@ -34,8 +33,8 @@ public class ItemGenData extends ItemModelProvider {
 
     @Override
     protected void registerModels() {
-        ForgeRegistries.ITEMS.getValues().forEach(item -> {
-            ResourceLocation loc = ForgeRegistries.ITEMS.getKey(item);
+        net.minecraft.core.registries.BuiltInRegistries.ITEM.stream().toList().forEach(item -> {
+            ResourceLocation loc = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
             if (loc != null && loc.getNamespace().equals(epca.MODID)) {
                 String path = loc.getPath();
 

@@ -40,11 +40,11 @@ import org.tdddd.epca.impl.overworld.data.EvolutionManager;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
 import org.tdddd.epca.impl.overworld.registry.ModEntities;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 import org.tdddd.epca.impl.overworld.registry.ModParticles;
 import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
 
@@ -59,8 +59,8 @@ public class InfestedChicken extends InfestedMob implements GeoEntity, Enemy {
     private static final EntityDataAccessor<Boolean> DATA_IS_FALLING = SynchedEntityData.defineId(InfestedChicken.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_IS_SHOOTING = SynchedEntityData.defineId(InfestedChicken.class, EntityDataSerializers.BOOLEAN);
 
-    private static final UUID WANDER_SPEED_ID = UUID.fromString("A2766B59-7066-4402-AD81-0E3B7B6C2B9B");
-    private static final AttributeModifier WANDER_SPEED_REDUCTION = new AttributeModifier(WANDER_SPEED_ID, "Wander speed reduction", -0.35, AttributeModifier.Operation.MULTIPLY_TOTAL);
+    private static final net.minecraft.resources.ResourceLocation WANDER_SPEED_ID = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("epca", "wander_speed_id");
+    private static final AttributeModifier WANDER_SPEED_REDUCTION = new AttributeModifier(WANDER_SPEED_ID, -0.35, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
     private int ambientSoundTime;
     private static final int MIN_AMBIENT_SOUND_DELAY = 12 * 20;
@@ -91,7 +91,7 @@ public class InfestedChicken extends InfestedMob implements GeoEntity, Enemy {
         this.xpReward = 8;
 
         this.ambientSoundTime = this.random.nextInt(MIN_AMBIENT_SOUND_DELAY, MAX_AMBIENT_SOUND_DELAY);
-        this.setMaxUpStep(0.5F);
+        this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(0.5F);
 
         this.navigation = new GroundPathNavigation(this, level);
     }
@@ -211,7 +211,7 @@ public class InfestedChicken extends InfestedMob implements GeoEntity, Enemy {
                         cloud.setWaitTime(0);
 
                         cloud.addEffect(new MobEffectInstance(
-                                ModEffects.PARA_CURSE.get(),
+                                ModEffects.PARA_CURSE,
                                 1200,
                                 1,
                                 false, true
@@ -259,7 +259,7 @@ this.discard();
                     if (shootCooldown <= 0 && this.hasLineOfSight(target)) {
                         shootBiomassEgg(target);
 
-                        if (this.hasEffect(ModEffects.RAGE.get())) {
+                        if (this.hasEffect(ModEffects.RAGE)) {
                             shootCooldown = BUFFED_SHOOT_COOLDOWN;
                         } else {
                             shootCooldown = NORMAL_SHOOT_COOLDOWN;
@@ -625,7 +625,7 @@ this.discard();
         return groundState.is(Blocks.GRASS_BLOCK);
     }
 
-    public double getGravity() {
+    protected double getDefaultGravity() {
 
         return 0.08D;
     }
@@ -669,16 +669,16 @@ this.discard();
     private static final EntityDataAccessor<Boolean> DATA_IS_INVULNERABLE = SynchedEntityData.defineId(InfestedChicken.class, EntityDataSerializers.BOOLEAN);
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_IS_FAKING_DEATH, false);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
+        super.defineSynchedData(dataBuilder);
+        dataBuilder.define(DATA_IS_FAKING_DEATH, false);
 
-        this.entityData.define(DATA_IS_INVULNERABLE, false);
+        dataBuilder.define(DATA_IS_INVULNERABLE, false);
 
-        this.entityData.define(DATA_IS_RUNNING, false);
-        this.entityData.define(DATA_IS_WALKING, false);
-        this.entityData.define(DATA_IS_FALLING, false);
-        this.entityData.define(DATA_IS_SHOOTING, false);
+        dataBuilder.define(DATA_IS_RUNNING, false);
+        dataBuilder.define(DATA_IS_WALKING, false);
+        dataBuilder.define(DATA_IS_FALLING, false);
+        dataBuilder.define(DATA_IS_SHOOTING, false);
     }
 
     public boolean isRunning() {

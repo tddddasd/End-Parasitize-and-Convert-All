@@ -39,7 +39,7 @@ public class WorldDifficultyData extends SavedData {
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag) {
+    public CompoundTag save(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         tag.putInt("difficulty", difficulty.getId());
 
         tag.putInt("customBaseDifficulty", customBaseDifficulty.getId());
@@ -48,7 +48,7 @@ public class WorldDifficultyData extends SavedData {
         return tag;
     }
 
-    public static WorldDifficultyData load(CompoundTag tag) {
+    public static WorldDifficultyData load(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         WorldDifficultyData data = new WorldDifficultyData();
         data.difficulty = DifficultyLevel.fromId(tag.getInt("difficulty"));
 
@@ -65,10 +65,6 @@ public class WorldDifficultyData extends SavedData {
     }
 
     public static WorldDifficultyData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(
-                WorldDifficultyData::load,
-                WorldDifficultyData::new,
-                DATA_NAME
-        );
+        return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(WorldDifficultyData::new, WorldDifficultyData::load, null), DATA_NAME);
     }
 }

@@ -1,6 +1,7 @@
 package org.tdddd.epca.impl.compat;
 
-import net.minecraftforge.fml.ModList;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.fml.ModList;
 
 public final class EejCompat {
 
@@ -11,7 +12,13 @@ public final class EejCompat {
     private EejCompat() {
     }
 
-    public static boolean loaded() {
-        return LOADED;
+    public static void registerAltarInteraction() {
+        if (LOADED) {
+            EejAltarCompat.registerInteraction();
+        }
+    }
+
+    public static boolean isAltarBlock(BlockState state) {
+        return LOADED && EejAltarCompat.isAltarBlock(state);
     }
 }

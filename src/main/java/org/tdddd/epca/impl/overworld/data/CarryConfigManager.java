@@ -7,7 +7,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.entity.EntityType;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -31,12 +30,12 @@ public class CarryConfigManager implements ResourceManagerReloadListener {
 
                     String path = fileId.getPath();
                     String fileName = path.substring(path.lastIndexOf('/') + 1, path.lastIndexOf('.'));
-                    ResourceLocation entityId = new ResourceLocation(fileId.getNamespace(), fileName);
+                    ResourceLocation entityId = ResourceLocation.fromNamespaceAndPath(fileId.getNamespace(), fileName);
 
                     try (InputStream stream = resource.open()) {
                         JsonElement json = JsonParser.parseReader(new InputStreamReader(stream));
                         CarryConfig config = CarryConfig.CODEC.parse(JsonOps.INSTANCE, json)
-                                .getOrThrow(false, LOGGER::error);
+                                .getOrThrow();
                         newConfigs.put(entityId, config);
                         LOGGER.debug("Loaded carry config for entity: {}", entityId);
                     } catch (Exception e) {
@@ -49,13 +48,13 @@ public class CarryConfigManager implements ResourceManagerReloadListener {
     }
 
     public boolean isEntityCarryable(EntityType<?> carrierType, EntityType<?> targetType) {
-        ResourceLocation carrierId = ForgeRegistries.ENTITY_TYPES.getKey(carrierType);
+        ResourceLocation carrierId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(carrierType);
         if (carrierId == null) return false;
 
         CarryConfig config = configs.get(carrierId);
         if (config == null) return false;
 
-        return config.getCarryable().contains(ForgeRegistries.ENTITY_TYPES.getKey(targetType));
+        return config.getCarryable().contains(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(targetType));
     }
 
     public static final CarryConfigManager INSTANCE = new CarryConfigManager();

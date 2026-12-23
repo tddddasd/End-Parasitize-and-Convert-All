@@ -50,6 +50,6 @@ public class ThrownIronSpearRenderer extends EntityRenderer<ThrownIronSpear> {
 
     @Override
     public ResourceLocation getTextureLocation(ThrownIronSpear entity) {
-        return new ResourceLocation(epca.MODID, "textures/entity/iron_spear.png");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "textures/entity/iron_spear.png");
     }
 }

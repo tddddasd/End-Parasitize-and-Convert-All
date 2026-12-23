@@ -36,6 +36,12 @@
     ],
     "subtitle": "subtitles.epca.big_explosion"
   },
+  "colony": {
+    "sounds": [
+      "epca:event/colony/created"
+    ],
+    "subtitle": "subtitles.epca.colony"
+  },
   "curbug_evolve": {
     "sounds": [
       "epca:mob/onesent/curbug/curbug_evolve"
@@ -49,6 +55,12 @@
       "epca:mob/onesent/curbug/curbug_say3"
     ],
     "subtitle": "subtitles.epca.curbug_say"
+  },
+  "curse_spread": {
+    "sounds": [
+      "epca:random/curse_spread"
+    ],
+    "subtitle": "subtitles.epca.curse_spread"
   },
   "full_adaptation": {
     "sounds": [
@@ -79,6 +91,37 @@
       "epca:mob/poverty/incomplete_form/incomplete_form_idle4"
     ],
     "subtitle": "subtitles.epca.incomplete_form_idle"
+  },
+  "infested_bat_takeoff": {
+    "sounds": [
+      "epca:mob/infested/infested_bat/infested_bat_takeoff"
+    ]
+  },
+  "infested_bat_loop": {
+    "sounds": [
+      "epca:mob/infested/infested_bat/infested_bat_loop"
+    ]
+  },
+  "infested_bat_idle": {
+    "sounds": [
+      "epca:mob/infested/infested_bat/infested_bat_idle1",
+      "epca:mob/infested/infested_bat/infested_bat_idle2",
+      "epca:mob/infested/infested_bat/infested_bat_idle3",
+      "epca:mob/infested/infested_bat/infested_bat_idle4"
+    ]
+  },
+  "infested_bat_hurt": {
+    "sounds": [
+      "epca:mob/infested/infested_bat/infested_bat_hurt1",
+      "epca:mob/infested/infested_bat/infested_bat_hurt2",
+      "epca:mob/infested/infested_bat/infested_bat_hurt3",
+      "epca:mob/infested/infested_bat/infested_bat_hurt4"
+    ]
+  },
+  "infested_bat_death": {
+    "sounds": [
+      "epca:mob/infested/infested_bat/infested_bat_death"
+    ]
   },
   "infested_cow_death": {
     "sounds": [
@@ -158,6 +201,29 @@
       "epca:mob/infested/infested_enderman/infested_enderman_targeting"
     ],
     "subtitle": "subtitles.epca.infested_enderman_targeting"
+  },
+  "infested_endermite_death": {
+    "sounds": [
+      "epca:mob/infested/infested_endermite/infested_endermite_death"
+    ],
+    "subtitle": "subtitles.epca.infested_endermite_death"
+  },
+  "infested_endermite_hiss": {
+    "sounds": [
+      "epca:mob/infested/infested_endermite/infested_endermite_hiss1",
+      "epca:mob/infested/infested_endermite/infested_endermite_hiss2",
+      "epca:mob/infested/infested_endermite/infested_endermite_hiss3",
+      "epca:mob/infested/infested_endermite/infested_endermite_hiss4"
+    ],
+    "subtitle": "subtitles.epca.infested_endermite_hiss"
+  },
+  "infested_endermite_hurt": {
+    "sounds": [
+      "epca:mob/infested/infested_endermite/infested_endermite_hurt1",
+      "epca:mob/infested/infested_endermite/infested_endermite_hurt2",
+      "epca:mob/infested/infested_endermite/infested_endermite_hurt3"
+    ],
+    "subtitle": "subtitles.epca.infested_endermite_hurt"
   },
   "infested_fox_aggro": {
     "sounds": [
@@ -292,6 +358,38 @@
     ],
     "subtitle": "subtitles.epca.infested_sheep_step"
   },
+  "infested_silverfish_death": {
+    "sounds": [
+      "epca:mob/infested/infested_silverfish/infested_silverfish_death"
+    ],
+    "subtitle": "subtitles.epca.infested_silverfish_death"
+  },
+  "infested_silverfish_hiss": {
+    "sounds": [
+      "epca:mob/infested/infested_silverfish/infested_silverfish_hiss1",
+      "epca:mob/infested/infested_silverfish/infested_silverfish_hiss2",
+      "epca:mob/infested/infested_silverfish/infested_silverfish_hiss3",
+      "epca:mob/infested/infested_silverfish/infested_silverfish_hiss4"
+    ],
+    "subtitle": "subtitles.epca.infested_silverfish_hiss"
+  },
+  "infested_silverfish_hurt": {
+    "sounds": [
+      "epca:mob/infested/infested_silverfish/infested_silverfish_hurt1",
+      "epca:mob/infested/infested_silverfish/infested_silverfish_hurt2",
+      "epca:mob/infested/infested_silverfish/infested_silverfish_hurt3"
+    ],
+    "subtitle": "subtitles.epca.infested_silverfish_hurt"
+  },
+  "infested_silverfish_step": {
+    "sounds": [
+      "epca:mob/infested/infested_silverfish/infested_silverfish_step1",
+      "epca:mob/infested/infested_silverfish/infested_silverfish_step2",
+      "epca:mob/infested/infested_silverfish/infested_silverfish_step3",
+      "epca:mob/infested/infested_silverfish/infested_silverfish_step4"
+    ],
+    "subtitle": "subtitles.epca.infested_silverfish_step"
+  },
   "infested_skeleton_death": {
     "sounds": [
       "epca:mob/infested/infested_skeleton/infested_skeleton_death"
@@ -323,6 +421,31 @@
       "epca:mob/infested/infested_skeleton/infested_skeleton_step4"
     ],
     "subtitle": "subtitles.epca.infested_skeleton_step"
+  },
+  "infested_spider_death": {
+    "sounds": [
+      "epca:mob/infested/infested_spider/infested_spider_death1",
+      "epca:mob/infested/infested_spider/infested_spider_death2"
+    ],
+    "subtitle": "subtitles.epca.infested_spider_death"
+  },
+  "infested_spider_say": {
+    "sounds": [
+      "epca:mob/infested/infested_spider/infested_spider_say1",
+      "epca:mob/infested/infested_spider/infested_spider_say2",
+      "epca:mob/infested/infested_spider/infested_spider_say3",
+      "epca:mob/infested/infested_spider/infested_spider_say4"
+    ],
+    "subtitle": "subtitles.epca.infested_spider_say"
+  },
+  "infested_spider_step": {
+    "sounds": [
+      "epca:mob/infested/infested_spider/infested_spider_step1",
+      "epca:mob/infested/infested_spider/infested_spider_step2",
+      "epca:mob/infested/infested_spider/infested_spider_step3",
+      "epca:mob/infested/infested_spider/infested_spider_step4"
+    ],
+    "subtitle": "subtitles.epca.infested_spider_step"
   },
   "infested_villager_death": {
     "sounds": [
@@ -454,6 +577,12 @@
     ],
     "subtitle": "subtitles.epca.mozzie_idle"
   },
+  "node": {
+    "sounds": [
+      "epca:event/node/created"
+    ],
+    "subtitle": "subtitles.epca.node"
+  },
   "parcial_adaptation": {
     "sounds": [
       "epca:damage/adaptation/parcial_adaptation"
@@ -462,67 +591,67 @@
   },
   "phase0": {
     "sounds": [
-      "epca:event/phase0"
+      "epca:event/evolution/phase0"
     ],
     "subtitle": "subtitles.epca.phase0"
   },
   "phase1": {
     "sounds": [
-      "epca:event/phase1"
+      "epca:event/evolution/phase1"
     ],
     "subtitle": "subtitles.epca.phase1"
   },
   "phase10": {
     "sounds": [
-      "epca:event/phase10"
+      "epca:event/evolution/phase10"
     ],
     "subtitle": "subtitles.epca.phase10"
   },
   "phase2": {
     "sounds": [
-      "epca:event/phase2"
+      "epca:event/evolution/phase2"
     ],
     "subtitle": "subtitles.epca.phase2"
   },
   "phase3": {
     "sounds": [
-      "epca:event/phase3"
+      "epca:event/evolution/phase3"
     ],
     "subtitle": "subtitles.epca.phase3"
   },
   "phase4": {
     "sounds": [
-      "epca:event/phase4"
+      "epca:event/evolution/phase4"
     ],
     "subtitle": "subtitles.epca.phase4"
   },
   "phase5": {
     "sounds": [
-      "epca:event/phase5"
+      "epca:event/evolution/phase5"
     ],
     "subtitle": "subtitles.epca.phase5"
   },
   "phase6": {
     "sounds": [
-      "epca:event/phase6"
+      "epca:event/evolution/phase6"
     ],
     "subtitle": "subtitles.epca.phase6"
   },
   "phase7": {
     "sounds": [
-      "epca:event/phase7"
+      "epca:event/evolution/phase7"
     ],
     "subtitle": "subtitles.epca.phase7"
   },
   "phase8": {
     "sounds": [
-      "epca:event/phase8"
+      "epca:event/evolution/phase8"
     ],
     "subtitle": "subtitles.epca.phase8"
   },
   "phase9": {
     "sounds": [
-      "epca:event/phase9"
+      "epca:event/evolution/phase9"
     ],
     "subtitle": "subtitles.epca.phase9"
   },
@@ -633,6 +762,27 @@
       "epca:random/small_explosion3"
     ],
     "subtitle": "subtitles.epca.small_explosion"
+  },
+  "walking_enderman_head_death": {
+    "sounds": [
+      "epca:mob/infested/walking_head/enderman/enderman_head_death"
+    ],
+    "subtitle": "subtitles.epca.walking_enderman_head_death"
+  },
+  "walking_enderman_head_hurt": {
+    "sounds": [
+      "epca:mob/infested/walking_head/enderman/enderman_head_hurt1",
+      "epca:mob/infested/walking_head/enderman/enderman_head_hurt2"
+    ],
+    "subtitle": "subtitles.epca.walking_enderman_head_hurt"
+  },
+  "walking_enderman_head_say": {
+    "sounds": [
+      "epca:mob/infested/walking_head/enderman/enderman_head_say1",
+      "epca:mob/infested/walking_head/enderman/enderman_head_say2",
+      "epca:mob/infested/walking_head/enderman/enderman_head_say3"
+    ],
+    "subtitle": "subtitles.epca.walking_enderman_head_say"
   },
   "walking_head_death": {
     "sounds": [
