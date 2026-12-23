@@ -1,5 +1,6 @@
 package org.tdddd.epca.impl.client.render.araya;
 
+import org.tdddd.epca.impl.client.render.compat.WorldShaderPass;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -28,12 +29,23 @@ public final class ArayaSlashRenderer {
             return;
         }
 
-        ArayaSceneCopy.captureFrame(ArayaSlashClientCache.frameToken());
+
 
         float time = level.getGameTime() + (float) event.getPartialTick();
         Vec3 camera = event.getCamera().getPosition();
 
         PoseStack poseStack = event.getPoseStack();
+        if (WorldShaderPass.collecting()) {
+            PoseStack copy = new PoseStack();
+            copy.last().pose().set(poseStack.last().pose());
+            WorldShaderPass.slash(() -> draw(minecraft, time, camera, copy));
+        } else {
+            draw(minecraft, time, camera, poseStack);
+        }
+    }
+
+    private static void draw(Minecraft minecraft, float time, Vec3 camera, PoseStack poseStack) {
+        ArayaSceneCopy.captureFrame(ArayaSlashClientCache.frameToken());
         poseStack.pushPose();
         poseStack.translate(-camera.x, -camera.y, -camera.z);
         Matrix4f matrix = poseStack.last().pose();
@@ -56,7 +68,6 @@ public final class ArayaSlashRenderer {
             buffers.endBatch(glow);
         } finally {
 
-            buffers.endBatch();
             poseStack.popPose();
         }
     }

@@ -2,7 +2,6 @@ package org.tdddd.epca.impl.network.packet.s2c;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.network.NetworkEvent;
-import org.tdddd.epca.impl.overworld.data.HiveLeaderClientCache;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -32,7 +31,6 @@ public class SyncHiveLeadersPacket {
     }
 
     public static void handle(SyncHiveLeadersPacket packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> HiveLeaderClientCache.updateLeaders(packet.leaders));
         ctx.get().setPacketHandled(true);
     }
 }

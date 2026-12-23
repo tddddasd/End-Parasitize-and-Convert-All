@@ -114,52 +114,24 @@ public class InfestedSpider extends InfestedMob implements GeoEntity, Enemy, Ran
     private static final int CLIMB_COOLDOWN_TICKS = 200;
 
     private int climbCooldown = 0;
-
-    /** 连续远程弹射物未命中阈值：达到后切换为「近战攀爬追击」状态。 */
     public static final int RANGED_MISS_THRESHOLD = 3;
-
-    /** 弹射物最长飞行时间（tick）：超过仍未命中目标就按一次「未命中」处理。 */
     private static final int WEB_MISS_TIMEOUT_TICKS = 80;
-
-    /** 近战攀爬状态的最长持续时间（tick，20s）：期间一直没打出近战命中就退回远程。 */
     private static final int CLIMB_AGGRO_MAX_TICKS = 400;
-
-    /** 退出近战攀爬状态后的冷却（tick，10s）：冷却内不会再因为未命中重新进入。 */
     private static final int CLIMB_AGGRO_COOLDOWN_TICKS = 200;
-
-    /** 攀爬追击时向上起跳的冷却（tick）。 */
     private static final int CLIMB_JUMP_COOLDOWN_TICKS = 20;
-
-    /** 「当前没有待判定的弹射物」的哨兵值。 */
     private static final int NO_PENDING_WEB_SHOT = Integer.MIN_VALUE;
-
-    /**
-     * 攀爬动画的「正在上升」阈值（格/tick）。
-     * 0.02 高于重力/贴墙摩擦造成的微小 y 抖动（约 0.001~0.01），小于攀爬推进速度（0.2），
-     * 因此只有真正被向上推进时才算上升。
-     */
     private static final double CLIMB_ANIM_MIN_RISE = 0.02D;
-
-    /**
-     * 攀爬动画的「朝墙内推力」阈值（{@code Entity#zza}，范围 0..1，AI 前进时约为 1）。
-     * 低于 0.1 视为「只是贴着墙站着」，不判为攀爬。
-     */
     private static final float CLIMB_ANIM_MIN_FORWARD = 0.1F;
-
-    /** 近战攀爬追击状态：由服务端设置并同步，仅影响 AI（不影响攀爬动画判定）。 */
     private int climbAggroTicks;
 
     private int climbAggroCooldown;
 
     private int climbJumpCooldown;
 
-    /** 连续远程未命中次数。 */
     private int webMissStreak;
 
-    /** 最近一次发射的弹射物（用于超时 / 消失判定）。 */
     private Entity pendingWebShot;
 
-    /** 最近一次发射时的目标 UUID。 */
     private UUID pendingWebTargetId;
 
     private int pendingWebShotTick = NO_PENDING_WEB_SHOT;
@@ -458,7 +430,7 @@ public class InfestedSpider extends InfestedMob implements GeoEntity, Enemy, Ran
         this.climbCooldown = 0;
         this.webMissStreak = 0;
         this.getNavigation().stop();
-        this.playSound(SoundEvents.SPIDER_AMBIENT, 1.0F, 0.6F);
+        this.playSound(ModSoundEvents.INFESTED_SPIDER_SAY.get(), 1.0F, 0.6F);
     }
 
     /**
@@ -676,7 +648,6 @@ public class InfestedSpider extends InfestedMob implements GeoEntity, Enemy, Ran
         }
 
         if (this.isFakingDeath()) {
-
             if (this.fakeDeathBurstCountdown > 0 && --this.fakeDeathBurstCountdown <= 0) {
                 DamageSource src = this.fakeDeathSource;
                 resolveFakeDeath(src != null ? src : this.damageSources().generic());
@@ -690,7 +661,6 @@ public class InfestedSpider extends InfestedMob implements GeoEntity, Enemy, Ran
             setShooting(false);
         }
 
-        // 远程未命中 → 近战攀爬：待判定弹射物结算 + 状态生命周期
         if (this.climbAggroCooldown > 0) this.climbAggroCooldown--;
         if (this.climbJumpCooldown > 0) this.climbJumpCooldown--;
         tickPendingWebShot();
@@ -713,8 +683,6 @@ public class InfestedSpider extends InfestedMob implements GeoEntity, Enemy, Ran
             setPouncing(false);
         }
 
-        // 攀爬起步：目标在上方且贴着墙时起跳，之后交给 travel() 的攀爬推进接手。
-        // （近战攀爬状态与普通追击都使用；20 tick 冷却避免在墙下连跳）
         if (this.climbJumpCooldown <= 0 && this.onGround() && this.isNearWall()
                 && this.getTarget() != null
                 && this.getTarget().getY() - this.getY() > 0.5D) {
@@ -724,8 +692,6 @@ public class InfestedSpider extends InfestedMob implements GeoEntity, Enemy, Ran
             this.climbJumpCooldown = CLIMB_JUMP_COOLDOWN_TICKS;
         }
 
-        // 近战攀爬追击：目标在上方且地面寻路走不到（例如目标站在柱子上）时，
-        // 直接朝目标水平位置推进，贴墙后由上面的起跳 + travel() 攀爬推进完成追击。
         if (isClimbAggro() && this.getTarget() != null
                 && this.getTarget().getY() - this.getY() > 0.5D
                 && this.getNavigation().isDone()
@@ -747,7 +713,6 @@ public class InfestedSpider extends InfestedMob implements GeoEntity, Enemy, Ran
                 && this.getTarget() != null
                 && !this.onGround()
                 && this.isBlockedAbove()) {
-            // 目标是上方且处于近战攀爬状态时，这是「有意义的攀爬」，不触发防卡住逻辑
             boolean purposefulClimb = isClimbAggro()
                     && this.getTarget().getY() - this.getY() > 0.5D;
             if (!purposefulClimb) {
@@ -759,7 +724,6 @@ public class InfestedSpider extends InfestedMob implements GeoEntity, Enemy, Ran
             }
         }
 
-        // 攀爬动画状态（服务端判定 + 同步；与近战攀爬状态相互独立）
         updateClimbingAnimationState();
 
         if (!chasing && this.getDeltaMovement().horizontalDistanceSqr() < 0.001D && !isPouncing()) {
@@ -860,7 +824,6 @@ public class InfestedSpider extends InfestedMob implements GeoEntity, Enemy, Ran
             return;
         }
 
-        // 近战攀爬状态：不再发射弹射物，改由近战 AI 追击
         if (isClimbAggro()) {
             return;
         }
@@ -905,10 +868,9 @@ public class InfestedSpider extends InfestedMob implements GeoEntity, Enemy, Ran
         web.setOwner(this);
         web.setPos(this.getX(), originY, this.getZ());
         web.shoot(dx, aimRise, dz, WEB_VELOCITY, WEB_INACCURACY);
-        this.playSound(SoundEvents.SPIDER_HURT, 0.4F, 0.6F);
+        this.playSound(ModSoundEvents.INFESTED_SPIDER_SAY.get(), 1.0F, 1.0F);
         this.level().addFreshEntity(web);
 
-        // 记录这一发，用于命中/未命中判定
         this.pendingWebShot = web;
         this.pendingWebTargetId = target.getUUID();
         this.pendingWebShotTick = this.tickCount;
@@ -922,7 +884,6 @@ public class InfestedSpider extends InfestedMob implements GeoEntity, Enemy, Ran
 
             this.triggerAnim("attack_controller", "attack");
 
-            // 近战命中一次 → 退出近战攀爬状态，恢复远程（并进入 10s 冷却，避免来回抖动）
             if (isClimbAggro()) {
                 exitClimbAggro(CLIMB_AGGRO_COOLDOWN_TICKS, true);
             }
@@ -941,7 +902,6 @@ public class InfestedSpider extends InfestedMob implements GeoEntity, Enemy, Ran
 
     @Override
     public void die(DamageSource source) {
-
         if (!this.isFakingDeath() && !this.fakeDeathResolved && !this.level().isClientSide) {
             this.fakeDeathSource = source;
             setFakingDeath(true);
@@ -951,7 +911,6 @@ public class InfestedSpider extends InfestedMob implements GeoEntity, Enemy, Ran
             this.setNoAi(true);
             this.setTarget(null);
             this.setPose(Pose.DYING);
-
             this.triggerAnim("dead_controller", "dead");
             this.fakeDeathBurstCountdown = DETONATE_TICKS;
             return;
@@ -1050,18 +1009,17 @@ this.discard();
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.SPIDER_HURT;
+        return ModSoundEvents.INFESTED_SPIDER_SAY.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.SPIDER_DEATH;
+        return ModSoundEvents.INFESTED_SPIDER_DEATH.get();
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-
-        this.playSound(SoundEvents.SPIDER_STEP, 0.05F, 1.0F);
+        this.playSound(ModSoundEvents.INFESTED_SPIDER_STEP.get(), 1.0F, 1.0F);
     }
 
     public static boolean checkInfestedSpiderSpawnRules(EntityType<InfestedSpider> entityType,

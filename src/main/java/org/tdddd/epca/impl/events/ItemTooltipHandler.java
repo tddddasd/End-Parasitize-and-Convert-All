@@ -69,7 +69,9 @@ public class ItemTooltipHandler {
         registerTooltip(ModItems.WALKING_FOX_HEAD_SPAWN_EGG , "item.epca.category_infested");
         registerTooltip(ModItems.INFESTED_BAT_SPAWN_EGG , "item.epca.category_infested");
         registerTooltip(ModItems.INFESTED_SPIDER_SPAWN_EGG , "item.epca.category_infested");
+        registerTooltip(ModItems.INFESTED_CAVE_SPIDER_SPAWN_EGG , "item.epca.category_infested");
         registerTooltip(ModItems.WALKING_SPIDER_HEAD_SPAWN_EGG , "item.epca.category_infested");
+        registerTooltip(ModItems.WALKING_CAVE_SPIDER_HEAD_SPAWN_EGG , "item.epca.category_infested");
 
         registerTooltip(ModItems.RESHAPE_LONGARMS_SPAWN_EGG, "item.epca.category_reshape");
         registerTooltip(ModItems.RESHAPE_YELLOWEYE_SPAWN_EGG, "item.epca.category_reshape");

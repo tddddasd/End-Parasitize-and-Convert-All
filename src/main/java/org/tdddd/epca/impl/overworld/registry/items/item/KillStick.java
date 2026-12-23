@@ -2,6 +2,7 @@ package org.tdddd.epca.impl.overworld.registry.items.item;
 
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
+import org.tdddd.epca.impl.ExperimentalConfig;
 import dev.kosmx.playerAnim.api.layered.IAnimation;
 import dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer;
 import dev.kosmx.playerAnim.api.layered.ModifierLayer;
@@ -82,7 +83,8 @@ public class KillStick extends Item {
 
         int elapsed = getUseDuration(stack) - remainingUseDuration;
         if (elapsed == 1) {
-            if (level.isClientSide && player instanceof AbstractClientPlayer clientPlayer) {
+            if (level.isClientSide && ExperimentalConfig.WEAPON_PLAYER_ANIMATIONS.get()
+                    && player instanceof AbstractClientPlayer clientPlayer) {
                 if (player.getCooldowns().isOnCooldown(this)) {
                     return;
                 }

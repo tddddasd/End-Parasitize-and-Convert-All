@@ -12,7 +12,7 @@ import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.data.BiomassClientData;
 import net.minecraft.world.item.ItemStack;
 import org.tdddd.epca.impl.overworld.data.EvolutionManager;
-import org.tdddd.epca.impl.overworld.data.HiveLeaderClientCache;
+import org.tdddd.epca.impl.overworld.data.HiveLeaderManager;
 import org.tdddd.epca.impl.overworld.registry.ModBlocks;
 
 import java.util.List;
@@ -91,7 +91,7 @@ public class BiomassHUD {
 
         List<Player> others = mc.level.players().stream()
                 .filter(p -> p != player)
-                .filter(p -> !HiveLeaderClientCache.isHiveLeader(p.getUUID()))
+                .filter(p -> !HiveLeaderManager.isHiveLeader(player.getUUID()))
                 .collect(Collectors.toList());
         if (others.isEmpty()) return;
 

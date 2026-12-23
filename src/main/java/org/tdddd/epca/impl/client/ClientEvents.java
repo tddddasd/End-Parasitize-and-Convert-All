@@ -1,6 +1,8 @@
 package org.tdddd.epca.impl.client;
 
 import net.minecraft.client.Minecraft;
+import org.tdddd.epca.impl.client.effect.InfestedBatFlightSound;
+import org.tdddd.epca.impl.overworld.registry.entities.entity.infested.InfestedBat;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
@@ -20,6 +22,13 @@ import org.tdddd.epca.impl.epca;
 
 @Mod.EventBusSubscriber(modid = epca.MODID, value = Dist.CLIENT)
 public class ClientEvents {
+    @SubscribeEvent
+    public static void onBatTick(net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent event) {
+        if (event.getEntity() instanceof InfestedBat bat && bat.level().isClientSide) {
+            InfestedBatFlightSound.update(bat);
+        }
+    }
+
     private static int tickCounter = 0;
 
     private static ClientLevel ritualLevel;

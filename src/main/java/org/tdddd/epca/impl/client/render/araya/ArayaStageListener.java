@@ -15,6 +15,7 @@ public final class ArayaStageListener {
 
     @SubscribeEvent
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
+        if (org.tdddd.epca.impl.client.render.compat.IrisShaderCompat.shadowPass()) return;
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
             return;
         }

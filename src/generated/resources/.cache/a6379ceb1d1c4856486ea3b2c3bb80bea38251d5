@@ -1,4 +1,4 @@
-// 1.20.1	2026-10-14T17:47:31.5992547	EPCA Block Conversions
-8c77775b2cf2e3d64c0a5891bb1e613751a1d55f data/epca/block_conversions/general_block_conversions.json
-21678fb69a33ad0073a12dd541dda18f6f899fd1 data/epca/block_conversions/stage_ii_block_conversions.json
-9fe397f4a85ef12d1f660f812030cf51a1df495e data/epca/block_conversions/stage_i_block_conversions.json
+// 1.20.1	2026-12-07T18:10:12.9704748	EPCA Block Conversions
+362dc63e8f40c87889c414d1300d871054419840 data/epca/block_conversions/general_block_conversions.json
+d0e278c09e115001c81be521a5ca23eae087d148 data/epca/block_conversions/stage_ii_block_conversions.json
+d5e063eafd6ee81085d9a28b8c4b19cea15f2de3 data/epca/block_conversions/stage_i_block_conversions.json

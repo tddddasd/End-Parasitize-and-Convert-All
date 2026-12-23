@@ -230,9 +230,8 @@ public class ParaCurseEffect extends MobEffect implements RemovableEffect {
         if (org.tdddd.epca.impl.overworld.data.HiveLeaderManager.isHiveLeader(id)) {
             return true;
         }
-        // 客户端（专用服务器上的远程玩家）只有同步过来的缓存可用
         return player.level().isClientSide
-                && org.tdddd.epca.impl.overworld.data.HiveLeaderClientCache.isHiveLeader(id);
+                && org.tdddd.epca.impl.overworld.data.HiveLeaderManager.isHiveLeader(id);
     }
 
     public static void tryConvertEntity(LivingEntity entity, int amplifier, boolean forceConversion) {

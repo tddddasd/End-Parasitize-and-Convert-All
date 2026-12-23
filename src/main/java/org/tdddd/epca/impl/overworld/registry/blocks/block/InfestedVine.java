@@ -14,6 +14,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
+import org.tdddd.epca.impl.overworld.registry.ModTags;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -281,7 +282,7 @@ public class InfestedVine extends MultifaceBlock implements SimpleWaterloggedBlo
 
         BlockState currentState = level.getBlockState(pos);
 
-        if (currentState.is(Blocks.VINE)) {
+        if (currentState.is(Blocks.VINE) && !currentState.is(ModTags.PARA_CURSE_BLOCK)) {
 
             BlockState newState;
             if (currentState.is(Blocks.VINE)) {

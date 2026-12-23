@@ -9,6 +9,8 @@ public final class ExperimentalConfig {
     public static final ForgeConfigSpec.BooleanValue DISABLE_PARASITE_OCCLUSION;
     public static final ForgeConfigSpec.BooleanValue SHOW_STUCK_ARROWS_ON_MOBS;
 
+    public static final ForgeConfigSpec.BooleanValue WEAPON_PLAYER_ANIMATIONS;
+
     static {
         BUILDER.comment(ConfigLayout.section("experimental", "Experimental",
                 "Client-side rendering switches."))
@@ -21,6 +23,10 @@ public final class ExperimentalConfig {
         SHOW_STUCK_ARROWS_ON_MOBS = BUILDER
                 .comment(ConfigLayout.value("Show bone arrows stuck in living mobs, not just players. [default: true]"))
                 .define("showStuckArrowsOnMobs", true);
+
+        WEAPON_PLAYER_ANIMATIONS = BUILDER
+                .comment(ConfigLayout.value("Play Player Animator animations for spears and the Kill Stick. [default: true]"))
+                .define("enableWeaponPlayerAnimations", true);
 
         BUILDER.pop();
         SPEC = BUILDER.build();

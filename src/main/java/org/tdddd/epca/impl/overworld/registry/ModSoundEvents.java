@@ -18,6 +18,14 @@ public class ModSoundEvents {
     public static final RegistryObject<SoundEvent> INCOMPLETE_FORM_DEATH = register("incomplete_form_death");
     public static final RegistryObject<SoundEvent> WALKING_HEAD_DEATH = register("walking_head_death");
     public static final RegistryObject<SoundEvent> WALKING_HEAD_SAY = register("walking_head_say");
+    public static final RegistryObject<SoundEvent> WALKING_ENDERMAN_HEAD_DEATH = register("walking_enderman_head_death");
+    public static final RegistryObject<SoundEvent> WALKING_ENDERMAN_HEAD_HURT = register("walking_enderman_head_hurt");
+    public static final RegistryObject<SoundEvent> WALKING_ENDERMAN_HEAD_SAY = register("walking_enderman_head_say");
+    public static final RegistryObject<SoundEvent> INFESTED_BAT_TAKEOFF = register("infested_bat_takeoff");
+    public static final RegistryObject<SoundEvent> INFESTED_BAT_LOOP = register("infested_bat_loop");
+    public static final RegistryObject<SoundEvent> INFESTED_BAT_IDLE = register("infested_bat_idle");
+    public static final RegistryObject<SoundEvent> INFESTED_BAT_HURT = register("infested_bat_hurt");
+    public static final RegistryObject<SoundEvent> INFESTED_BAT_DEATH = register("infested_bat_death");
     public static final RegistryObject<SoundEvent> INFESTED_COW_DEATH = register("infested_cow_death");
     public static final RegistryObject<SoundEvent> INFESTED_COW_HURT = register("infested_cow_hurt");
     public static final RegistryObject<SoundEvent> INFESTED_COW_IDLE = register("infested_cow_idle");
@@ -28,6 +36,9 @@ public class ModSoundEvents {
     public static final RegistryObject<SoundEvent> INFESTED_ENDERMAN_HURT = register("infested_enderman_hurt");
     public static final RegistryObject<SoundEvent> INFESTED_ENDERMAN_DEATH = register("infested_enderman_death");
     public static final RegistryObject<SoundEvent> INFESTED_ENDERMAN_TARGETING = register("infested_enderman_targeting");
+    public static final RegistryObject<SoundEvent> INFESTED_ENDERMITE_HISS = register("infested_endermite_hiss");
+    public static final RegistryObject<SoundEvent> INFESTED_ENDERMITE_HURT = register("infested_endermite_hurt");
+    public static final RegistryObject<SoundEvent> INFESTED_ENDERMITE_DEATH = register("infested_endermite_death");
     public static final RegistryObject<SoundEvent> INFESTED_PIG_DEATH = register("infested_pig_death");
     public static final RegistryObject<SoundEvent> INFESTED_PIG_HURT = register("infested_pig_hurt");
     public static final RegistryObject<SoundEvent> INFESTED_PIG_IDLE = register("infested_pig_idle");
@@ -54,10 +65,17 @@ public class ModSoundEvents {
     public static final RegistryObject<SoundEvent> INFESTED_WOLF_HOWL = register("infested_wolf_howl");
     public static final RegistryObject<SoundEvent> INFESTED_WOLF_HURT = register("infested_wolf_hurt");
     public static final RegistryObject<SoundEvent> INFESTED_WOLF_WHINE = register("infested_wolf_whine");
+    public static final RegistryObject<SoundEvent> INFESTED_SILVERFISH_STEP = register("infested_silverfish_step");
+    public static final RegistryObject<SoundEvent> INFESTED_SILVERFISH_HISS = register("infested_silverfish_hiss");
+    public static final RegistryObject<SoundEvent> INFESTED_SILVERFISH_HURT = register("infested_silverfish_hurt");
+    public static final RegistryObject<SoundEvent> INFESTED_SILVERFISH_DEATH = register("infested_silverfish_death");
     public static final RegistryObject<SoundEvent> INFESTED_SKELETON_DEATH = register("infested_skeleton_death");
     public static final RegistryObject<SoundEvent> INFESTED_SKELETON_HURT = register("infested_skeleton_hurt");
     public static final RegistryObject<SoundEvent> INFESTED_SKELETON_IDLE = register("infested_skeleton_idle");
     public static final RegistryObject<SoundEvent> INFESTED_SKELETON_STEP = register("infested_skeleton_step");
+    public static final RegistryObject<SoundEvent> INFESTED_SPIDER_SAY = register("infested_spider_say");
+    public static final RegistryObject<SoundEvent> INFESTED_SPIDER_DEATH = register("infested_spider_death");
+    public static final RegistryObject<SoundEvent> INFESTED_SPIDER_STEP = register("infested_spider_step");
     public static final RegistryObject<SoundEvent> INFESTED_FOX_AGGRO = register("infested_fox_aggro");
     public static final RegistryObject<SoundEvent> INFESTED_FOX_BITE = register("infested_fox_bite");
     public static final RegistryObject<SoundEvent> INFESTED_FOX_DEATH = register("infested_fox_death");
@@ -95,9 +113,11 @@ public class ModSoundEvents {
     public static final RegistryObject<SoundEvent> PHASE10 = register("phase10");
     public static final RegistryObject<SoundEvent> PARCIAL_ADAPTATION = register("parcial_adaptation");
     public static final RegistryObject<SoundEvent> FULL_ADAPTATION = register("full_adaptation");
+    public static final RegistryObject<SoundEvent> COLONY = register("colony");
+    public static final RegistryObject<SoundEvent> NODE = register("node");
+    public static final RegistryObject<SoundEvent> CURSE_SPREAD = register("curse_spread");
 
     public static final RegistryObject<SoundEvent> ARAYA = register("araya");
-
     public static final RegistryObject<SoundEvent> ARAYA_BOSS = register("araya_boss");
 
     private static RegistryObject<SoundEvent> register(String name) {

@@ -76,6 +76,9 @@ public class InfestedBat extends InfestedMob implements GeoEntity, Enemy {
     private int fakeDeathTimer = 14;
     private Vec3 flyDirection;
     private int flyTimer;
+    private boolean wasInFlight;
+    private boolean deathSoundPlayed;
+    private int idleSoundTicks = 260 + random.nextInt(101);
 
     public InfestedBat(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -226,6 +229,11 @@ public class InfestedBat extends InfestedMob implements GeoEntity, Enemy {
 
     @Override
     public void die(DamageSource source) {
+        // Both normal and delayed bursting deaths enter here. Do not replay on discard.
+        if (!this.level().isClientSide && !deathSoundPlayed) {
+            deathSoundPlayed = true;
+            playSound(ModSoundEvents.INFESTED_BAT_DEATH.get(), getSoundVolume(), getVoicePitch());
+        }
         if (isFakingDeath()) {
             super.die(source);
             return;
@@ -248,6 +256,25 @@ public class InfestedBat extends InfestedMob implements GeoEntity, Enemy {
     @Override
     public void tick() {
         super.tick();
+        tickBatBehavior();
+        if (this.level().isClientSide || !isAlive() || isFakingDeath() || deathSoundPlayed) return;
+        boolean flying = isInBatFlight();
+        if (flying && !wasInFlight) {
+            playSound(ModSoundEvents.INFESTED_BAT_TAKEOFF.get(), getSoundVolume(), 1.0F);
+        }
+        wasInFlight = flying;
+        if (--idleSoundTicks <= 0) {
+            idleSoundTicks = 260 + random.nextInt(101);
+            playSound(ModSoundEvents.INFESTED_BAT_IDLE.get(), getSoundVolume(), getVoicePitch());
+        }
+    }
+
+    public boolean isInBatFlight() {
+        return isAlive() && !isRemoved() && !isFakingDeath() && !isResting()
+                && getCurrentState() != BatState.SUCKING;
+    }
+
+    private void tickBatBehavior() {
 
         if (isFakingDeath()) {
             fakeDeathTimer--;
@@ -646,12 +673,12 @@ this.discard();
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.BAT_HURT;
+        return ModSoundEvents.INFESTED_BAT_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.BAT_DEATH;
+        return null; // die() plays the sound once, including fatal hits during hurt cooldown.
     }
 
     private void convertBatToInfested(LivingEntity bat) {

@@ -32,6 +32,7 @@ import org.tdddd.epca.impl.client.entity.EpcaGeoAnimations;
 import org.tdddd.epca.impl.client.entity.IGlowRenderable;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.data.EvolutionManager;
+import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.FollowTargetGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.GoToBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PlaceBeckonCoreGoal;
@@ -192,21 +193,18 @@ public class InfestedEndermite extends InfestedMob implements GeoEntity, Enemy, 
 
     public void playAmbientSound() {
         if (!this.isSilent() && this.random.nextInt(3) == 0) {
-
-            this.playSound(SoundEvents.ENDERMITE_AMBIENT, 0.95F, 0.8F);
+            this.playSound(ModSoundEvents.INFESTED_ENDERMITE_HISS.get(), 1.0F, 1.0F);
         }
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-
-        return SoundEvents.ENDERMITE_HURT;
+        return ModSoundEvents.INFESTED_ENDERMITE_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-
-        return SoundEvents.ENDERMITE_DEATH;
+        return ModSoundEvents.INFESTED_ENDERMITE_DEATH.get();
     }
 
     @Override

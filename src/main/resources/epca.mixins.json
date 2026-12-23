@@ -18,6 +18,7 @@
     "common.MerchantOfferMixin",
     "common.MilkBucketItemMixin",
     "common.MobMixin",
+    "common.MobCategoryMixin",
     "common.ParasiteAiThrottleMixin",
     "common.PointedDripstoneBlockMixin",
     "common.SugarCaneBlockMixin",
@@ -28,23 +29,17 @@
     "client.BiomeColorsMixin",
     "client.BlockColorsMixin",
     "client.CreateWorldScreenMixin",
-    "client.FogRendererDevourMixin",
     "client.GameRendererShaderLayerMixin",
     "client.ItemRendererShaderLayerMixin",
     "client.ItemRendererTwitchMixin",
     "client.LightningBoltRendererAccessor",
     "client.LightningBoltRendererMixin",
     "client.LivingEntityRendererTintMixin",
-    "client.LivingEntityRendererOrganFaceMixin",
-    "client.ModelPartOrganFaceMixin",
-    "client.ModelPartCubeOrganFaceMixin",
     "client.ParasiteOcclusionMixin",
     "client.ClientLevelSkyMixin",
     "client.VideoSettingsScreenAccessor",
     "client.VideoSettingsScreenMixin",
-    "client.ProjectileHitPartMixin",
-    "client.HiveRtsCameraMixin",
-    "client.HiveRtsHandMixin"
+    "client.ProjectileHitPartMixin"
   ],
   "injectors": {
     "defaultRequire": 1

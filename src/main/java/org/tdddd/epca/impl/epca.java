@@ -25,10 +25,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.spongepowered.asm.mixin.Mixins;
 import org.tdddd.epca.impl.overworld.data.*;
-import org.tdddd.epca.impl.overworld.data.organ.HiveLeaderOrganEffects;
-import org.tdddd.epca.impl.overworld.data.organ.species.HiveLeaderSpeciesManager;
-import org.tdddd.epca.impl.overworld.data.organ.stats.OrganStatManager;
-import org.tdddd.epca.impl.overworld.data.organ.stats.OrganStatSummary;
 import org.tdddd.epca.impl.overworld.registry.blocks.ModBlockEntities;
 import org.tdddd.epca.impl.overworld.registry.ModBlocks;
 import org.tdddd.epca.impl.overworld.registry.capability.ILifetimeCapability;
@@ -74,6 +70,7 @@ public class epca {
         ModSoundEvents.SOUNDS.register(modEventBus);
         ModMenus.MENUS.register(modEventBus);
 
+        org.tdddd.epca.impl.overworld.registry.blocks.InfestedPumpkinMotion.register();
         ModConfig.register();
         MobStatsConfig.register();
         ExperimentalConfig.register();
@@ -144,16 +141,6 @@ public class epca {
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase == TickEvent.Phase.END) {
             LivingArmorBox.applyBiomassEffects(event.player);
-
-            if (!event.player.level().isClientSide()) {
-                if (HiveLeaderManager.isHiveLeader(event.player.getUUID())) {
-                    OrganStatSummary organSummary = HiveLeaderOrganEffects.tick(event.player);
-                    HiveLeaderSpeciesManager.tick(event.player, organSummary);
-                } else {
-                    HiveLeaderOrganEffects.notLeader(event.player);
-                    HiveLeaderSpeciesManager.notLeader(event.player);
-                }
-            }
         }
     }
 
@@ -164,8 +151,6 @@ public class epca {
         event.addListener(new EntityBiomassCountManager());
         event.addListener(CarryConfigManager.INSTANCE);
         event.addListener(new BiomassSpawnManager());
-
-        event.addListener(new OrganStatManager());
     }
 
     public static final GameRules.Key<GameRules.BooleanValue> DO_INFESTED_FALLBACK =

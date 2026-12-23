@@ -37,6 +37,7 @@ public class ContaminatedWaterRenderer extends EntityRenderer<ContaminatedWater>
     public void render(ContaminatedWater entity, float entityYaw, float partialTick,
                        PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
 
+        if (org.tdddd.epca.impl.client.render.compat.IrisShaderCompat.shadowPass()) return;
         if (!GasCloudRenderType.isShaderReady()) {
             return;
         }

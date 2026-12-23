@@ -17,6 +17,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class ModConfig {
+    public static final ForgeConfigSpec.IntValue PARASITE_SPAWN_CAP;
     public static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
     public static final ForgeConfigSpec SPEC;
     public static final ForgeConfigSpec.BooleanValue ALLOW_PARA_CURSE_LEVEL_4;
@@ -110,7 +111,7 @@ public class ModConfig {
     public static final ForgeConfigSpec.IntValue BECKON_STAGE_II_MAX_ACTIVE_MOBS;
     static {
         BUILDER.comment(ConfigLayout.section("configuration_general", "General configuration",
-                "Difficulty, extra effects, and Safe Day options."))
+                        "Difficulty, extra effects, and Safe Day options."))
                 .push("configuration_general");
 
         ALLOW_PARA_CURSE_LEVEL_4 = BUILDER
@@ -132,8 +133,12 @@ public class ModConfig {
         BUILDER.pop();
 
         BUILDER.comment(ConfigLayout.section("parasite_properties", "Parasite Properties",
-                "Whitelists and rules that control which creatures parasites attack or convert."))
+                        "Whitelists and rules that control which creatures parasites attack or convert."))
                 .push("parasite_properties");
+
+        PARASITE_SPAWN_CAP = BUILDER
+                .comment(ConfigLayout.value("Independent parasite natural spawn cap per 289 eligible chunks. Zero disables natural spawning. [default: 70]"))
+                .defineInRange("parasiteSpawnCap", 70, 0, 1024);
 
         PARASITE_PEACEFUL = BUILDER
                 .comment(ConfigLayout.value("Set to true if parasites should not attack or convert creatures, except entries on the target whitelist. [default: false]"))
@@ -202,7 +207,7 @@ public class ModConfig {
         BUILDER.pop();
 
         BUILDER.comment(ConfigLayout.section("beckon_system", "Beckon System",
-                "Spawn gates and summon limits for beckons and beckon cores."))
+                        "Spawn gates and summon limits for beckons and beckon cores."))
                 .push("beckon_system");
 
         BECKONS_ENABLED = BUILDER
@@ -293,17 +298,23 @@ public class ModConfig {
     }
 
     public static void register() {
-        
+
         Path configPath = Paths.get("E-PCA", "epca_main_config.toml");
         migrateLegacyTargetExclusionKey(configPath);
 
         ModLoadingContext.get().registerConfig(
                 net.minecraftforge.fml.config.ModConfig.Type.COMMON,
                 SPEC,
-                configPath.toString() 
+                configPath.toString()
         );
-        refreshInfectableMobs();
-        refreshCurseImmuneEntities();
+        try {
+            if (SPEC.isLoaded()) {
+                refreshInfectableMobs();
+                refreshCurseImmuneEntities();
+            }
+        } catch (IllegalStateException configNotLoadedYet) {
+            epca.LOGGER.debug("[epca] Config not loaded yet, deferring refresh to ModConfigEvent");
+        }
     }
 
     private static void migrateLegacyTargetExclusionKey(Path configPath) {
@@ -449,15 +460,15 @@ public class ModConfig {
         return PARASITE_PEACEFUL.get();
     }
 
-    
+
     public static boolean isInTargetWhitelist(ResourceLocation entityId) {
-        
+
         if (TARGET_WHITELIST.isEmpty()) {
             for (String id : PARASITE_TARGET_WHITELIST.get()) {
                 try {
                     TARGET_WHITELIST.add(new ResourceLocation(id));
                 } catch (Exception e) {
-                    
+
                 }
             }
         }
@@ -469,23 +480,23 @@ public class ModConfig {
     }
 
     public static boolean isParasiteTargetExcluded(ResourceLocation entityId) {
-        
+
         if (TARGET_EXCLUSIONS.isEmpty()) {
             for (String id : PARASITE_TARGET_EXCLUSIONS.get()) {
                 try {
                     TARGET_EXCLUSIONS.add(new ResourceLocation(id));
                 } catch (Exception e) {
-                    
+
                 }
             }
         }
         return TARGET_EXCLUSIONS.contains(entityId);
     }
-    
+
     public static boolean isParasiteTargetExcluded(LivingEntity entity) {
         return isParasiteTargetExcluded(ForgeRegistries.ENTITY_TYPES.getKey(entity.getType()));
     }
-    
+
     public static boolean isInConversionModImmunityWhitelist(ResourceLocation entityId) {
         if (CONVERSION_MOD_IMMUNITY_WHITELIST.isEmpty()) {
             for (String modId : PARASITE_CONVERSION_MOD_IMMUNITY_WHITELIST.get()) {
@@ -501,7 +512,7 @@ public class ModConfig {
     }
 
     public static boolean areModsPeaceful(LivingEntity entity1, LivingEntity entity2) {
-        
+
         if (MOD_PEACEFUL_MAP.isEmpty()) {
             initModPeacefulMap();
         }
@@ -516,10 +527,10 @@ public class ModConfig {
         String mod1 = key1.getNamespace();
         String mod2 = key2.getNamespace();
 
-        
+
         if (mod1.equals(mod2)) return false;
 
-        
+
         Set<String> peacefulMods1 = MOD_PEACEFUL_MAP.get(mod1);
         Set<String> peacefulMods2 = MOD_PEACEFUL_MAP.get(mod2);
 
@@ -527,14 +538,14 @@ public class ModConfig {
                 (peacefulMods2 != null && peacefulMods2.contains(mod1));
     }
 
-    
+
     public static boolean isInDisabledEntitiesWhitelist(ResourceLocation entityId) {
         if (DISABLED_ENTITIES.isEmpty()) {
             for (String id : DISABLED_ENTITIES_WHITELIST.get()) {
                 try {
                     DISABLED_ENTITIES.add(new ResourceLocation(id));
                 } catch (Exception e) {
-                    
+
                 }
             }
         }
@@ -545,9 +556,9 @@ public class ModConfig {
         ResourceLocation entityId = ForgeRegistries.ENTITY_TYPES.getKey(entity.getType());
         return entityId != null && isInDisabledEntitiesWhitelist(entityId);
     }
-    
+
     private static synchronized void initModPeacefulMap() {
-        
+
         if (!MOD_PEACEFUL_MAP.isEmpty()) return;
 
         for (String pair : PARASITE_MOD_PEACEFUL_PAIRS.get()) {
@@ -557,7 +568,7 @@ public class ModConfig {
             String modA = mods[0];
             String modB = mods[1];
 
-            
+
             MOD_PEACEFUL_MAP.computeIfAbsent(modA, k -> ConcurrentHashMap.newKeySet()).add(modB);
             MOD_PEACEFUL_MAP.computeIfAbsent(modB, k -> ConcurrentHashMap.newKeySet()).add(modA);
         }
@@ -566,7 +577,7 @@ public class ModConfig {
     public static boolean isSafetyDayEnabled() { return SAFETY_DAY_ENABLED.get(); }
     public static int getSafetyDayDurationTicks() { return SAFETY_DAY_DURATION_TICKS.get(); }
 
-    
+
     public static DifficultyLevel getDefaultExtraDifficulty() {
         String val = DEFAULT_EXTRA_DIFFICULTY.get().toLowerCase();
         return switch (val) {
