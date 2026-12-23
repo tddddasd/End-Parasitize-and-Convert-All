@@ -12,17 +12,19 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
-import net.minecraftforge.network.NetworkHooks;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
 import org.tdddd.epca.impl.overworld.registry.ModEntities;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.Random;
 
 public class BoneArrow extends AbstractArrow implements GeoEntity, IMotionAligned {
+    @Override
+    protected ItemStack getDefaultPickupItem() { return ItemStack.EMPTY; }
+
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private int age = 0;
@@ -36,13 +38,13 @@ public class BoneArrow extends AbstractArrow implements GeoEntity, IMotionAligne
     }
 
     public BoneArrow(Level level, LivingEntity shooter) {
-        super(ModEntities.BONE_ARROW.get(), shooter, level);
+        super(ModEntities.BONE_ARROW.get(), shooter, level, ItemStack.EMPTY, null);
         this.setNoGravity(false);
         this.setBaseDamage(8.0F);
     }
 
     public BoneArrow(Level level, double x, double y, double z) {
-        super(ModEntities.BONE_ARROW.get(), x, y, z, level);
+        super(ModEntities.BONE_ARROW.get(), x, y, z, level, ItemStack.EMPTY, null);
         this.setNoGravity(false);
         this.setBaseDamage(8.0F);
     }
@@ -89,7 +91,7 @@ public class BoneArrow extends AbstractArrow implements GeoEntity, IMotionAligne
     }
 
     private void applyParaCurseEffect(LivingEntity target) {
-        var existingEffect = target.getEffect(ModEffects.PARA_CURSE.get());
+        var existingEffect = target.getEffect(ModEffects.PARA_CURSE);
 
         if (existingEffect != null) {
 
@@ -100,10 +102,10 @@ public class BoneArrow extends AbstractArrow implements GeoEntity, IMotionAligne
                 newAmplifier = Math.min(currentAmplifier + 1, 2);
             }
 
-            target.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 15 * 20, newAmplifier));
+            target.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 15 * 20, newAmplifier));
         } else {
 
-            target.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 15 * 20, 0));
+            target.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 15 * 20, 0));
         }
     }
 
@@ -113,10 +115,6 @@ public class BoneArrow extends AbstractArrow implements GeoEntity, IMotionAligne
         return ItemStack.EMPTY;
     }
 
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return NetworkHooks.getEntitySpawningPacket(this);
-    }
 
     @Override
     public boolean usesReversedForwardAxis() {

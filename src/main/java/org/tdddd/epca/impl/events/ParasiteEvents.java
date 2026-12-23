@@ -9,11 +9,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.data.EvolutionManager;
 import org.tdddd.epca.impl.overworld.data.HiveLeaderManager;
@@ -26,7 +25,7 @@ import org.tdddd.yawning_neko_api.data.DamageAdaptationManager;
 
 import java.util.UUID;
 
-@Mod.EventBusSubscriber(modid = epca.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID, bus = net.neoforged.fml.common.EventBusSubscriber.Bus.GAME)
 public final class ParasiteEvents {
 
     public static final String LAST_RAGE_TRIGGER_KEY = "lastRageTrigger";
@@ -70,7 +69,7 @@ public final class ParasiteEvents {
     }
 
     @SubscribeEvent
-    public static void onLivingHurt(LivingHurtEvent event) {
+    public static void onLivingHurt(LivingIncomingDamageEvent event) {
         LivingEntity entity = event.getEntity();
         if (!isParasiteEntity(entity)) return;
 
@@ -93,9 +92,9 @@ public final class ParasiteEvents {
         if (source.is(DamageTypeTags.IS_FIRE)) {
             int currentTick = (int) parasite.level().getGameTime();
             if (currentTick - getLastRageTriggerTick(parasite) >= 10 && parasite.level().random.nextFloat() < 0.1f) {
-                MobEffectInstance currentRage = parasite.getEffect(ModEffects.RAGE.get());
+                MobEffectInstance currentRage = parasite.getEffect(ModEffects.RAGE);
                 int amplifier = currentRage != null ? Math.min(currentRage.getAmplifier() + 1, 49) : 0;
-                parasite.addEffect(new MobEffectInstance(ModEffects.RAGE.get(), 300, amplifier, false, true, true));
+                parasite.addEffect(new MobEffectInstance(ModEffects.RAGE, 300, amplifier, false, true, true));
                 setLastRageTriggerTick(parasite, currentTick);
             }
         }
@@ -161,8 +160,8 @@ public final class ParasiteEvents {
         if (!entity.level().isClientSide) {
             org.tdddd.epca.impl.events.ParasiteFollowEvent event =
                     new org.tdddd.epca.impl.events.ParasiteFollowEvent(entity, oldTarget, targetUuid);
-            net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event);
-            if (event.isCanceled()) return;
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
+            if (event instanceof net.neoforged.bus.api.ICancellableEvent cancellable && cancellable.isCanceled()) return;
         }
 
         CompoundTag tag = entity.getPersistentData();

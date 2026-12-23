@@ -142,7 +142,7 @@ public class InfestedNetherseaBrandGrown extends Block implements InfestedBlockI
 
             TagKey<EntityType<?>> OCEAN_OFFSPRING_TAG = TagKey.create(
                     Registries.ENTITY_TYPE,
-                    new ResourceLocation("caerula_arbor", "oceanoffspring")
+                    ResourceLocation.fromNamespaceAndPath("caerula_arbor", "oceanoffspring")
             );
             if (living.getType().is(OCEAN_OFFSPRING_TAG)) {
                 return;
@@ -165,7 +165,7 @@ public class InfestedNetherseaBrandGrown extends Block implements InfestedBlockI
                     }
                 }
 
-                living.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 600, 0));
+                living.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 600, 0));
             }
         }
     }

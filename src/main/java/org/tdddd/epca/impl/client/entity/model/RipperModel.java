@@ -10,7 +10,7 @@ import software.bernie.geckolib.model.GeoModel;
 public class RipperModel extends GeoModel<Ripper> {
     @Override
     public ResourceLocation getModelResource(Ripper entity) {
-        return new ResourceLocation(epca.MODID, "geo/entity/ripper.geo.json");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "geo/entity/ripper.geo.json");
     }
 
     @Override
@@ -20,6 +20,6 @@ public class RipperModel extends GeoModel<Ripper> {
 
     @Override
     public ResourceLocation getAnimationResource(Ripper entity) {
-        return new ResourceLocation(epca.MODID, "animations/ripper.animation.json");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "animations/ripper.animation.json");
     }
 }

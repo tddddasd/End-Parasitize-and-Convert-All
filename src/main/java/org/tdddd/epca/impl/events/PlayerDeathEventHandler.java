@@ -4,14 +4,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
 import org.tdddd.epca.impl.overworld.registry.ModEntities;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.poverty.MediumIncompleteForm;
 
-@Mod.EventBusSubscriber
+@net.neoforged.fml.common.EventBusSubscriber
 public class PlayerDeathEventHandler {
 
     @SubscribeEvent
@@ -20,7 +20,7 @@ public class PlayerDeathEventHandler {
         if (!(entity instanceof Player player)) return;
         if (player.level().isClientSide) return;
 
-        MobEffectInstance effect = player.getEffect(ModEffects.PARA_CURSE.get());
+        MobEffectInstance effect = player.getEffect(ModEffects.PARA_CURSE);
         if (effect == null || effect.getAmplifier() == 0) return;
 
         ServerLevel level = (ServerLevel) player.level();
@@ -30,6 +30,6 @@ public class PlayerDeathEventHandler {
 
         level.addFreshEntity(infested);
 
-        player.removeEffect(ModEffects.PARA_CURSE.get());
+        player.removeEffect(ModEffects.PARA_CURSE);
     }
 }

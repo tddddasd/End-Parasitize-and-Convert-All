@@ -7,14 +7,14 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.entity.PartEntity;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.entity.PartEntity;
 import org.tdddd.epca.impl.epca;
 
-@Mod.EventBusSubscriber(modid = epca.MODID, value = Dist.CLIENT)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID, value = Dist.CLIENT)
 public final class PartHitResultHandler {
 
     private PartHitResultHandler() {
@@ -29,7 +29,7 @@ public final class PartHitResultHandler {
         if (mc.level == null || mc.player == null || mc.hitResult == null) {
             return;
         }
-        double reach = mc.gameMode == null ? 3.0 : mc.gameMode.getPickRange();
+        double reach = mc.player.entityInteractionRange();
         Vec3 start = mc.player.getEyePosition(1.0F);
         Vec3 end = start.add(mc.player.getViewVector(1.0F).scale(reach));
         EntityHitResult best = null;

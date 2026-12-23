@@ -13,6 +13,11 @@ import org.tdddd.epca.impl.overworld.registry.blocks.InfestedBlockInterface;
 import org.tdddd.epca.impl.overworld.registry.ModBlocks;
 
 public class InfestedGrass extends BushBlock implements InfestedBlockInterface {
+    public static final com.mojang.serialization.MapCodec<InfestedGrass> CODEC = simpleCodec(InfestedGrass::new);
+
+    @Override
+    protected com.mojang.serialization.MapCodec<InfestedGrass> codec() { return CODEC; }
+
     protected static final VoxelShape SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 13.0D, 14.0D);
 
     public InfestedGrass(Properties properties) {

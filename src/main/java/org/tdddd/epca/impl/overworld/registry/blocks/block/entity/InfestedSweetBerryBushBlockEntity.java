@@ -54,7 +54,7 @@ public class InfestedSweetBerryBushBlockEntity extends BlockEntity {
                 serverLevel.setBlock(pos, state.setValue(InfestedSweetBerryBush.AGE, 0), 3);
                 serverLevel.playSound(null, pos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 1.0F);
                 if (target instanceof LivingEntity living) {
-                    living.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 200, 0));
+                    living.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 200, 0));
                 }
                 entity.targetUUID = null;
                 return;
@@ -94,8 +94,8 @@ public class InfestedSweetBerryBushBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    public void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         // defensive: NBT from a schematic / another mod may be missing the key or store a malformed
         // int array, getUUID would throw on it
         targetUUID = org.tdddd.epca.impl.utils.NbtSafe.getUuid(tag, "Target");
@@ -103,8 +103,8 @@ public class InfestedSweetBerryBushBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         if (targetUUID != null) {
             tag.putUUID("Target", targetUUID);
         }

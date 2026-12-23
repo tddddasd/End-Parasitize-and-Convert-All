@@ -1,11 +1,10 @@
 package org.tdddd.epca.impl.client;
 
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.epca;
 
 import java.util.concurrent.ConcurrentHashMap;
@@ -17,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * together with the conversion delay: entity conversion is now instant and no longer paints the entity purple.
  * Only the YNA damage-adaptation colours (plus the {@code AdaptationColorConfig} override) remain here.
  */
-@Mod.EventBusSubscriber(modid = epca.MODID, value = Dist.CLIENT)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID, value = Dist.CLIENT)
 @OnlyIn(Dist.CLIENT)
 public class ClientColorEffect {
 
@@ -32,8 +31,8 @@ public class ClientColorEffect {
     private static final ConcurrentHashMap<Integer, EffectData> ACTIVE = new ConcurrentHashMap<>();
 
     @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase == TickEvent.Phase.END) {
+    public static void onClientTick(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
+        if (true) {
             ClientColorEffect.tick();
         }
     }

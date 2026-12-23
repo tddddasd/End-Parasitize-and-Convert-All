@@ -15,7 +15,7 @@ import org.jetbrains.annotations.Nullable;
 import org.tdddd.epca.impl.client.ClientColorEffect;
 import org.tdddd.epca.impl.utils.entity.BillboardRenderHelper;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.core.animatable.GeoAnimatable;
+import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
@@ -49,7 +49,7 @@ public class EpcaGeoRenderer<T extends Entity & GeoAnimatable> extends GeoEntity
     public void actuallyRender(PoseStack poseStack, T animatable, BakedGeoModel model, RenderType renderType,
                                MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
                                float partialTick, int packedLight, int packedOverlay,
-                               float red, float green, float blue, float alpha) {
+                               int color) {
         this.animatable = animatable;
 
         if (animatable instanceof LivingEntity living) {
@@ -57,14 +57,13 @@ public class EpcaGeoRenderer<T extends Entity & GeoAnimatable> extends GeoEntity
             if (effect != null) {
                 packedOverlay = OverlayTexture.NO_OVERLAY;
                 float[] rgb = effect.getColorRGB();
-                red = rgb[0];
-                green = rgb[1];
-                blue = rgb[2];
+                color = net.minecraft.util.FastColor.ARGB32.color(color >>> 24,
+                        (int)(rgb[0] * 255), (int)(rgb[1] * 255), (int)(rgb[2] * 255));
             }
         }
 
         super.actuallyRender(poseStack, animatable, model, renderType, bufferSource, buffer,
-                isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+                isReRender, partialTick, packedLight, packedOverlay, color);
     }
 
     @Override
@@ -126,10 +125,10 @@ public class EpcaGeoRenderer<T extends Entity & GeoAnimatable> extends GeoEntity
         poseStack.pushPose();
         this.animatable = entity;
         this.preRender(poseStack, entity, baked, bufferSource, buf, false,
-                partialTick, packedLight, getOverlayCoords(entity, 0), color[0], color[1], color[2], 1.0F);
+                partialTick, packedLight, getOverlayCoords(entity, 0), packedColor(color[0], color[1], color[2], 1.0F));
         this.actuallyRender(poseStack, entity, baked, rt, bufferSource, buf,
                 false, partialTick, packedLight, getOverlayCoords(entity, 0),
-                color[0], color[1], color[2], 1.0F);
+                packedColor(color[0], color[1], color[2], 1.0F));
         poseStack.popPose();
     }
 
@@ -148,7 +147,11 @@ public class EpcaGeoRenderer<T extends Entity & GeoAnimatable> extends GeoEntity
         this.animatable = entity;
 
         this.actuallyRender(poseStack, entity, model, renderType, bufferSource, buffer,
-                false, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+                false, partialTick, packedLight, packedOverlay, packedColor(red, green, blue, alpha));
+    }
+
+    private static int packedColor(float red, float green, float blue, float alpha) {
+        return net.minecraft.util.FastColor.ARGB32.color((int)(alpha * 255), (int)(red * 255), (int)(green * 255), (int)(blue * 255));
     }
 
     public void renderModelWithAlphaFrozenPose(PoseStack poseStack, T entity, BakedGeoModel model,
@@ -170,11 +173,11 @@ public class EpcaGeoRenderer<T extends Entity & GeoAnimatable> extends GeoEntity
     public void preRender(PoseStack poseStack, T animatable, BakedGeoModel model,
                            MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
                            float partialTick, int packedLight, int packedOverlay,
-                           float red, float green, float blue, float alpha) {
+                           int color) {
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender,
-                partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+                partialTick, packedLight, packedOverlay, color);
         if (FrozenGhostRender.isActive()) {
-            FrozenGhostRender.reapplyPose(model.getBones());
+            FrozenGhostRender.reapplyPose(model.topLevelBones());
         }
     }
 

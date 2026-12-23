@@ -13,10 +13,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.network.ModNetwork;
 import org.tdddd.epca.impl.network.packet.s2c.SpawnArayaSlashPacket;
@@ -33,7 +32,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 
-@Mod.EventBusSubscriber(modid = epca.MODID)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID)
 public final class ArayaSyncHandler {
 
     private static long serverTickCounter;
@@ -99,10 +98,7 @@ public final class ArayaSyncHandler {
     }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
+    public static void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
         serverTickCounter++;
         if (serverTickCounter % ArayaConstants.AURA_SYNC_INTERVAL_TICKS != 0L) {
             return;

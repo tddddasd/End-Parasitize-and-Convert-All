@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "eej:item/wand_item"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "eej:animated_wand": 1
+      },
+      "model": "eej:item/wand_animated"
+    }
+  ]
+}

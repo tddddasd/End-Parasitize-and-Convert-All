@@ -8,16 +8,16 @@ import software.bernie.geckolib.model.GeoModel;
 public class ReshapeLongarmsModel extends GeoModel<ReshapeLongarms> {
     @Override
     public ResourceLocation getModelResource(ReshapeLongarms entity) {
-        return new ResourceLocation(epca.MODID, "geo/entity/reshape_longarms.geo.json");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "geo/entity/reshape_longarms.geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(ReshapeLongarms entity) {
-        return new ResourceLocation(epca.MODID, "textures/entity/reshape_longarms.png");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "textures/entity/reshape_longarms.png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(ReshapeLongarms entity) {
-        return new ResourceLocation(epca.MODID, "animations/reshape_longarms.animation.json");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "animations/reshape_longarms.animation.json");
     }
 }

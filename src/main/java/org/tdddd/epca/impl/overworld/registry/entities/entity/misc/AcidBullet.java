@@ -21,8 +21,8 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.block.state.BlockState;
 import org.tdddd.epca.impl.fluid.ModFluids;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class AcidBullet extends ThrowableProjectile implements GeoEntity, IMotionAligned {
@@ -51,14 +51,13 @@ public class AcidBullet extends ThrowableProjectile implements GeoEntity, IMotio
                     livingTarget.hurt(livingTarget.damageSources().magic(), 4.0F);
 
                     for (EquipmentSlot slot : EquipmentSlot.values()) {
-                        if (slot.getType() == EquipmentSlot.Type.ARMOR) {
+                        if (slot.isArmor()) {
                             ItemStack armor = livingTarget.getItemBySlot(slot);
                             if (!armor.isEmpty() && armor.isDamageableItem()) {
 
                                 int damageAmount = 16;
 
-                                armor.hurtAndBreak(damageAmount, livingTarget,
-                                        (entity) -> entity.broadcastBreakEvent(slot));
+                                armor.hurtAndBreak(damageAmount, livingTarget, slot);
                             }
                         }
                     }
@@ -122,7 +121,7 @@ public class AcidBullet extends ThrowableProjectile implements GeoEntity, IMotio
     }
 
     @Override
-    protected void defineSynchedData() {
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
     }
 
     @Override

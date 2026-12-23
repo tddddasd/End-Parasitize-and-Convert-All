@@ -1,13 +1,13 @@
 package org.tdddd.epca.impl.events;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.registry.ModBlocks;
 import org.tdddd.epca.impl.overworld.registry.ModItems;
@@ -16,9 +16,9 @@ import org.tdddd.epca.impl.overworld.registry.blocks.block.InfestedLog;
 import java.util.HashMap;
 import java.util.Map;
 
-@Mod.EventBusSubscriber(modid = epca.MODID, value = Dist.CLIENT)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID, value = Dist.CLIENT)
 public class ItemTooltipHandler {
-    private static final Map<RegistryObject<? extends Item>, String> TOOLTIP_MAP = new HashMap<>();
+    private static final Map<DeferredHolder<Item, ? extends Item>, String> TOOLTIP_MAP = new HashMap<>();
 
     static {
 
@@ -69,7 +69,9 @@ public class ItemTooltipHandler {
         registerTooltip(ModItems.WALKING_FOX_HEAD_SPAWN_EGG , "item.epca.category_infested");
         registerTooltip(ModItems.INFESTED_BAT_SPAWN_EGG , "item.epca.category_infested");
         registerTooltip(ModItems.INFESTED_SPIDER_SPAWN_EGG , "item.epca.category_infested");
+        registerTooltip(ModItems.INFESTED_CAVE_SPIDER_SPAWN_EGG , "item.epca.category_infested");
         registerTooltip(ModItems.WALKING_SPIDER_HEAD_SPAWN_EGG , "item.epca.category_infested");
+        registerTooltip(ModItems.WALKING_CAVE_SPIDER_HEAD_SPAWN_EGG , "item.epca.category_infested");
 
         registerTooltip(ModItems.RESHAPE_LONGARMS_SPAWN_EGG, "item.epca.category_reshape");
         registerTooltip(ModItems.RESHAPE_YELLOWEYE_SPAWN_EGG, "item.epca.category_reshape");
@@ -203,7 +205,7 @@ public class ItemTooltipHandler {
         registerTooltip(ModItems.HIVE_NODE, "item.epca.category_link");
     }
 
-    private static void registerTooltip(RegistryObject<? extends Item> ro, String translationKey) {
+    private static void registerTooltip(DeferredHolder<Item, ? extends Item> ro, String translationKey) {
         if (ro != null) {
             TOOLTIP_MAP.put(ro, translationKey);
         }
@@ -212,8 +214,8 @@ public class ItemTooltipHandler {
     @SubscribeEvent
     public static void onItemTooltip(ItemTooltipEvent event) {
         Item item = event.getItemStack().getItem();
-        for (Map.Entry<RegistryObject<? extends Item>, String> entry : TOOLTIP_MAP.entrySet()) {
-            if (entry.getKey().isPresent() && entry.getKey().get() == item) {
+        for (Map.Entry<DeferredHolder<Item, ? extends Item>, String> entry : TOOLTIP_MAP.entrySet()) {
+            if (entry.getKey().isBound() && entry.getKey().value() == item) {
                 event.getToolTip().add(Component.translatable(entry.getValue()).withStyle(ChatFormatting.GRAY));
                 break;
             }

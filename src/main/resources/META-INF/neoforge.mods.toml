@@ -1,0 +1,84 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "epca"
+enumExtensions = "META-INF/enumextensions.json"
+version = "${version}"
+displayName = "End-Parasitize and Convert All"
+authors = "tddddasd"
+logoFile = "epca_icon.png"
+
+[[mixins]]
+config = "epca.mixins.json"
+
+[[dependencies.epca]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.228,21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.epca]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.epca]]
+modId = "geckolib"
+type = "required"
+versionRange = "[4.8.4,5)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.epca]]
+modId = "playeranimator"
+type = "required"
+versionRange = "[2.0.4,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.epca]]
+modId = "yawning_neko_api"
+type = "required"
+versionRange = "[1.0.7,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.epca]]
+modId = "epca_dismemberment"
+type = "required"
+versionRange = "[1.0.13,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.epca]]
+modId = "epca_physics_lib"
+type = "required"
+versionRange = "[1.0.0,2)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.epca]]
+modId = "eej"
+type = "optional"
+versionRange = "[1.0.0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.epca]]
+modId = "sable"
+type = "optional"
+versionRange = "[2.0.6,2.1)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.epca]]
+modId = "jade"
+type = "optional"
+versionRange = "[15,)"
+ordering = "AFTER"
+side = "BOTH"

@@ -23,16 +23,10 @@ public class HiveNodeBlockEntity extends BlockEntity
 
     private static final int CURBUG_INTERVAL_TICKS = 60 * 20;
 
-    /**
-     * 虫巢节点召唤上限：以节点为中心、半径 {@value #CURBUG_CROWD_RADIUS} 格（AABB {@code inflate}）内，
-     * {@code epca:curbug} / {@code epca:ripper} / {@code epca:fins} 三类寄生体的存活总数超过该值时，
-     * 节点不再生成新的诅虫（其它生成逻辑——生物质吸收、结构扫描、侵染——完全不受影响）。
-     */
     private static final double CURBUG_CROWD_RADIUS = 48.0D;
 
     private static final int CURBUG_CROWD_LIMIT = 16;
 
-    /** 统计节流：同一节点最多每 100 tick 全量扫描一次，结果缓存到下次重算。 */
     private static final int CURBUG_CROWD_CHECK_TICKS = 100;
 
     private static final int GROWTH_CHECK_TICKS = 20;
@@ -74,7 +68,6 @@ public class HiveNodeBlockEntity extends BlockEntity
 
     private int spawnTimer = 0;
 
-    /** 上一回统计到的「节点附近寄生体总数」与统计时的 gameTime（节流用）。 */
     private int curbugCrowdCount = 0;
     private long curbugCrowdCheckedTick = Long.MIN_VALUE;
 
@@ -154,8 +147,8 @@ public class HiveNodeBlockEntity extends BlockEntity
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    public void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         this.biomassCount = Mth.clamp(tag.getInt(BIOMASS_COUNT_KEY), 0, MAX_BIOMASS_COUNT);
         this.infestTimer = tag.getInt("infestTimer");
         this.infestTarget = tag.getInt("infestTarget");
@@ -170,8 +163,8 @@ public class HiveNodeBlockEntity extends BlockEntity
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         tag.putInt(BIOMASS_COUNT_KEY, this.biomassCount);
         tag.putInt("infestTimer", this.infestTimer);
         tag.putInt("infestTarget", this.infestTarget);
@@ -250,8 +243,6 @@ public class HiveNodeBlockEntity extends BlockEntity
     }
 
     private boolean spawnCurbug(net.minecraft.server.level.ServerLevel level) {
-
-        // 半径 48 格内寄生体（诅虫 / 裂兽 / 鳍虫）超过 16 只时停止召唤：整个节点区域已经饱和。
         if (isCurbugCrowdFull(level)) {
             return false;
         }
@@ -273,17 +264,10 @@ public class HiveNodeBlockEntity extends BlockEntity
                 GROWTH_MIN_TICKS + level.random.nextInt(GROWTH_MAX_TICKS - GROWTH_MIN_TICKS + 1));
         level.addFreshEntity(mob);
         spawnBiomassParticles(level);
-        // 初探种（onesent）转化粒子：虫巢节点诞出诅虫
         spawnOnesentConversionParticles(level, x, y + 0.5D, z);
         return true;
     }
 
-    /**
-     * 节点周边寄生体数量是否已经达到上限（&gt; {@link #CURBUG_CROWD_LIMIT}）。
-     *
-     * <p>统计结果按 {@link #CURBUG_CROWD_CHECK_TICKS} 节流缓存：一次 {@code getEntitiesOfClass} 只会在
-     * 缓存过期时执行，避免每个节点每次生成都做一次半径 48 格的全量实体扫描。</p>
-     */
     private boolean isCurbugCrowdFull(net.minecraft.server.level.ServerLevel level) {
         long now = level.getGameTime();
         boolean stale = this.curbugCrowdCheckedTick == Long.MIN_VALUE
@@ -293,7 +277,6 @@ public class HiveNodeBlockEntity extends BlockEntity
             this.curbugCrowdCount = countCurbugCrowd(level);
             this.curbugCrowdCheckedTick = now;
             if (this.curbugCrowdCount > CURBUG_CROWD_LIMIT) {
-                // 只在重新统计时打一条 DEBUG，避免每个 tick 刷屏
                 org.tdddd.epca.impl.epca.LOGGER.debug(
                         "[epca] hive node {} has {} parasites within {} blocks (> {}); pausing curbug spawning",
                         this.worldPosition, (int) CURBUG_CROWD_RADIUS,
@@ -303,7 +286,6 @@ public class HiveNodeBlockEntity extends BlockEntity
         return this.curbugCrowdCount > CURBUG_CROWD_LIMIT;
     }
 
-    /** 半径 {@link #CURBUG_CROWD_RADIUS} 格（AABB inflate）内的寄生体总数。 */
     private int countCurbugCrowd(net.minecraft.server.level.ServerLevel level) {
         net.minecraft.world.phys.AABB area =
                 new net.minecraft.world.phys.AABB(this.worldPosition).inflate(CURBUG_CROWD_RADIUS);
@@ -311,7 +293,6 @@ public class HiveNodeBlockEntity extends BlockEntity
                 HiveNodeBlockEntity::isCurbugCrowdMember).size();
     }
 
-    /** 计入召唤上限的寄生体：诅虫、裂兽、鳍虫（含各自的变体，按运行时类型判断）。 */
     private static boolean isCurbugCrowdMember(net.minecraft.world.entity.LivingEntity entity) {
         return entity instanceof org.tdddd.epca.impl.overworld.registry.entities.entity.onesent.Curbug
                 || entity instanceof org.tdddd.epca.impl.overworld.registry.entities.entity.onesent.Ripper
@@ -379,6 +360,11 @@ public class HiveNodeBlockEntity extends BlockEntity
         if (now != this.inStructure) {
             this.inStructure = now;
             this.setChanged();
+
+            if (now) {
+                org.tdddd.epca.impl.events.HiveStructureAnnouncer
+                        .announceFirstStructure(level, this.worldPosition);
+            }
 
             var manager = org.tdddd.epca.impl.overworld.data.EvolutionManager.forDimension(level);
             if (manager != null) {
@@ -457,7 +443,7 @@ public class HiveNodeBlockEntity extends BlockEntity
                 continue;
             }
             living.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                    org.tdddd.epca.impl.overworld.registry.ModEffects.LINK.get(),
+                    org.tdddd.epca.impl.overworld.registry.ModEffects.LINK,
                     LINK_DURATION_TICKS, 0, true, false));
         }
     }

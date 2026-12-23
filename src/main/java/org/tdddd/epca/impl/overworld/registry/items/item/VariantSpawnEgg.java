@@ -11,13 +11,13 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.ForgeSpawnEggItem;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.infested.InfestedSpider;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.infested.WalkingSpiderHead;
 
 import java.util.function.Supplier;
 
-public class VariantSpawnEgg extends ForgeSpawnEggItem {
+public class VariantSpawnEgg extends DeferredSpawnEggItem {
 
     private final int variant;
 
@@ -60,7 +60,7 @@ public class VariantSpawnEgg extends ForgeSpawnEggItem {
         if (created instanceof Mob mob) {
 
             mob.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(pos),
-                    MobSpawnType.SPAWN_EGG, null, null);
+                    MobSpawnType.SPAWN_EGG, null);
         }
         serverLevel.addFreshEntity(created);
 

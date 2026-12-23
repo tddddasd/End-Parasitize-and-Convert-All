@@ -3,7 +3,7 @@ package org.tdddd.epca.impl.overworld.registry.entities.ai.pathing;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.PathFinder;
 
 public class InfestedSilverfishNavigation extends GroundPathNavigation {
@@ -20,7 +20,7 @@ public class InfestedSilverfishNavigation extends GroundPathNavigation {
     }
 
     @Override
-    protected boolean hasValidPathType(BlockPathTypes pathType) {
-        return pathType == BlockPathTypes.OPEN || super.hasValidPathType(pathType);
+    protected boolean hasValidPathType(PathType pathType) {
+        return pathType == PathType.OPEN || super.hasValidPathType(pathType);
     }
 }

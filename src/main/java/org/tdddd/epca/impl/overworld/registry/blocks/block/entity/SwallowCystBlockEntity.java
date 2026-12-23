@@ -21,11 +21,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.tdddd.epca.impl.client.entity.EpcaGeoAnimations;
@@ -35,12 +32,12 @@ import org.tdddd.epca.impl.overworld.data.EvolutionManager;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
 import org.tdddd.epca.impl.overworld.registry.gui.menus.SwallowCystMenu;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class SwallowCystBlockEntity extends BlockEntity implements MenuProvider, GeoBlockEntity {
@@ -54,7 +51,7 @@ public class SwallowCystBlockEntity extends BlockEntity implements MenuProvider,
             }
         }
     };
-    private LazyOptional<IItemHandler> handler = LazyOptional.of(() -> inventory);
+
 
     private int emptyTicks = 0;
     private int absorbCooldown = 0;
@@ -150,7 +147,7 @@ public class SwallowCystBlockEntity extends BlockEntity implements MenuProvider,
                 inventory.setStackInSlot(i, stack.split(limit));
                 setChanged();
                 return stack;
-            } else if (ItemStack.isSameItemSameTags(slotStack, stack)) {
+            } else if (ItemStack.isSameItemSameComponents(slotStack, stack)) {
                 int space = inventory.getSlotLimit(i) - slotStack.getCount();
                 if (space > 0) {
                     int move = Math.min(stack.getCount(), space);
@@ -177,7 +174,7 @@ public class SwallowCystBlockEntity extends BlockEntity implements MenuProvider,
             if (entity instanceof LivingEntity living && !ParasiteEvents.isParasiteByTagOrInterface(living)) {
                 if (level.random.nextFloat() < 0.05f) {
                     living.hurt(living.damageSources().generic(), 1.0f);
-                    living.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 300, 0));
+                    living.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 300, 0));
                     level.playSound(null, pos, SoundEvents.PLAYER_HURT, SoundSource.HOSTILE, 0.5f, 1.0f);
                 }
             }
@@ -210,7 +207,7 @@ public class SwallowCystBlockEntity extends BlockEntity implements MenuProvider,
 
         if (level.random.nextFloat() < 0.1f) {
             player.hurt(player.damageSources().generic(), 1.0f);
-            player.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 300, 0));
+            player.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 300, 0));
             level.playSound(null, worldPosition, SoundEvents.PLAYER_HURT, SoundSource.PLAYERS, 0.5f, 1.0f);
         }
     }
@@ -226,24 +223,12 @@ public class SwallowCystBlockEntity extends BlockEntity implements MenuProvider,
         return new SwallowCystMenu(id, inv, this);
     }
 
-    @Override
-    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        if (cap == ForgeCapabilities.ITEM_HANDLER) {
-            return handler.cast();
-        }
-        return super.getCapability(cap, side);
-    }
+
 
     @Override
-    public void invalidateCaps() {
-        super.invalidateCaps();
-        handler.invalidate();
-    }
-
-    @Override
-    public void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
-        tag.put("Inventory", inventory.serializeNBT());
+    public void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.put("Inventory", inventory.serializeNBT(registries));
         tag.putInt("EmptyTicks", emptyTicks);
         tag.putInt("AbsorbCooldown", absorbCooldown);
         tag.putInt("DamageCooldown", damageCooldown);
@@ -251,11 +236,11 @@ public class SwallowCystBlockEntity extends BlockEntity implements MenuProvider,
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    public void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         // defensive: the tag may come from a schematic / another mod and can be missing fields,
         // carry a wrong type or a bogus inventory size
-        org.tdddd.epca.impl.utils.NbtSafe.loadItemHandler(tag.getCompound("Inventory"), inventory);
+        org.tdddd.epca.impl.utils.NbtSafe.loadItemHandler(tag.getCompound("Inventory"), inventory, registries);
         emptyTicks = org.tdddd.epca.impl.utils.NbtSafe.getInt(tag, "EmptyTicks", 0);
         absorbCooldown = org.tdddd.epca.impl.utils.NbtSafe.getInt(tag, "AbsorbCooldown", 0);
         damageCooldown = org.tdddd.epca.impl.utils.NbtSafe.getInt(tag, "DamageCooldown", 0);

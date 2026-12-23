@@ -32,11 +32,11 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.GoToBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PlaceBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -76,6 +76,9 @@ public class InfestedBat extends InfestedMob implements GeoEntity, Enemy {
     private int fakeDeathTimer = 14;
     private Vec3 flyDirection;
     private int flyTimer;
+    private boolean wasInFlight;
+    private boolean deathSoundPlayed;
+    private int idleSoundTicks = 260 + random.nextInt(101);
 
     public InfestedBat(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -110,13 +113,13 @@ public class InfestedBat extends InfestedMob implements GeoEntity, Enemy {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_IS_FAKING_DEATH, false);
-        this.entityData.define(DATA_IS_INVULNERABLE, false);
-        this.entityData.define(DATA_CURRENT_STATE, BatState.IDLE.ordinal());
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
+        super.defineSynchedData(dataBuilder);
+        dataBuilder.define(DATA_IS_FAKING_DEATH, false);
+        dataBuilder.define(DATA_IS_INVULNERABLE, false);
+        dataBuilder.define(DATA_CURRENT_STATE, BatState.IDLE.ordinal());
 
-        this.entityData.define(DATA_IS_RESTING, false);
+        dataBuilder.define(DATA_IS_RESTING, false);
 
     }
 
@@ -226,6 +229,11 @@ public class InfestedBat extends InfestedMob implements GeoEntity, Enemy {
 
     @Override
     public void die(DamageSource source) {
+        // Both normal and delayed bursting deaths enter here. Do not replay on discard.
+        if (!this.level().isClientSide && !deathSoundPlayed) {
+            deathSoundPlayed = true;
+            playSound(ModSoundEvents.INFESTED_BAT_DEATH.get(), getSoundVolume(), getVoicePitch());
+        }
         if (isFakingDeath()) {
             super.die(source);
             return;
@@ -248,6 +256,25 @@ public class InfestedBat extends InfestedMob implements GeoEntity, Enemy {
     @Override
     public void tick() {
         super.tick();
+        tickBatBehavior();
+        if (this.level().isClientSide || !isAlive() || isFakingDeath() || deathSoundPlayed) return;
+        boolean flying = isInBatFlight();
+        if (flying && !wasInFlight) {
+            playSound(ModSoundEvents.INFESTED_BAT_TAKEOFF.get(), getSoundVolume(), 1.0F);
+        }
+        wasInFlight = flying;
+        if (--idleSoundTicks <= 0) {
+            idleSoundTicks = 260 + random.nextInt(101);
+            playSound(ModSoundEvents.INFESTED_BAT_IDLE.get(), getSoundVolume(), getVoicePitch());
+        }
+    }
+
+    public boolean isInBatFlight() {
+        return isAlive() && !isRemoved() && !isFakingDeath() && !isResting()
+                && getCurrentState() != BatState.SUCKING;
+    }
+
+    private void tickBatBehavior() {
 
         if (isFakingDeath()) {
             fakeDeathTimer--;
@@ -270,7 +297,7 @@ public class InfestedBat extends InfestedMob implements GeoEntity, Enemy {
                         cloud.setRadiusPerTick(0);
                         cloud.setWaitTime(0);
                         cloud.addEffect(new MobEffectInstance(
-                                ModEffects.PARA_CURSE.get(),
+                                ModEffects.PARA_CURSE,
                                 1200, 0, false, true
                         ));
                         serverLevel.addFreshEntity(cloud);
@@ -588,10 +615,10 @@ this.discard();
                     return;
                 }
                 target.hurt(target.damageSources().cactus(), 2.0f);
-                MobEffectInstance current = target.getEffect(ModEffects.PARA_CURSE.get());
+                MobEffectInstance current = target.getEffect(ModEffects.PARA_CURSE);
                 int amp = (current == null) ? 0 : Math.min(current.getAmplifier() + 1, 2);
-                target.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 600, amp, false, true));
-                target.addEffect(new MobEffectInstance(ModEffects.FEAR.get(), 200, 0, false, true));
+                target.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 600, amp, false, true));
+                target.addEffect(new MobEffectInstance(ModEffects.FEAR, 200, 0, false, true));
             }
 
             suckTimer++;
@@ -607,7 +634,7 @@ this.discard();
 
             if (shouldLeave) {
                 if (random.nextFloat() < 0.3f) {
-                    target.addEffect(new MobEffectInstance(ModEffects.BLEEDING.get(), 200, 0, false, true));
+                    target.addEffect(new MobEffectInstance(ModEffects.BLEEDING, 200, 0, false, true));
                 }
                 setCurrentState(BatState.LEAVING);
                 leaveTimer = 0;
@@ -646,12 +673,12 @@ this.discard();
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.BAT_HURT;
+        return ModSoundEvents.INFESTED_BAT_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.BAT_DEATH;
+        return null; // die() plays the sound once, including fatal hits during hurt cooldown.
     }
 
     private void convertBatToInfested(LivingEntity bat) {

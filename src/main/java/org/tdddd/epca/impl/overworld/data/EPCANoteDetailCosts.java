@@ -8,8 +8,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.tdddd.epca.impl.epca;
 
 import java.io.InputStreamReader;
@@ -50,7 +49,7 @@ public final class EPCANoteDetailCosts {
     public static final String FILE_PATH = "epca_note/detail_costs.json";
 
     /** 表里完全没有条目时的兜底消耗 */
-    private static final ResourceLocation FALLBACK_ITEM = new ResourceLocation(epca.MODID, "parasite_viscera");
+    private static final ResourceLocation FALLBACK_ITEM = ResourceLocation.fromNamespaceAndPath(epca.MODID, "parasite_viscera");
     private static final int FALLBACK_COUNT = 3;
 
     /** 实体 id -> 材料列表（不可变） */
@@ -65,7 +64,7 @@ public final class EPCANoteDetailCosts {
 
         /** 物品的显示名（未注册时退回 id 原文），用于「消耗 N × 名称」与 tooltip */
         public String displayName() {
-            Item item = ForgeRegistries.ITEMS.getValue(itemId);
+            Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(itemId);
             if (item == null) {
                 return itemId.toString();
             }
@@ -77,11 +76,11 @@ public final class EPCANoteDetailCosts {
         }
 
         public ItemStack stack(int stackSize) {
-            Item item = ForgeRegistries.ITEMS.getValue(itemId);
+            Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(itemId);
             if (item == null) {
                 return ItemStack.EMPTY;
             }
-            return new ItemStack(item, Math.max(1, Math.min(stackSize, item.getMaxStackSize())));
+            return new ItemStack(item, Math.max(1, Math.min(stackSize, new ItemStack(item).getMaxStackSize())));
         }
     }
 
@@ -114,7 +113,7 @@ public final class EPCANoteDetailCosts {
             return false;
         }
         try {
-            return ForgeRegistries.ENTITY_TYPES.containsKey(entityId);
+            return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.containsKey(entityId);
         } catch (Throwable ignored) {
             return false;
         }
@@ -185,7 +184,7 @@ public final class EPCANoteDetailCosts {
                 return null;
             }
             Optional<Resource> resource = server.getResourceManager()
-                    .getResource(new ResourceLocation(epca.MODID, FILE_PATH));
+                    .getResource(ResourceLocation.fromNamespaceAndPath(epca.MODID, FILE_PATH));
             if (resource.isEmpty()) {
                 return null;
             }

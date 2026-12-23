@@ -26,12 +26,9 @@ import java.util.Map;
 public class EPCAJadePlugin implements IWailaPlugin {
 
     public static final ResourceLocation DAMAGE_ADAPTATION_INFO =
-            new ResourceLocation(epca.MODID, "damage_adaptation_info");
+            ResourceLocation.fromNamespaceAndPath(epca.MODID, "damage_adaptation_info");
     public static final ResourceLocation BIOMASS_COUNT_INFO =
-            new ResourceLocation(epca.MODID, "kill_count_info");
-    public static final ResourceLocation UNKNOWN_HEALTH_INFO =
-            new ResourceLocation(epca.MODID, "unknown_health");
-
+            ResourceLocation.fromNamespaceAndPath(epca.MODID, "kill_count_info");
     private static final ItemStack ICON_STACK = new ItemStack(ModItems.BIOMASS_COUNT_ICON.get());
 
     @Override
@@ -55,20 +52,6 @@ public class EPCAJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(BiomassCountBlockProvider.INSTANCE, BeckonCore.class);
         registration.registerBlockComponent(HiveNodeBiomassCountProvider.INSTANCE,
                 org.tdddd.epca.impl.overworld.registry.blocks.block.HiveNode.class);
-
-
-        try {
-            registration.addConfig(BIOMASS_COUNT_INFO, true);
-        } catch (IllegalArgumentException ignored) {
-        }
-        try {
-            registration.addConfig(DAMAGE_ADAPTATION_INFO, true);
-        } catch (IllegalArgumentException ignored) {
-        }
-        try {
-            registration.addConfig(UNKNOWN_HEALTH_INFO, true);
-        } catch (IllegalArgumentException ignored) {
-        }
     }
 
     public static class HiveNodeBiomassCountProvider
@@ -82,7 +65,7 @@ public class EPCAJadePlugin implements IWailaPlugin {
             int count = serverData.getInt("EPCA_BiomassCount");
             int max = serverData.getInt("EPCA_BiomassCountMax");
             if (count <= 0) return;
-            IElementHelper helper = tooltip.getElementHelper();
+            IElementHelper helper = IElementHelper.get();
             tooltip.add(helper.smallItem(ICON_STACK));
             tooltip.append(Component.literal(" " + count + "/" + max));
         }
@@ -112,7 +95,7 @@ public class EPCAJadePlugin implements IWailaPlugin {
             int count = serverData.getInt("EPCA_BiomassCount");
             if (count <= 0) return;
 
-            IElementHelper helper = tooltip.getElementHelper();
+            IElementHelper helper = IElementHelper.get();
 
             tooltip.add(helper.smallItem(ICON_STACK));
             tooltip.append(Component.literal(" " + count));
@@ -146,7 +129,7 @@ public class EPCAJadePlugin implements IWailaPlugin {
             int max = serverData.getInt("EPCA_BiomassCountMax");
             if (count <= 0) return;
 
-            IElementHelper helper = tooltip.getElementHelper();
+            IElementHelper helper = IElementHelper.get();
             tooltip.add(helper.smallItem(ICON_STACK));
             tooltip.append(Component.literal(" " + count + "/" + max));
         }
@@ -184,7 +167,7 @@ public class EPCAJadePlugin implements IWailaPlugin {
             if (!serverData.contains("EPCA_DamageAdaptation")) return;
 
             CompoundTag data = serverData.getCompound("EPCA_DamageAdaptation");
-            IElementHelper helper = tooltip.getElementHelper();
+            IElementHelper helper = IElementHelper.get();
 
             if (data.contains("MaxDamageType")) {
                 String damageType = data.getString("MaxDamageType");
@@ -252,7 +235,7 @@ public class EPCAJadePlugin implements IWailaPlugin {
 
             int currentAdaptLevel = 0;
             int maxAdaptLevel = config.getMaxAdaptations();
-            IAdaptationData adaptationData = livingEntity.getCapability(IAdaptationData.CAPABILITY).orElse(null);
+            IAdaptationData adaptationData = livingEntity.getData(IAdaptationData.CAPABILITY);
             if (adaptationData != null) {
                 currentAdaptLevel = adaptationData.getAllAdaptations().values().stream()
                         .mapToInt(Integer::intValue)

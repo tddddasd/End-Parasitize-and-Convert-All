@@ -44,9 +44,9 @@ public class ContaminatedWater extends Entity {
     }
 
     @Override
-    protected void defineSynchedData() {
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
 
-        this.entityData.define(DUMMY, false);
+        dataBuilder.define(DUMMY, false);
     }
 
     @Override
@@ -92,7 +92,7 @@ public class ContaminatedWater extends Entity {
 
     private void addParaCurseEffect(LivingEntity entity) {
         entity.addEffect(new MobEffectInstance(
-                ModEffects.PARA_CURSE.get(),
+                ModEffects.PARA_CURSE,
                 400,
                 0,
                 false,

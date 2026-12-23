@@ -48,11 +48,11 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.PlaceBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
 import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.time.LocalDate;
@@ -64,22 +64,7 @@ public class Ripper extends PathfinderMob implements GeoEntity, Enemy {
 
     @Override
     public boolean onClimbable() {
-        if (this.climbCooldown > 0 || this.isBlockedAbove()) {
-            return false;
-        }
-        LivingEntity target = this.getTarget();
-        if (target == null) {
-            return false;
-        }
-        double dy = target.getY() - this.getY();
-        if (this.onGround()) {
-            if (dy <= 0.5D) {
-                return false;
-            }
-        } else if (dy < -1.0D) {
-            return false;
-        }
-        return this.isNearWall();
+        return canWallAssist() && wallContact() != null;
     }
 
     public boolean isClimbing() {
@@ -87,9 +72,10 @@ public class Ripper extends PathfinderMob implements GeoEntity, Enemy {
     }
 
     public boolean canWallAssist() {
-        return this.climbCooldown <= 0
-                && this.getTarget() != null
-                && this.getTarget().getY() - this.getY() > 0.5D
+        LivingEntity target = this.getTarget();
+        return this.climbCooldown <= 0 && !isInWater() && !isInLava()
+                && target != null && target.isAlive()
+                && target.getY() - getY() > 0.5D
                 && !this.isBlockedAbove();
     }
 
@@ -100,27 +86,14 @@ public class Ripper extends PathfinderMob implements GeoEntity, Enemy {
                 this.moveRelative(0.01F, travelVector);
                 this.move(MoverType.SELF, this.getDeltaMovement());
                 this.setDeltaMovement(this.getDeltaMovement().scale(0.8D));
-            } else if (this.onClimbable() && !this.onGround()) {
-                Vec3 motion = this.getDeltaMovement();
-                double pushX = motion.x;
-                double pushZ = motion.z;
-                if (this.nearWallDir != null) {
-                    pushX += this.nearWallDir.getStepX() * CLIMB_WALL_PUSH;
-                    pushZ += this.nearWallDir.getStepZ() * CLIMB_WALL_PUSH;
+            } else if (!onGround() && canWallAssist()) {
+                // Never reuse a previous wall or its height after leaving the edge.
+                Direction wall = wallContact();
+                if (wall != null) {
+                    Vec3 velocity = getDeltaMovement();
+                    setDeltaMovement(velocity.x + wall.getStepX() * CLIMB_WALL_PUSH,
+                            CLIMB_UP_SPEED, velocity.z + wall.getStepZ() * CLIMB_WALL_PUSH);
                 }
-                this.setDeltaMovement(pushX, CLIMB_UP_SPEED, pushZ);
-            } else if (!this.onGround()
-                    && this.nearWallDir != null
-                    && !this.isBlockedAbove()
-                    && this.getY() >= this.nearWallTopY - 0.45D
-                    && this.getY() <= this.nearWallTopY + 0.75D
-                    && this.getTarget() != null
-                    && this.getTarget().getY() - this.getY() > -0.5D) {
-                Vec3 motion = this.getDeltaMovement();
-                this.setDeltaMovement(
-                        motion.x + this.nearWallDir.getStepX() * CLIMB_WALL_PUSH,
-                        Math.max(motion.y, CLIMB_UP_SPEED),
-                        motion.z + this.nearWallDir.getStepZ() * CLIMB_WALL_PUSH);
             }
         }
         super.travel(travelVector);
@@ -131,10 +104,6 @@ public class Ripper extends PathfinderMob implements GeoEntity, Enemy {
         return new GroundPathNavigation(this, level);
     }
 
-    @Override
-    public MobType getMobType() {
-        return MobType.UNDEFINED;
-    }
 
     public enum Variant {
         DEFAULT,
@@ -161,8 +130,6 @@ public class Ripper extends PathfinderMob implements GeoEntity, Enemy {
     private static final double CLIMB_WALL_PUSH = 0.18D;
     private int climbCooldown = 0;
     private int climbJumpCooldown = 0;
-    private Direction nearWallDir = null;
-    private double nearWallTopY = Double.NEGATIVE_INFINITY;
 
     private static final int EVADE_NON_LEADER_MAX_RIPPER_COUNT = 3;
 
@@ -187,10 +154,10 @@ public class Ripper extends PathfinderMob implements GeoEntity, Enemy {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_VARIANT, Variant.DEFAULT.ordinal());
-        this.entityData.define(DATA_IS_LEAPING, false);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
+        super.defineSynchedData(dataBuilder);
+        dataBuilder.define(DATA_VARIANT, Variant.DEFAULT.ordinal());
+        dataBuilder.define(DATA_IS_LEAPING, false);
     }
 
     public Variant getVariant() {
@@ -387,24 +354,16 @@ public class Ripper extends PathfinderMob implements GeoEntity, Enemy {
 
         if (!this.level().isClientSide
                 && this.climbJumpCooldown <= 0
-                && this.climbCooldown <= 0
-                && !this.isBlockedAbove()
-                && this.onGround()
-                && this.isNearWall()
-                && this.getTarget() != null
-                && this.getTarget().getY() - this.getY() > 0.5D) {
+                && this.onGround() && this.onClimbable()) {
             Vec3 dm = this.getDeltaMovement();
             this.setDeltaMovement(dm.x, 0.42D, dm.z);
             this.hasImpulse = true;
             this.climbJumpCooldown = CLIMB_JUMP_COOLDOWN_TICKS;
         }
 
-        if (!this.level().isClientSide
-                && this.climbCooldown <= 0
-                && this.isNearWall()
-                && this.getTarget() != null
-                && !this.onGround()
-                && this.isBlockedAbove()) {
+        if (!this.level().isClientSide && this.climbCooldown <= 0
+                && !this.onGround() && this.getTarget() != null
+                && this.isBlockedAbove() && wallContact() != null) {
             boolean purposefulClimb = this.getTarget().getY() - this.getY() > 0.5D;
             if (!purposefulClimb) {
                 this.climbCooldown = CLIMB_COOLDOWN_TICKS;
@@ -492,7 +451,7 @@ public class Ripper extends PathfinderMob implements GeoEntity, Enemy {
     }
 
     @Override
-    protected void jumpFromGround() {
+    public void jumpFromGround() {
         super.jumpFromGround();
     }
 
@@ -583,13 +542,13 @@ public class Ripper extends PathfinderMob implements GeoEntity, Enemy {
     }
 
     private void applyBleedingEffect(LivingEntity target) {
-        MobEffectInstance existingEffect = target.getEffect(ModEffects.BLEEDING.get());
+        MobEffectInstance existingEffect = target.getEffect(ModEffects.BLEEDING);
         int newAmplifier = 0;
         if (existingEffect != null) {
             newAmplifier = Math.min(existingEffect.getAmplifier() + 1, 4);
         }
         target.addEffect(new MobEffectInstance(
-                ModEffects.BLEEDING.get(),
+                ModEffects.BLEEDING,
                 100,
                 newAmplifier,
                 false, false, true
@@ -597,13 +556,13 @@ public class Ripper extends PathfinderMob implements GeoEntity, Enemy {
     }
 
     private void applyViralEffect(LivingEntity target) {
-        MobEffectInstance existingEffect = target.getEffect(ModEffects.VIRAL.get());
+        MobEffectInstance existingEffect = target.getEffect(ModEffects.VIRAL);
         int newAmplifier = 0;
         if (existingEffect != null) {
             newAmplifier = Math.min(existingEffect.getAmplifier() + 1, 255);
         }
         target.addEffect(new MobEffectInstance(
-                ModEffects.VIRAL.get(),
+                ModEffects.VIRAL,
                 100,
                 newAmplifier,
                 false, false, true
@@ -619,9 +578,10 @@ public class Ripper extends PathfinderMob implements GeoEntity, Enemy {
                     isPassiveOrNeutral(living) &&
                     !isAggressiveUtilityMob(living) &&
                     para_curseCloudCooldown <= 0) {
-                MobEffectInstance para_curseEffect = living.getEffect(ModEffects.PARA_CURSE.get());
+                MobEffectInstance para_curseEffect = living.getEffect(ModEffects.PARA_CURSE);
                 if (para_curseEffect == null || para_curseEffect.getAmplifier() < 2) {
                     spawnParaCurseCloud();
+                    this.playSound(ModSoundEvents.CURSE_SPREAD.get(), 1.0F, 1.0F);
                     para_curseCloudCooldown = PARA_CURSE_CLOUD_COOLDOWN;
                 }
             }
@@ -645,7 +605,7 @@ public class Ripper extends PathfinderMob implements GeoEntity, Enemy {
                     1.0f
             ));
             cloud.addEffect(new MobEffectInstance(
-                    ModEffects.PARA_CURSE.get(),
+                    ModEffects.PARA_CURSE,
                     40,
                     1,
                     false, false, true
@@ -832,7 +792,7 @@ public class Ripper extends PathfinderMob implements GeoEntity, Enemy {
                     rupter.isAggressiveUtilityMob(entity)) {
                 return false;
             }
-            MobEffectInstance para_curseEffect = entity.getEffect(ModEffects.PARA_CURSE.get());
+            MobEffectInstance para_curseEffect = entity.getEffect(ModEffects.PARA_CURSE);
             if (para_curseEffect != null && para_curseEffect.getAmplifier() >= 2) {
                 return false;
             }
@@ -1014,7 +974,7 @@ public class Ripper extends PathfinderMob implements GeoEntity, Enemy {
         @Override
         public boolean canUse() {
 
-            if (rupter.isClimbing()) {
+            if (!rupter.onGround() || rupter.isClimbing()) {
                 return false;
             }
 
@@ -1124,35 +1084,16 @@ public class Ripper extends PathfinderMob implements GeoEntity, Enemy {
         }
     }
 
-    private boolean isNearWall() {
-        AABB bb = this.getBoundingBox();
-        AABB expanded = bb.inflate(0.25D, 0.0D, 0.25D);
-        BlockPos base = this.blockPosition();
-
+    private Direction wallContact() {
+        // Probe the four sides, excluding floor, ceiling and corner-only contact.
+        AABB body = getBoundingBox().deflate(0.001D);
         for (Direction dir : Direction.Plane.HORIZONTAL) {
-            for (int dy = 0; dy <= 1; dy++) {
-                BlockPos neighbor = base.relative(dir).above(dy);
-                BlockState state = this.level().getBlockState(neighbor);
-                if (!state.isSolid()) {
-                    continue;
-                }
-                VoxelShape shape = state.getCollisionShape(this.level(), neighbor);
-                if (shape.isEmpty()) {
-                    continue;
-                }
-                AABB wallBox = shape.bounds().move(neighbor.getX(), neighbor.getY(), neighbor.getZ());
-                if (expanded.intersects(wallBox)) {
-                    this.nearWallDir = dir;
-                    this.nearWallTopY = neighbor.getY() + 1.0D;
-                    return true;
-                }
+            AABB probe = body.move(dir.getStepX() * 0.04D, 0.0D, dir.getStepZ() * 0.04D);
+            if (level().getBlockCollisions(this, probe).iterator().hasNext()) {
+                return dir;
             }
         }
-        if (this.onGround()) {
-            this.nearWallDir = null;
-            this.nearWallTopY = Double.NEGATIVE_INFINITY;
-        }
-        return false;
+        return null;
     }
 
     @Override
@@ -1195,11 +1136,11 @@ public class Ripper extends PathfinderMob implements GeoEntity, Enemy {
     public ResourceLocation getTextureResource() {
         switch (getVariant()) {
             case BLEED:
-                return new ResourceLocation("epca", "textures/entity/ripper_bleed.png");
+                return ResourceLocation.fromNamespaceAndPath("epca", "textures/entity/ripper_bleed.png");
             case VIRAL:
-                return new ResourceLocation("epca", "textures/entity/ripper_viral.png");
+                return ResourceLocation.fromNamespaceAndPath("epca", "textures/entity/ripper_viral.png");
             default:
-                return new ResourceLocation("epca", "textures/entity/ripper.png");
+                return ResourceLocation.fromNamespaceAndPath("epca", "textures/entity/ripper.png");
         }
     }
 

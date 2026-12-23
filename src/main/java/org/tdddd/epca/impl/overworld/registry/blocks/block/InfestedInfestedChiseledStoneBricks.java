@@ -67,7 +67,7 @@ public class InfestedInfestedChiseledStoneBricks extends Block implements Infest
                     } else {
 
                         ItemStack mainHand = nearestPlayer.getMainHandItem();
-                        if (mainHand.getEnchantmentLevel(Enchantments.SILK_TOUCH) > 0) {
+                        if (mainHand.getEnchantmentLevel(level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.SILK_TOUCH)) > 0) {
                             shouldSpawn = false;
                         }
                     }

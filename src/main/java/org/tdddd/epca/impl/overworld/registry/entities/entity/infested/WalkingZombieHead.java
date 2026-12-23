@@ -40,11 +40,11 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.PlaceBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
 import org.tdddd.epca.impl.utils.EntityHealthUtils;
 import org.tdddd.epca.impl.utils.entity.EntityBreakUtils;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -81,9 +81,9 @@ public class WalkingZombieHead extends WalkingHeadEntity implements IAutoRendera
     protected int minAmbientSoundDelay = 12 * 20;
     protected int maxAmbientSoundDelay = 16 * 20;
 
-    protected static final UUID WANDER_SPEED_ID = UUID.fromString("A3766B59-7066-4402-AD81-0E3B7B6C2B9B");
+    protected static final net.minecraft.resources.ResourceLocation WANDER_SPEED_ID = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("epca", "wander_speed_id");
     protected static final AttributeModifier WANDER_SPEED_REDUCTION =
-            new AttributeModifier(WANDER_SPEED_ID, "Wander speed reduction", -0.35, AttributeModifier.Operation.MULTIPLY_TOTAL);
+            new AttributeModifier(WANDER_SPEED_ID, -0.35, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
     protected double baseSpeed = 0.27D;
     protected double chaseSpeed = 0.38D;
@@ -95,7 +95,7 @@ public class WalkingZombieHead extends WalkingHeadEntity implements IAutoRendera
 
         EpcaEntityManager.track(this);
         this.ambientSoundTime = this.random.nextInt(minAmbientSoundDelay, maxAmbientSoundDelay);
-        this.setMaxUpStep(0.5F);
+        this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(0.5F);
         this.fakeDeathEnabled = true;
         this.fakeDeathChance = 40;
 
@@ -155,12 +155,12 @@ public class WalkingZombieHead extends WalkingHeadEntity implements IAutoRendera
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_IS_RUNNING, false);
-        this.entityData.define(DATA_IS_WALKING, false);
-        this.entityData.define(DATA_IS_FAKING_DEATH, false);
-        this.entityData.define(DATA_IS_INVULNERABLE, false);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
+        super.defineSynchedData(dataBuilder);
+        dataBuilder.define(DATA_IS_RUNNING, false);
+        dataBuilder.define(DATA_IS_WALKING, false);
+        dataBuilder.define(DATA_IS_FAKING_DEATH, false);
+        dataBuilder.define(DATA_IS_INVULNERABLE, false);
     }
 
     public boolean isRunning() { return this.entityData.get(DATA_IS_RUNNING); }
@@ -283,7 +283,7 @@ public class WalkingZombieHead extends WalkingHeadEntity implements IAutoRendera
         cloud.setDuration(60);
         cloud.setRadiusPerTick(0);
         cloud.setWaitTime(0);
-        cloud.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 1200, 0, false, true));
+        cloud.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 1200, 0, false, true));
         cloud.addEffect(new MobEffectInstance(MobEffects.POISON, 200, 0, false, true));
         serverLevel.addFreshEntity(cloud);
     }

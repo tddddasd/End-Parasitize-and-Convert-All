@@ -49,11 +49,11 @@ import org.tdddd.epca.impl.overworld.data.EvolutionManager;
 import org.tdddd.epca.impl.overworld.registry.ModEntities;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.*;
 import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -62,7 +62,7 @@ public class InfestedZombie extends InfestedMob implements IAutoRenderableEntity
 
     @Override
     public ResourceLocation getGlowTexture() {
-        return new ResourceLocation(epca.MODID, "textures/entity/infested_zombie_glow.png");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "textures/entity/infested_zombie_glow.png");
     }
 
     private boolean isHim = false;
@@ -72,7 +72,7 @@ public class InfestedZombie extends InfestedMob implements IAutoRenderableEntity
 
         EpcaEntityManager.track(this);
         this.ambientSoundTime = this.random.nextInt(minAmbientSoundDelay, maxAmbientSoundDelay);
-        this.setMaxUpStep(0.5F);
+        this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(0.5F);
         this.fakeDeathEnabled = true;
         this.fakeDeathChance = 40;        this.xpReward = 8;
         this.baseSpeed = 0.27D;
@@ -382,9 +382,8 @@ public class InfestedZombie extends InfestedMob implements IAutoRenderableEntity
 
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor pLevel, DifficultyInstance pDifficulty,
-                                        MobSpawnType pSpawnType, @Nullable SpawnGroupData pSpawnGroupData,
-                                        @Nullable CompoundTag pDataTag) {
-        pSpawnGroupData = super.finalizeSpawn(pLevel, pDifficulty, pSpawnType, pSpawnGroupData, pDataTag);
+                                        MobSpawnType pSpawnType, @Nullable SpawnGroupData pSpawnGroupData) {
+        pSpawnGroupData = super.finalizeSpawn(pLevel, pDifficulty, pSpawnType, pSpawnGroupData);
 
         if (this.random.nextFloat() < 0.01f) {
             this.isHim = true;
@@ -411,10 +410,10 @@ public class InfestedZombie extends InfestedMob implements IAutoRenderableEntity
     }
 
     public ResourceLocation model, texture, animation;
-    protected static final software.bernie.geckolib.core.animation.RawAnimation ANIM_IDLE = software.bernie.geckolib.core.animation.RawAnimation.begin().thenLoop("idle");
-    protected static final software.bernie.geckolib.core.animation.RawAnimation ANIM_WALK = software.bernie.geckolib.core.animation.RawAnimation.begin().thenLoop("walk");
-    protected static final software.bernie.geckolib.core.animation.RawAnimation ANIM_RUN  = software.bernie.geckolib.core.animation.RawAnimation.begin().thenLoop("run");
-    protected static final software.bernie.geckolib.core.animation.RawAnimation ANIM_DIE  = software.bernie.geckolib.core.animation.RawAnimation.begin().thenPlay("die");
+    protected static final software.bernie.geckolib.animation.RawAnimation ANIM_IDLE = software.bernie.geckolib.animation.RawAnimation.begin().thenLoop("idle");
+    protected static final software.bernie.geckolib.animation.RawAnimation ANIM_WALK = software.bernie.geckolib.animation.RawAnimation.begin().thenLoop("walk");
+    protected static final software.bernie.geckolib.animation.RawAnimation ANIM_RUN  = software.bernie.geckolib.animation.RawAnimation.begin().thenLoop("run");
+    protected static final software.bernie.geckolib.animation.RawAnimation ANIM_DIE  = software.bernie.geckolib.animation.RawAnimation.begin().thenPlay("die");
 
     protected static final EntityDataAccessor<Boolean> DATA_IS_RUNNING =
             SynchedEntityData.defineId(InfestedZombie.class, EntityDataSerializers.BOOLEAN);
@@ -450,12 +449,12 @@ public class InfestedZombie extends InfestedMob implements IAutoRenderableEntity
     @Override public ResourceLocation animation() { return this.animation; }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_IS_RUNNING, false);
-        this.entityData.define(DATA_IS_WALKING, false);
-        this.entityData.define(DATA_IS_FAKING_DEATH, false);
-        this.entityData.define(DATA_IS_INVULNERABLE, false);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
+        super.defineSynchedData(dataBuilder);
+        dataBuilder.define(DATA_IS_RUNNING, false);
+        dataBuilder.define(DATA_IS_WALKING, false);
+        dataBuilder.define(DATA_IS_FAKING_DEATH, false);
+        dataBuilder.define(DATA_IS_INVULNERABLE, false);
     }
 
     public boolean isRunning() { return this.entityData.get(DATA_IS_RUNNING); }
@@ -643,9 +642,9 @@ public class InfestedZombie extends InfestedMob implements IAutoRenderableEntity
 
     @Override public boolean removeWhenFarAway(double d) { return false; }
 
-    protected static final UUID WANDER_SPEED_ID = UUID.fromString("A3766B59-7066-4402-AD81-0E3B7B6C2B9B");
+    protected static final net.minecraft.resources.ResourceLocation WANDER_SPEED_ID = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("epca", "wander_speed_id");
     protected static final AttributeModifier WANDER_SPEED_REDUCTION =
-            new AttributeModifier(WANDER_SPEED_ID, "Wander speed reduction", -0.35, AttributeModifier.Operation.MULTIPLY_TOTAL);
+            new AttributeModifier(WANDER_SPEED_ID, -0.35, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
     protected double baseSpeed = 0.27D;
     protected double chaseSpeed = 0.38D;
@@ -681,7 +680,7 @@ public class InfestedZombie extends InfestedMob implements IAutoRenderableEntity
         cloud.setDuration(60);
         cloud.setRadiusPerTick(0);
         cloud.setWaitTime(0);
-        cloud.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 1200, 0, false, true));
+        cloud.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 1200, 0, false, true));
         cloud.addEffect(new MobEffectInstance(MobEffects.POISON, 200, 0, false, true));
         serverLevel.addFreshEntity(cloud);
     }

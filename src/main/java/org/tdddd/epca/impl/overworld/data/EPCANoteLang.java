@@ -8,8 +8,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.tdddd.epca.impl.epca;
 
 import java.io.BufferedReader;
@@ -128,7 +128,7 @@ public final class EPCANoteLang {
     /** 读一份拆分语言文件；不存在/解析失败都返回空表，绝不影响游戏 */
     private static Map<String, String> readOne(ResourceManager resourceManager, String path) {
         Map<String, String> out = new LinkedHashMap<>();
-        ResourceLocation location = new ResourceLocation(epca.MODID, path);
+        ResourceLocation location = ResourceLocation.fromNamespaceAndPath(epca.MODID, path);
         try {
             Optional<Resource> resource = resourceManager.getResource(location);
             if (resource.isEmpty()) {

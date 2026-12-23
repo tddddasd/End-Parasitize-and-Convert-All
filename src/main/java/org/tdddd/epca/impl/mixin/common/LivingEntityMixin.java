@@ -1,6 +1,8 @@
 package org.tdddd.epca.impl.mixin.common;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import org.spongepowered.asm.mixin.Unique;
 import org.tdddd.epca.impl.events.ParasiteEvents;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -32,12 +34,14 @@ public abstract class LivingEntityMixin {
     @Unique
     private static final ThreadLocal<Boolean> epca$applyingCustomParaCurse = ThreadLocal.withInitial(() -> false);
 
+    @Inject(method = "<clinit>", at = @At("TAIL"))
+    private static void epca$registerBoneArrowData(CallbackInfo ci) {
+        StuckArrowData.setAccessor(SynchedEntityData.defineId(LivingEntity.class, EntityDataSerializers.INT));
+    }
+
     @Inject(method = "defineSynchedData", at = @At("TAIL"))
-    private void onDefineSynchedData(CallbackInfo ci) {
-        LivingEntity self = (LivingEntity) (Object) this;
-        if (!self.getEntityData().hasItem(StuckArrowData.BONE_ARROWS)) {
-            self.getEntityData().define(StuckArrowData.BONE_ARROWS, 0);
-        }
+    private void onDefineSynchedData(SynchedEntityData.Builder builder, CallbackInfo ci) {
+        builder.define(StuckArrowData.accessor(), 0);
     }
 
     @Inject(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;)Z",
@@ -49,7 +53,7 @@ public abstract class LivingEntityMixin {
             return;
         }
 
-        if (effectInstance == null || effectInstance.getEffect() != ModEffects.PARA_CURSE.get()) {
+        if (effectInstance == null || effectInstance.getEffect() != ModEffects.PARA_CURSE) {
             return;
         }
 
@@ -77,16 +81,16 @@ public abstract class LivingEntityMixin {
         cir.setReturnValue(false);
         cir.cancel();
 
-        MobEffectInstance existing = self.getEffect(ModEffects.PARA_CURSE.get());
+        MobEffectInstance existing = self.getEffect(ModEffects.PARA_CURSE);
         if (existing != null) {
-            self.removeEffect(ModEffects.PARA_CURSE.get());
+            self.removeEffect(ModEffects.PARA_CURSE);
         }
 
         epca$applyingCustomParaCurse.set(true);
         try {
 
             MobEffectInstance customParaCurse = new MobEffectInstance(
-                    ModEffects.PARA_CURSE.get(),
+                    ModEffects.PARA_CURSE,
                     1200,
                     4,
                     false, false, true
@@ -108,7 +112,7 @@ public abstract class LivingEntityMixin {
             return;
         }
 
-        if (effectInstance == null || effectInstance.getEffect() != ModEffects.PARA_CURSE.get()) {
+        if (effectInstance == null || effectInstance.getEffect() != ModEffects.PARA_CURSE) {
             return;
         }
 
@@ -136,15 +140,15 @@ public abstract class LivingEntityMixin {
         cir.setReturnValue(false);
         cir.cancel();
 
-        MobEffectInstance existing = self.getEffect(ModEffects.PARA_CURSE.get());
+        MobEffectInstance existing = self.getEffect(ModEffects.PARA_CURSE);
         if (existing != null) {
-            self.removeEffect(ModEffects.PARA_CURSE.get());
+            self.removeEffect(ModEffects.PARA_CURSE);
         }
 
         epca$applyingCustomParaCurse.set(true);
         try {
             MobEffectInstance customParaCurse = new MobEffectInstance(
-                    ModEffects.PARA_CURSE.get(),
+                    ModEffects.PARA_CURSE,
                     1200,
                     4,
                     false, false, true

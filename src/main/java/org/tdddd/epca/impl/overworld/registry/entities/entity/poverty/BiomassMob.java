@@ -24,7 +24,6 @@ import net.minecraft.world.entity.vehicle.Minecart;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.tdddd.epca.impl.MobStatsConfig;
 import org.tdddd.epca.impl.client.entity.EpcaGeoAnimations;
 import org.tdddd.epca.impl.events.ParasiteEvents;
@@ -35,12 +34,12 @@ import org.tdddd.epca.impl.overworld.registry.ModEffects;
 import org.tdddd.epca.impl.overworld.registry.ModParticles;
 import org.tdddd.epca.impl.overworld.registry.capability.LifetimeCapability;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
@@ -90,9 +89,9 @@ public abstract class BiomassMob extends PathfinderMob implements GeoEntity, Ene
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(TICK_COUNT, 0);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
+        super.defineSynchedData(dataBuilder);
+        dataBuilder.define(TICK_COUNT, 0);
     }
 
     @Override
@@ -115,7 +114,7 @@ public abstract class BiomassMob extends PathfinderMob implements GeoEntity, Ene
                 List<LivingEntity> entities = this.level().getEntitiesOfClass(
                         LivingEntity.class, this.getBoundingBox().inflate(1.5), e -> e != this);
                 for (LivingEntity entity : entities) {
-                    entity.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 3600, 1));
+                    entity.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 3600, 1));
                 }
             }
         } else {
@@ -172,7 +171,7 @@ public abstract class BiomassMob extends PathfinderMob implements GeoEntity, Ene
     }
 
     private void setLifeTime(LivingEntity entity, int ticks) {
-        entity.getCapability(LifetimeCapability.LIFETIME).ifPresent(cap ->
+        java.util.Optional.of(entity.getData(LifetimeCapability.LIFETIME)).ifPresent(cap ->
                 cap.setRemainingTicks(MobStatsConfig.getLifetimeTicks(entity, ticks)));
     }
 
@@ -214,8 +213,8 @@ public abstract class BiomassMob extends PathfinderMob implements GeoEntity, Ene
         int count = this.random.nextInt(selected.getMinCount(), selected.getMaxCount() + 1);
         count = Math.min(count, 6);
 
-        ResourceLocation entityId = new ResourceLocation(selected.getEntity());
-        EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(entityId);
+        ResourceLocation entityId = ResourceLocation.parse(selected.getEntity());
+        EntityType<?> type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(entityId);
         if (type == null) {
             this.discard();
             return;
@@ -238,10 +237,10 @@ public abstract class BiomassMob extends PathfinderMob implements GeoEntity, Ene
 
             if (selected.getEffects() != null) {
                 for (BiomassSpawnConfig.EffectEntry effectEntry : selected.getEffects()) {
-                    var effect = ForgeRegistries.MOB_EFFECTS.getValue(new ResourceLocation(effectEntry.getEffect()));
+                    var effect = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.get(ResourceLocation.parse(effectEntry.getEffect()));
                     if (effect != null) {
                         living.addEffect(new MobEffectInstance(
-                                effect,
+                                net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect),
                                 effectEntry.getDuration(),
                                 effectEntry.getAmplifier(),
                                 effectEntry.isAmbient(),

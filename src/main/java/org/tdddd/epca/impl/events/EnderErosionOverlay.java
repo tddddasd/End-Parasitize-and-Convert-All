@@ -6,31 +6,30 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.client.gui.overlay.IGuiOverlay;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
 
-@Mod.EventBusSubscriber(modid = epca.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
-public class EnderErosionOverlay implements IGuiOverlay {
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID, value = Dist.CLIENT, bus = net.neoforged.fml.common.EventBusSubscriber.Bus.MOD)
+public class EnderErosionOverlay {
 
     private static final ResourceLocation EROSION_TEXTURE =
-            new ResourceLocation(epca.MODID, "textures/gui/ender_erosion.png");
+            ResourceLocation.fromNamespaceAndPath(epca.MODID, "textures/gui/ender_erosion.png");
 
     private static final float MIN_BRIGHTNESS = 0.85f;
     private static final float MAX_BRIGHTNESS = 1.0f;
     private static final float CYCLE_SECONDS = 0.8f;
 
-    @Override
-    public void render(ForgeGui gui, GuiGraphics guiGraphics, float partialTick, int screenWidth, int screenHeight) {
+    private static void render(GuiGraphics guiGraphics, net.minecraft.client.DeltaTracker delta) {
+        int screenWidth = guiGraphics.guiWidth();
+        int screenHeight = guiGraphics.guiHeight();
         Player player = Minecraft.getInstance().player;
         if (player == null) return;
 
-        MobEffectInstance effect = player.getEffect(ModEffects.ENDER_EROSION.get());
+        MobEffectInstance effect = player.getEffect(ModEffects.ENDER_EROSION);
         if (effect == null) return;
 
         long now = System.currentTimeMillis();
@@ -42,11 +41,11 @@ public class EnderErosionOverlay implements IGuiOverlay {
 
         guiGraphics.blit(EROSION_TEXTURE, 0, 0, 0, 0, screenWidth, screenHeight, screenWidth, screenHeight);
 
-        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 0.9f);
+        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
     }
 
     @SubscribeEvent
-    public static void registerOverlays(RegisterGuiOverlaysEvent event) {
-        event.registerBelowAll("ender_erosion", new EnderErosionOverlay());
+    public static void registerOverlays(RegisterGuiLayersEvent event) {
+        event.registerBelowAll(epca.asResource("ender_erosion"), EnderErosionOverlay::render);
     }
 }

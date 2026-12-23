@@ -26,7 +26,6 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.IPlantable;
 import org.jetbrains.annotations.Nullable;
 import org.tdddd.epca.impl.overworld.registry.ModBlocks;
 import org.tdddd.epca.impl.overworld.registry.blocks.InfestedBlockInterface;
@@ -212,10 +211,9 @@ public class InfestedSand extends Block implements InfestedBlockInterface {
                 if (belowState.getBlock() == ModBlocks.INFESTED_SAND.get()) {
                     canPlace = true;
                 } else {
-                    Block aboveBlock = ModBlocks.INFESTED_CACTUS.get();
-                    if (aboveBlock instanceof IPlantable) {
-                        canPlace = belowState.canSustainPlant(level, below, Direction.UP, (IPlantable) aboveBlock);
-                    }
+                    BlockState aboveState = ModBlocks.INFESTED_CACTUS.get().defaultBlockState();
+                    var support = belowState.canSustainPlant(level, below, Direction.UP, aboveState);
+                    canPlace = support.isDefault() ? aboveState.canSurvive(level, targetPos) : support.isTrue();
                 }
                 if (!canPlace) continue;
 

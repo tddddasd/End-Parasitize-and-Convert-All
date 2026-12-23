@@ -109,7 +109,7 @@ public final class ArayaBossBgmManager {
         try {
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft != null) {
-                ResourceLocation asset = new ResourceLocation(
+                ResourceLocation asset = ResourceLocation.fromNamespaceAndPath(
                         ArayaBossBgm.ID.getNamespace(), "sounds/" + ArayaBossBgm.ID.getPath() + ".ogg");
                 Optional<Resource> resource = minecraft.getResourceManager().getResource(asset);
                 present = resource.isPresent();

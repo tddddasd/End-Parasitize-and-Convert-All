@@ -15,9 +15,9 @@ public class ReshapeFlesh extends Item {
 
         return new FoodProperties.Builder()
                 .nutrition(7)
-                .saturationMod(0.2F)
+                .saturationModifier(0.2F)
                 .effect(() -> new MobEffectInstance(
-                        ModEffects.PARA_CURSE.get(),
+                        ModEffects.PARA_CURSE,
                         15 * 20,
                         0
                 ), 0.6F)

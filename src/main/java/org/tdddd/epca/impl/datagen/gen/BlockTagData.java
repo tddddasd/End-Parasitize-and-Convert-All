@@ -6,9 +6,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.*;
-import net.minecraftforge.common.data.BlockTagsProvider;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.data.BlockTagsProvider;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.registry.ModBlocks;
 import org.tdddd.epca.impl.overworld.registry.ModTags;
@@ -23,7 +22,7 @@ public class BlockTagData extends BlockTagsProvider {
     }
 
     private boolean isModBlock(Block b) {
-        var key = ForgeRegistries.BLOCKS.getKey(b);
+        var key = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b);
         return key != null && key.getNamespace().equals(epca.MODID);
     }
 
@@ -42,7 +41,7 @@ public class BlockTagData extends BlockTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
-        for (var entry : ForgeRegistries.BLOCKS.getEntries()) {
+        for (var entry : net.minecraft.core.registries.BuiltInRegistries.BLOCK.entrySet()) {
             Block block = entry.getValue();
             if (!isModBlock(block)) continue;
             String name = entry.getKey().location().getPath();

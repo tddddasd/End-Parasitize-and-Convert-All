@@ -81,8 +81,8 @@ public final class ItemLayerLateRenderQueue {
 
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         Matrix4f previousProjection = new Matrix4f(RenderSystem.getProjectionMatrix());
-        PoseStack modelViewStack = RenderSystem.getModelViewStack();
-        modelViewStack.pushPose();
+        var modelViewStack = RenderSystem.getModelViewStack();
+        modelViewStack.pushMatrix();
 
         List<Entry> pending = includeFirstPersonHand ? List.of() : new ArrayList<>();
 
@@ -98,7 +98,7 @@ public final class ItemLayerLateRenderQueue {
             }
         } finally {
             RenderSystem.setProjectionMatrix(previousProjection, VertexSorting.DISTANCE_TO_ORIGIN);
-            modelViewStack.popPose();
+            modelViewStack.popMatrix();
             RenderSystem.applyModelViewMatrix();
             LateRenderState.finishMainTargetPass();
 
@@ -110,7 +110,7 @@ public final class ItemLayerLateRenderQueue {
     }
 
     private static void drawEntry(Entry entry, MultiBufferSource.BufferSource buffers) {
-        RenderSystem.getModelViewStack().last().pose().set(entry.modelView());
+        RenderSystem.getModelViewStack().set(entry.modelView());
         RenderSystem.applyModelViewMatrix();
         RenderSystem.setProjectionMatrix(new Matrix4f(entry.projection()), VertexSorting.DISTANCE_TO_ORIGIN);
 

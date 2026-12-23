@@ -95,7 +95,7 @@ public class AcidDamageSystem {
     private static void addAcidWaterEffects(LivingEntity entity, int distance) {
 
         entity.addEffect(new MobEffectInstance(
-                ModEffects.CORROSIVE.get(),
+                ModEffects.CORROSIVE,
                 100,
                 0,
                 false,
@@ -104,7 +104,7 @@ public class AcidDamageSystem {
 
         if (distance <= 4) {
             entity.addEffect(new MobEffectInstance(
-                    ModEffects.PARA_CURSE.get(),
+                    ModEffects.PARA_CURSE,
                     600,
                     1,
                     false,
@@ -112,7 +112,7 @@ public class AcidDamageSystem {
             ));
         } else {
             entity.addEffect(new MobEffectInstance(
-                    ModEffects.PARA_CURSE.get(),
+                    ModEffects.PARA_CURSE,
                     600,
                     0,
                     false,

@@ -2,6 +2,8 @@
   "conversions": {
     "caerula_arbor:sea_trail_grown": "epca:infested_nethersea_brand_grown",
     "caerula_arbor:sea_trail_solid": "epca:infested_nethersea_brand_solid",
+    "caerula_arbor_reunite:sea_trail_grown": "epca:infested_nethersea_brand_grown",
+    "caerula_arbor_reunite:sea_trail_solid": "epca:infested_nethersea_brand_solid",
     "minecraft:acacia_fence": "epca:infested_planks_fence",
     "minecraft:acacia_leaves": "epca:infested_leaves",
     "minecraft:acacia_log": "epca:infested_log",

@@ -1,9 +1,12 @@
 package org.tdddd.epca.impl.network.packet.c2s;
 
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.tdddd.epca.impl.overworld.registry.items.item.DiseasedHeart;
 import org.tdddd.epca.impl.overworld.registry.items.item.InfestedFlesh;
 import org.tdddd.epca.impl.overworld.registry.items.item.LivingArmorBox;
@@ -11,25 +14,33 @@ import org.tdddd.epca.impl.overworld.registry.items.item.ParasiteViscera;
 
 import java.util.function.Supplier;
 
-public class KeyPacket {
+public class KeyPacket implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<KeyPacket> TYPE = new CustomPacketPayload.Type<>(
+            ResourceLocation.fromNamespaceAndPath("epca", "key_packet"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, KeyPacket> CODEC =
+            StreamCodec.ofMember(KeyPacket::toBytes, KeyPacket::new);
+
+    @Override
+    public CustomPacketPayload.Type<?> type() { return TYPE; }
+
 
     public KeyPacket() {
 
     }
 
-    public KeyPacket(FriendlyByteBuf buf) {
+    public KeyPacket(RegistryFriendlyByteBuf buf) {
 
     }
 
-    public void toBytes(FriendlyByteBuf buf) {
+    public void toBytes(RegistryFriendlyByteBuf buf) {
 
     }
 
-    public boolean handle(Supplier<NetworkEvent.Context> supplier) {
-        NetworkEvent.Context context = supplier.get();
+    public boolean handle(IPayloadContext supplier) {
+        IPayloadContext context = supplier;
         context.enqueueWork(() -> {
 
-            ServerPlayer player = context.getSender();
+            ServerPlayer player = ((net.minecraft.server.level.ServerPlayer) context.player());
             if (player != null) {
 
                 handleKeyAction(player);
@@ -43,7 +54,7 @@ public class KeyPacket {
         ItemStack mainHandItem = player.getMainHandItem();
         ItemStack offHandItem = player.getOffhandItem();
 
-        if (!mainHandItem.isEmpty() && (mainHandItem.isEdible() || mainHandItem.getItem() instanceof InfestedFlesh || mainHandItem.getItem() instanceof DiseasedHeart
+        if (!mainHandItem.isEmpty() && (mainHandItem.has(net.minecraft.core.component.DataComponents.FOOD) || mainHandItem.getItem() instanceof InfestedFlesh || mainHandItem.getItem() instanceof DiseasedHeart
                 || mainHandItem.getItem() instanceof ParasiteViscera) &&
                 offHandItem.getItem() instanceof LivingArmorBox) {
 
@@ -51,7 +62,7 @@ public class KeyPacket {
             box.handleLeftClickInGUI(player, offHandItem, mainHandItem);
         }
 
-        else if (!offHandItem.isEmpty() && (offHandItem.isEdible() || offHandItem.getItem() instanceof InfestedFlesh || offHandItem.getItem() instanceof DiseasedHeart
+        else if (!offHandItem.isEmpty() && (offHandItem.has(net.minecraft.core.component.DataComponents.FOOD) || offHandItem.getItem() instanceof InfestedFlesh || offHandItem.getItem() instanceof DiseasedHeart
                 || offHandItem.getItem() instanceof ParasiteViscera) &&
                 mainHandItem.getItem() instanceof LivingArmorBox) {
 

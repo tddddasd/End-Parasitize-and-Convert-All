@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    }
+  },
+  "pattern": [
+    "C  ",
+    "   ",
+    "   "
+  ],
+  "result": {
+    "count": 9,
+    "id": "epca:copper_nugget"
+  }
+}

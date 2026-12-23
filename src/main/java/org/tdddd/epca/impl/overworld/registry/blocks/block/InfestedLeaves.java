@@ -101,7 +101,7 @@ public class InfestedLeaves extends LeavesBlock implements InfestedBlockInterfac
         if (apply) {
 
             MobEffectInstance para_curseEffect = new MobEffectInstance(
-                    ModEffects.PARA_CURSE.get(),
+                    ModEffects.PARA_CURSE,
                     600,
                     0,
                     false,

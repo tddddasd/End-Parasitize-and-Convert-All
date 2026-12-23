@@ -8,16 +8,16 @@ import software.bernie.geckolib.model.GeoModel;
 public class InfestedZombieModel extends GeoModel<InfestedZombie> {
     @Override
     public ResourceLocation getModelResource(InfestedZombie entity) {
-        return new ResourceLocation(epca.MODID, "geo/entity/infested_zombie.geo.json");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "geo/entity/infested_zombie.geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(InfestedZombie entity) {
-        return new ResourceLocation(epca.MODID, "textures/entity/infested_zombie.png");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "textures/entity/infested_zombie.png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(InfestedZombie entity) {
-        return new ResourceLocation(epca.MODID, "animations/infested_zombie.animation.json");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "animations/infested_zombie.animation.json");
     }
 }

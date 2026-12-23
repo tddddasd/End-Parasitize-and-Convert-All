@@ -80,7 +80,7 @@ public class InfestedCactus extends Block implements InfestedBlockInterface {
             }
             living.hurt(entity.damageSources().cactus(), 1.5F);
             living.addEffect(new MobEffectInstance(
-                    ModEffects.PARA_CURSE.get(),
+                    ModEffects.PARA_CURSE,
                     600,
                     0,
                     false,
@@ -90,13 +90,13 @@ public class InfestedCactus extends Block implements InfestedBlockInterface {
     }
 
     @Override
-    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide) {
             if (player.getMainHandItem().isEmpty()) {
                 if (level.random.nextFloat() < 0.75F) {
                     player.hurt(player.damageSources().cactus(), 1.5F);
                     player.addEffect(new MobEffectInstance(
-                            ModEffects.PARA_CURSE.get(),
+                            ModEffects.PARA_CURSE,
                             600,
                             0,
                             false,
@@ -105,7 +105,7 @@ public class InfestedCactus extends Block implements InfestedBlockInterface {
                 }
             }
         }
-        super.playerWillDestroy(level, pos, state, player);
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     @Override

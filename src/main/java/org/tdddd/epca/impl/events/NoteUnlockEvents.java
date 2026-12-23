@@ -8,12 +8,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.network.ModNetwork;
 import org.tdddd.epca.impl.network.packet.s2c.SyncNoteUnlocksPacket;
@@ -30,7 +28,7 @@ import java.util.Set;
  * <p><b>发现（需求一）</b>三条路径，满足任一即解锁该寄生体的笔记条目：</p>
  * <ol>
  *   <li>距离 ≤ 8 格：每个玩家每 20 tick 扫一次周围实体（{@link TickEvent.PlayerTickEvent}）；</li>
- *   <li>被玩家攻击：{@link LivingHurtEvent}，{@code source.getEntity()} 是玩家；</li>
+ *   <li>被玩家攻击：{@link LivingIncomingDamageEvent}，{@code source.getEntity()} 是玩家；</li>
  *   <li>被玩家击杀：{@link LivingDeathEvent}，击杀者是玩家。</li>
  * </ol>
  *
@@ -42,7 +40,7 @@ import java.util.Set;
  * <p>所有写操作都落在玩家自己的 {@code persistentData}（见 {@link EPCANoteUnlocks}），
  * 换维度、退游戏、重进都不会丢。</p>
  */
-@Mod.EventBusSubscriber(modid = epca.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID, bus = net.neoforged.fml.common.EventBusSubscriber.Bus.GAME)
 public final class NoteUnlockEvents {
 
     /** 8 格发现半径 */
@@ -64,11 +62,8 @@ public final class NoteUnlockEvents {
     // ======================= 发现：距离 / 攻击 / 击杀 =======================
 
     @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
-        if (!(event.player instanceof ServerPlayer player)) {
+    public static void onPlayerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
         if (player.level().isClientSide || !(player.level() instanceof ServerLevel level)) {
@@ -93,7 +88,7 @@ public final class NoteUnlockEvents {
                             && entity.isAlive()
                             && player.distanceTo(entity) <= DISCOVER_RADIUS);
             for (LivingEntity entity : nearby) {
-                ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(entity.getType());
+                ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
                 if (id != null && EPCANoteUnlocks.unlock(player, id)) {
                     changed = true;
                 }
@@ -104,7 +99,7 @@ public final class NoteUnlockEvents {
     }
 
     @SubscribeEvent
-    public static void onLivingHurt(LivingHurtEvent event) {
+    public static void onLivingHurt(LivingIncomingDamageEvent event) {
         LivingEntity victim = event.getEntity();
         if (victim == null || victim.level().isClientSide) {
             return;
@@ -115,7 +110,7 @@ public final class NoteUnlockEvents {
         if (!(event.getSource().getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(victim.getType());
+        ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType());
         if (id != null && EPCANoteUnlocks.unlock(player, id)) {
             syncTo(player);
         }
@@ -133,7 +128,7 @@ public final class NoteUnlockEvents {
         if (!(event.getSource().getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(victim.getType());
+        ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType());
         if (id != null && EPCANoteUnlocks.unlock(player, id)) {
             syncTo(player);
         }
@@ -190,7 +185,7 @@ public final class NoteUnlockEvents {
     private static void consume(ServerPlayer player, List<EPCANoteDetailCosts.Cost> costs) {
         Inventory inventory = player.getInventory();
         for (EPCANoteDetailCosts.Cost cost : costs) {
-            Item item = ForgeRegistries.ITEMS.getValue(cost.itemId());
+            Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(cost.itemId());
             if (item == null) {
                 continue;
             }
@@ -213,7 +208,7 @@ public final class NoteUnlockEvents {
     }
 
     private static int count(Inventory inventory, EPCANoteDetailCosts.Cost cost) {
-        Item item = ForgeRegistries.ITEMS.getValue(cost.itemId());
+        Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(cost.itemId());
         if (item == null) {
             return 0;
         }

@@ -44,11 +44,11 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
 import org.tdddd.epca.impl.overworld.registry.ModParticles;
 import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 
 import java.util.*;
 import org.tdddd.epca.impl.utils.EntityHealthUtils;
@@ -61,8 +61,8 @@ public class InfestedCow extends InfestedMob implements GeoEntity, Enemy , IHead
 
     private static final EntityDataAccessor<Boolean> DATA_IS_CHARGING = SynchedEntityData.defineId(InfestedCow.class, EntityDataSerializers.BOOLEAN);
 
-    private static final UUID WANDER_SPEED_ID = UUID.fromString("A5766B59-7066-4402-AD81-0E3B7B6C2B9B");
-    private static final AttributeModifier WANDER_SPEED_REDUCTION = new AttributeModifier(WANDER_SPEED_ID, "Wander speed reduction", -0.35, AttributeModifier.Operation.MULTIPLY_TOTAL);
+    private static final net.minecraft.resources.ResourceLocation WANDER_SPEED_ID = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("epca", "wander_speed_id");
+    private static final AttributeModifier WANDER_SPEED_REDUCTION = new AttributeModifier(WANDER_SPEED_ID, -0.35, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
     private int ambientSoundTime;
     private static final int MIN_AMBIENT_SOUND_DELAY = 12 * 20;
@@ -86,7 +86,7 @@ public class InfestedCow extends InfestedMob implements GeoEntity, Enemy , IHead
         super(type, level);
         this.xpReward = 8;
         this.ambientSoundTime = this.random.nextInt(MIN_AMBIENT_SOUND_DELAY, MAX_AMBIENT_SOUND_DELAY);
-        this.setMaxUpStep(0.5F);
+        this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(0.5F);
         this.navigation = new GroundPathNavigation(this, level);
     }
 
@@ -212,7 +212,7 @@ public class InfestedCow extends InfestedMob implements GeoEntity, Enemy , IHead
                         cloud.setDuration(60);
                         cloud.setRadiusPerTick(0);
                         cloud.setWaitTime(0);
-                        cloud.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 1200, 1, false, true));
+                        cloud.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 1200, 1, false, true));
                         cloud.addEffect(new MobEffectInstance(MobEffects.POISON, 200, 0, false, true));
                         serverLevel.addFreshEntity(cloud);
                     }
@@ -491,14 +491,14 @@ this.discard();
     private static final EntityDataAccessor<Boolean> DATA_IS_INVULNERABLE = SynchedEntityData.defineId(InfestedCow.class, EntityDataSerializers.BOOLEAN);
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_IS_FAKING_DEATH, false);
-        this.entityData.define(DATA_IS_INVULNERABLE, false);
-        this.entityData.define(DATA_IS_RUNNING, false);
-        this.entityData.define(DATA_IS_WALKING, false);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
+        super.defineSynchedData(dataBuilder);
+        dataBuilder.define(DATA_IS_FAKING_DEATH, false);
+        dataBuilder.define(DATA_IS_INVULNERABLE, false);
+        dataBuilder.define(DATA_IS_RUNNING, false);
+        dataBuilder.define(DATA_IS_WALKING, false);
 
-        this.entityData.define(DATA_IS_CHARGING, false);
+        dataBuilder.define(DATA_IS_CHARGING, false);
     }
 
     public boolean isRunning() {

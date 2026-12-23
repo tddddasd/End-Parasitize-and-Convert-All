@@ -5,15 +5,20 @@ import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.data.EvolutionManager;
 
-@Mod.EventBusSubscriber(modid = epca.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID, bus = net.neoforged.fml.common.EventBusSubscriber.Bus.GAME)
 public class PlayerEventHandler {
+    @SubscribeEvent
+    public static void skyTick(net.neoforged.neoforge.event.tick.LevelTickEvent.Post event) {
+        if (event.getLevel() instanceof ServerLevel level) EvolutionManager.tickSky(level);
+    }
+
     private static final String HAS_RECEIVED_BLOOD_PAPER_KEY = "epca_has_received_blood_paper";
 
     @SubscribeEvent
@@ -46,8 +51,8 @@ public class PlayerEventHandler {
     private static void grantSenseOfCrisisAdvancement(ServerPlayer player) {
         try {
 
-            Advancement advancement = player.getServer().getAdvancements()
-                    .getAdvancement(new ResourceLocation("epca", "sense_of_crisis"));
+            net.minecraft.advancements.AdvancementHolder advancement = player.getServer().getAdvancements()
+                    .get(ResourceLocation.fromNamespaceAndPath("epca", "sense_of_crisis"));
 
             if (advancement != null) {
 

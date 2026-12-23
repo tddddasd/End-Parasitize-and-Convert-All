@@ -3,6 +3,7 @@ package org.tdddd.epca.impl.mixin.common;
 import net.minecraft.server.level.ServerLevel;
 import org.tdddd.epca.impl.events.ParasiteEvents;
 import net.minecraft.world.entity.Mob;
+import org.tdddd.epca.impl.overworld.registry.entities.entity.poverty.LargeIncompleteForm;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,7 +20,7 @@ public abstract class ParasiteAiThrottleMixin {
     @Inject(method = "serverAiStep", at = @At("HEAD"), cancellable = true)
     private void epca$throttleIdleAi(CallbackInfo ci) {
         Mob self = (Mob) (Object) this;
-        if (!ParasiteEvents.isParasiteEntity(self) || !(self.level() instanceof ServerLevel level)) {
+        if (!(self instanceof LargeIncompleteForm) || !ParasiteEvents.isParasiteEntity(self) || !(self.level() instanceof ServerLevel level)) {
             return;
         }
 

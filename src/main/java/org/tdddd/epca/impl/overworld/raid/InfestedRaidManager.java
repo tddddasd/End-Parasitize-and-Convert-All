@@ -18,10 +18,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.data.HiveLeaderManager;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
@@ -33,7 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-@Mod.EventBusSubscriber(modid = epca.MODID)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID)
 public final class InfestedRaidManager {
 
     public static final double AREA_RADIUS = InfestedRaidBarrierData.RADIUS;
@@ -70,8 +69,7 @@ public final class InfestedRaidManager {
     private InfestedRaidManager() { }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
+    public static void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         tickCounter++;
 
@@ -92,12 +90,12 @@ public final class InfestedRaidManager {
 
     private static void tickOmenTriggers(ServerLevel level) {
         for (ServerPlayer player : new ArrayList<>(level.players())) {
-            if (!player.hasEffect(ModEffects.INFESTED_OMEN.get())) continue;
+            if (!player.hasEffect(ModEffects.INFESTED_OMEN)) continue;
             if (RAIDS.containsKey(level.dimension())) continue;
             BlockPos pos = player.blockPosition();
             if (!level.isVillage(pos)) continue;
-            int omen = player.getEffect(ModEffects.INFESTED_OMEN.get()).getAmplifier();
-            player.removeEffect(ModEffects.INFESTED_OMEN.get());
+            int omen = player.getEffect(ModEffects.INFESTED_OMEN).getAmplifier();
+            player.removeEffect(ModEffects.INFESTED_OMEN);
             startRaid(level, pos, omen, player);
         }
     }

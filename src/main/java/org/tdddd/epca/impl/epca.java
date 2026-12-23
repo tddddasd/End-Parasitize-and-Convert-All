@@ -3,33 +3,26 @@ package org.tdddd.epca.impl;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.GameRules;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.CapabilityManager;
-import net.minecraftforge.common.capabilities.CapabilityToken;
-import net.minecraftforge.event.AddReloadListenerEvent;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.config.ModConfigEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.loading.FMLEnvironment;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.tdddd.epca.impl.compat.EejCompat;
 import org.spongepowered.asm.mixin.Mixins;
 import org.tdddd.epca.impl.overworld.data.*;
-import org.tdddd.epca.impl.overworld.data.organ.HiveLeaderOrganEffects;
-import org.tdddd.epca.impl.overworld.data.organ.species.HiveLeaderSpeciesManager;
-import org.tdddd.epca.impl.overworld.data.organ.stats.OrganStatManager;
-import org.tdddd.epca.impl.overworld.data.organ.stats.OrganStatSummary;
 import org.tdddd.epca.impl.overworld.registry.blocks.ModBlockEntities;
+import org.tdddd.epca.impl.overworld.registry.blocks.InfestedPumpkinMotion;
 import org.tdddd.epca.impl.overworld.registry.ModBlocks;
 import org.tdddd.epca.impl.overworld.registry.capability.ILifetimeCapability;
 import org.tdddd.epca.impl.client.ClientSetup;
@@ -37,7 +30,6 @@ import org.tdddd.epca.impl.commands.*;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
 import org.tdddd.epca.impl.overworld.registry.ModEntities;
 import org.tdddd.epca.impl.events.EvolutionStageEvents;
-import org.tdddd.epca.impl.events.ShieldAttachHandler;
 import org.tdddd.epca.impl.fluid.ModFluids;
 import org.tdddd.epca.impl.overworld.registry.ModMenus;
 import org.tdddd.epca.impl.overworld.registry.items.ModCreativeTabs;
@@ -53,21 +45,19 @@ public class epca {
     public static final String MODID = "epca";
     public static final Logger LOGGER = LogManager.getLogger(MODID);
     public static ResourceLocation asResource(String path) {
-        return new ResourceLocation(MODID, path);
+        return ResourceLocation.fromNamespaceAndPath(MODID, path);
     };
 
-    public epca() {
-        Mixins.addConfiguration("epca.mixins.json");
-
-        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
-        IEventBus forgeBus = MinecraftForge.EVENT_BUS;
-        ModNetwork.register();
+    public epca(IEventBus modEventBus) {
+        IEventBus forgeBus = NeoForge.EVENT_BUS;
+        modEventBus.addListener(ModNetwork::register);
         ModCreativeTabs.CREATIVE_TABS.register(modEventBus);
         ModParticles.REGISTRY.register(modEventBus);
         ModFluids.FLUID_TYPES.register(modEventBus);
         ModFluids.FLUIDS.register(modEventBus);
         ModBlocks.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
+        org.tdddd.epca.impl.overworld.registry.items.item.LivingArmorMaterial.MATERIALS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModEntities.ENTITIES.register(modEventBus);
         ModEffects.register(modEventBus);
@@ -79,33 +69,30 @@ public class epca {
         ExperimentalConfig.register();
         WingChestManager.init();
 
-        if (org.tdddd.epca.impl.compat.EejCompat.loaded()) {
-            org.tdddd.epca.impl.compat.EejAltarCompat.registerInteraction();
-        }
+        EejCompat.registerAltarInteraction();
+        InfestedPumpkinMotion.register();
 
         if (FMLEnvironment.dist == Dist.CLIENT) {
-            modEventBus.register(ClientSetup.class);
-
             org.tdddd.epca.impl.client.render.EpcaRenderClient.init(modEventBus);
         }
 
-        modEventBus.addListener(this::commonSetup);
+        org.tdddd.epca.impl.events.ShieldCapabilityHandler.init();
+        org.tdddd.epca.impl.overworld.registry.capability.EpcaAttachments.register(modEventBus);
+        modEventBus.addListener(this::registerInventoryCapabilities);
         modEventBus.addListener(this::clientSetup);
         modEventBus.addListener(this::onModConfigChanged);
-        MinecraftForge.EVENT_BUS.register(EvolutionStageEvents.class);
-        MinecraftForge.EVENT_BUS.register(new ShieldAttachHandler());
         forgeBus.addListener(this::onRegisterCommands);
         forgeBus.addListener(this::onServerStarted);
         forgeBus.addListener(this::onAddReloadListeners);
         forgeBus.addListener(this::onPlayerTick);
     }
 
-    public static Capability<ILifetimeCapability> LIFETIME_CAPABILITY = CapabilityManager.get(new CapabilityToken<>(){});
-
-    private void commonSetup(final FMLCommonSetupEvent event) {
-        event.enqueueWork(() -> {
-            LIFETIME_CAPABILITY = CapabilityManager.get(new CapabilityToken<>(){});
-        });
+    private void registerInventoryCapabilities(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) {
+        var inventories = net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.ENTITY;
+        event.registerEntity(inventories, ModEntities.RESHAPE_LONGARMS.get(), (entity, ignored) -> entity.getInventory());
+        event.registerEntity(inventories, ModEntities.RESHAPE_YELLOWEYE.get(), (entity, ignored) -> entity.getInventory());
+        event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
+                ModBlockEntities.SWALLOW_CYST.get(), (blockEntity, side) -> blockEntity.getInventory());
     }
 
     private void clientSetup(FMLClientSetupEvent event) {
@@ -141,19 +128,9 @@ public class epca {
     }
 
     @SubscribeEvent
-    public void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase == TickEvent.Phase.END) {
-            LivingArmorBox.applyBiomassEffects(event.player);
-
-            if (!event.player.level().isClientSide()) {
-                if (HiveLeaderManager.isHiveLeader(event.player.getUUID())) {
-                    OrganStatSummary organSummary = HiveLeaderOrganEffects.tick(event.player);
-                    HiveLeaderSpeciesManager.tick(event.player, organSummary);
-                } else {
-                    HiveLeaderOrganEffects.notLeader(event.player);
-                    HiveLeaderSpeciesManager.notLeader(event.player);
-                }
-            }
+    public void onPlayerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+        if (true) {
+            LivingArmorBox.applyBiomassEffects(event.getEntity());
         }
     }
 
@@ -164,8 +141,6 @@ public class epca {
         event.addListener(new EntityBiomassCountManager());
         event.addListener(CarryConfigManager.INSTANCE);
         event.addListener(new BiomassSpawnManager());
-
-        event.addListener(new OrganStatManager());
     }
 
     public static final GameRules.Key<GameRules.BooleanValue> DO_INFESTED_FALLBACK =

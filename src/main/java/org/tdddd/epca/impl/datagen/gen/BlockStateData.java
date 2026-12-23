@@ -3,10 +3,9 @@ package org.tdddd.epca.impl.datagen.gen;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.*;
-import net.minecraftforge.client.model.generators.BlockStateProvider;
-import net.minecraftforge.client.model.generators.ModelFile;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
+import net.neoforged.neoforge.client.model.generators.ModelFile;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.tdddd.epca.impl.epca;
 
 import java.util.Objects;
@@ -34,7 +33,7 @@ public class BlockStateData extends BlockStateProvider {
 
     @Override
     protected void registerStatesAndModels() {
-        ForgeRegistries.BLOCKS.getEntries().stream()
+        net.minecraft.core.registries.BuiltInRegistries.BLOCK.entrySet().stream()
                 .filter(e -> e.getKey().location().getNamespace().equals(epca.MODID))
                 .filter(e -> !MANUAL_BLOCKS.contains(e.getKey().location().getPath()))
                 .map(java.util.Map.Entry::getValue)
@@ -86,9 +85,9 @@ public class BlockStateData extends BlockStateProvider {
         for (String suffix : suffixes) {
             if (childName.endsWith(suffix)) {
                 String parentName = childName.substring(0, childName.length() - suffix.length());
-                ResourceLocation rl = new ResourceLocation(epca.MODID, parentName);
-                if (ForgeRegistries.BLOCKS.containsKey(rl)) {
-                    return ForgeRegistries.BLOCKS.getValue(rl);
+                ResourceLocation rl = ResourceLocation.fromNamespaceAndPath(epca.MODID, parentName);
+                if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(rl)) {
+                    return net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(rl);
                 }
             }
         }
@@ -163,7 +162,7 @@ public class BlockStateData extends BlockStateProvider {
         ResourceLocation tex = blockTexture(plank);
         doorBlockWithRenderType(door, tex, tex, "cutout");
         itemModels().withExistingParent(name(door), "item/generated")
-                .texture("layer0", new ResourceLocation(epca.MODID, "item/" + name(door)));
+                .texture("layer0", ResourceLocation.fromNamespaceAndPath(epca.MODID, "item/" + name(door)));
     }
 
     private void trapdoorBlockWithItem(TrapDoorBlock trapdoor) {
@@ -200,10 +199,10 @@ public class BlockStateData extends BlockStateProvider {
     }
 
     protected String name(Block block) {
-        return Objects.requireNonNull(ForgeRegistries.BLOCKS.getKey(block)).getPath();
+        return Objects.requireNonNull(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block)).getPath();
     }
 
     protected ResourceLocation extend(ResourceLocation rl, String suffix) {
-        return new ResourceLocation(rl.getNamespace(), rl.getPath() + suffix);
+        return ResourceLocation.fromNamespaceAndPath(rl.getNamespace(), rl.getPath() + suffix);
     }
 }

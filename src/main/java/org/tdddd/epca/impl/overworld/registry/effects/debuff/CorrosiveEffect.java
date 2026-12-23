@@ -12,14 +12,16 @@ public class CorrosiveEffect extends MobEffect implements RemovableEffect {
     }
 
     @Override
-    public void applyEffectTick(LivingEntity entity, int amplifier) {
+    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
 
         int effectLevel = amplifier + 1;
         int damagePerSecond = effectLevel * 3;
 
         if (entity.tickCount % 20 == 0) {
 
-            for (ItemStack armor : entity.getArmorSlots()) {
+            for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) {
+                if (!slot.isArmor()) continue;
+                ItemStack armor = entity.getItemBySlot(slot);
 
                 if (armor.isEmpty() || !armor.isDamageableItem()) {
                     continue;
@@ -30,15 +32,16 @@ public class CorrosiveEffect extends MobEffect implements RemovableEffect {
                     armor.hurtAndBreak(
                             damagePerSecond,
                             entity,
-                            e -> {}
+                            slot
                     );
                 }
             }
         }
+        return true;
     }
 
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
 
         return true;
     }

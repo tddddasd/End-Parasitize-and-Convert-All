@@ -40,11 +40,11 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
 import org.tdddd.epca.impl.overworld.registry.ModParticles;
 import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 
 import java.util.UUID;
 import org.tdddd.epca.impl.utils.entity.InfestedUtils;
@@ -53,8 +53,8 @@ import org.tdddd.epca.impl.utils.EntityHealthUtils;
 public class InfestedPillager extends InfestedMob implements GeoEntity, Enemy, GapJumper {
     private static final EntityDataAccessor<Boolean> DATA_IS_RUNNING = SynchedEntityData.defineId(InfestedPillager.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_IS_WALKING = SynchedEntityData.defineId(InfestedPillager.class, EntityDataSerializers.BOOLEAN);
-    private static final UUID WANDER_SPEED_ID = UUID.fromString("A1766B59-7066-4402-AD81-0E3B7B6C2B9B");
-    private static final AttributeModifier WANDER_SPEED_REDUCTION = new AttributeModifier(WANDER_SPEED_ID, "Wander speed reduction", -0.35, AttributeModifier.Operation.MULTIPLY_TOTAL);
+    private static final net.minecraft.resources.ResourceLocation WANDER_SPEED_ID = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("epca", "wander_speed_id");
+    private static final AttributeModifier WANDER_SPEED_REDUCTION = new AttributeModifier(WANDER_SPEED_ID, -0.35, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
     private int ambientSoundTime;
     private static final int MIN_AMBIENT_SOUND_DELAY = 12 * 20;
@@ -70,7 +70,7 @@ public class InfestedPillager extends InfestedMob implements GeoEntity, Enemy, G
         this.xpReward = 8;
 
         this.ambientSoundTime = this.random.nextInt(MIN_AMBIENT_SOUND_DELAY, MAX_AMBIENT_SOUND_DELAY);
-        this.setMaxUpStep(0.5F);
+        this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(0.5F);
 
         this.navigation = new ParasiteGroundNavigation(this, level);
         this.moveControl = new ParasiteMoveControl(this, ParasitePathing.MAX_GAP_JUMP_HUMANOID);
@@ -233,7 +233,7 @@ public class InfestedPillager extends InfestedMob implements GeoEntity, Enemy, G
                         cloud.setWaitTime(0);
 
                         cloud.addEffect(new MobEffectInstance(
-                                ModEffects.PARA_CURSE.get(),
+                                ModEffects.PARA_CURSE,
                                 1200,
                                 1,
                                 false, true
@@ -426,14 +426,14 @@ this.discard();
     private static final EntityDataAccessor<Boolean> DATA_IS_INVULNERABLE = SynchedEntityData.defineId(InfestedPillager.class, EntityDataSerializers.BOOLEAN);
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_IS_FAKING_DEATH, false);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
+        super.defineSynchedData(dataBuilder);
+        dataBuilder.define(DATA_IS_FAKING_DEATH, false);
 
-        this.entityData.define(DATA_IS_INVULNERABLE, false);
+        dataBuilder.define(DATA_IS_INVULNERABLE, false);
 
-        this.entityData.define(DATA_IS_RUNNING, false);
-        this.entityData.define(DATA_IS_WALKING, false);
+        dataBuilder.define(DATA_IS_RUNNING, false);
+        dataBuilder.define(DATA_IS_WALKING, false);
     }
 
     public boolean isRunning() {

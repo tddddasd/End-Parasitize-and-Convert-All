@@ -7,7 +7,7 @@ import software.bernie.geckolib.model.GeoModel;
 public class WalkingSkeletonHeadModel extends GeoModel<WalkingSkeletonHead> {
     @Override
     public ResourceLocation getModelResource(WalkingSkeletonHead entity) {
-        return new ResourceLocation("epca", "geo/entity/walking_skeleton_head.geo.json");
+        return ResourceLocation.fromNamespaceAndPath("epca", "geo/entity/walking_skeleton_head.geo.json");
     }
 
     @Override
@@ -17,6 +17,6 @@ public class WalkingSkeletonHeadModel extends GeoModel<WalkingSkeletonHead> {
 
     @Override
     public ResourceLocation getAnimationResource(WalkingSkeletonHead entity) {
-        return new ResourceLocation("epca", "animations/walking_skeleton_head.animation.json");
+        return ResourceLocation.fromNamespaceAndPath("epca", "animations/walking_skeleton_head.animation.json");
     }
 }

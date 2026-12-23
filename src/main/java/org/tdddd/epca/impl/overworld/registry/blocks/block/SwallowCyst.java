@@ -1,5 +1,7 @@
 package org.tdddd.epca.impl.overworld.registry.blocks.block;
 
+import org.tdddd.epca.impl.utils.ItemCustomData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,6 +14,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -26,8 +29,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.network.NetworkHooks;
+import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 import org.tdddd.epca.impl.overworld.registry.blocks.InfestedBlockInterface;
 import org.tdddd.epca.impl.overworld.registry.blocks.ModBlockEntities;
@@ -35,6 +37,11 @@ import org.tdddd.epca.impl.overworld.registry.blocks.block.entity.SwallowCystBlo
 import org.tdddd.epca.impl.overworld.registry.entities.entity.infested.InfestedSilverfish;
 
 public class SwallowCyst extends BaseEntityBlock implements InfestedBlockInterface {
+    public static final com.mojang.serialization.MapCodec<SwallowCyst> CODEC = com.mojang.serialization.MapCodec.unit(SwallowCyst::new);
+
+    @Override
+    protected com.mojang.serialization.MapCodec<SwallowCyst> codec() { return CODEC; }
+
     public static final BooleanProperty LIVING = BooleanProperty.create("living");
     protected static final VoxelShape SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 8.0D, 14.0D);
 
@@ -108,12 +115,12 @@ public class SwallowCyst extends BaseEntityBlock implements InfestedBlockInterfa
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         ItemStack stack = new ItemStack(this);
         boolean living = state.getValue(LIVING);
         CompoundTag tag = new CompoundTag();
         tag.putBoolean("Living", living);
-        stack.setTag(tag);
+        ItemCustomData.write(stack, tag);
         return stack;
     }
 
@@ -121,19 +128,19 @@ public class SwallowCyst extends BaseEntityBlock implements InfestedBlockInterfa
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         ItemStack stack = context.getItemInHand();
         boolean living = true;
-        if (stack.hasTag() && stack.getTag().contains("Living")) {
-            living = stack.getTag().getBoolean("Living");
+        if (ItemCustomData.has(stack) && ItemCustomData.read(stack).contains("Living")) {
+            living = ItemCustomData.read(stack).getBoolean("Living");
         }
         return this.defaultBlockState().setValue(LIVING, living);
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide) {
             BlockEntity be = level.getBlockEntity(pos);
             if (be instanceof SwallowCystBlockEntity cyst) {
 
-                NetworkHooks.openScreen((ServerPlayer) player, cyst, buf -> buf.writeBlockPos(pos));
+                ((ServerPlayer) player).openMenu(cyst, buf -> buf.writeBlockPos(pos));
                 return InteractionResult.CONSUME;
             }
         }

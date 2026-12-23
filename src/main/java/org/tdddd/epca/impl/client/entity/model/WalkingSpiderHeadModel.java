@@ -8,7 +8,7 @@ public class WalkingSpiderHeadModel extends GeoModel<WalkingSpiderHead> {
 
     @Override
     public ResourceLocation getModelResource(WalkingSpiderHead entity) {
-        return new ResourceLocation("epca", "geo/entity/walking_spider_head.geo.json");
+        return ResourceLocation.fromNamespaceAndPath("epca", "geo/entity/walking_spider_head.geo.json");
     }
 
     @Override
@@ -18,6 +18,6 @@ public class WalkingSpiderHeadModel extends GeoModel<WalkingSpiderHead> {
 
     @Override
     public ResourceLocation getAnimationResource(WalkingSpiderHead entity) {
-        return new ResourceLocation("epca", "animations/walking_spider_head.animation.json");
+        return ResourceLocation.fromNamespaceAndPath("epca", "animations/walking_spider_head.animation.json");
     }
 }

@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "org.tdddd.yawning_neko_api.mixin",
+  "compatibilityLevel": "JAVA_21",
+
+  "mixins": [
+    "LivingEntityMixin",
+    "LivingEntitySetHealthMixin",
+    "LivingEntityHealthMixin"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

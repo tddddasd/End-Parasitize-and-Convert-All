@@ -1,7 +1,7 @@
 package org.tdddd.epca.impl.overworld.data;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.tdddd.epca.impl.network.ModNetwork;
 import org.tdddd.epca.impl.network.packet.s2c.SyncLikeBiomeBatchPacket;
 
@@ -196,7 +196,6 @@ public final class LikeBiomeSync {
     }
 
     private static void send(ServerLevel level, Map<Long, LikeBiome> upserts, List<Long> removals) {
-        ModNetwork.INSTANCE.send(PacketDistributor.DIMENSION.with(level::dimension),
-                new SyncLikeBiomeBatchPacket(level.dimension().location(), upserts, removals));
+        ModNetwork.sendToDimension(level, new SyncLikeBiomeBatchPacket(level.dimension().location(), upserts, removals));
     }
 }

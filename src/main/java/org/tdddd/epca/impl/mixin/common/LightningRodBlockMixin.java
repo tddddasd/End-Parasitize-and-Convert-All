@@ -84,7 +84,7 @@ public class LightningRodBlockMixin {
 
         if (entities instanceof Player player && HiveLeaderManager.isHiveLeader(player.getUUID())) {
             for (LivingEntity entity : entities) {
-                entity.addEffect(new MobEffectInstance(ModEffects.RAGE.get(), 600, finalLevel - 1, false, true));
+                entity.addEffect(new MobEffectInstance(ModEffects.RAGE, 600, finalLevel - 1, false, true));
                 entity.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 600, finalLevel - 1, false, true));
                 entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 600, finalLevel - 1, false, true));
             }
@@ -92,7 +92,7 @@ public class LightningRodBlockMixin {
 
         if (!(entities instanceof Player)) {
             for (LivingEntity entity : entities) {
-                entity.addEffect(new MobEffectInstance(ModEffects.RAGE.get(), 600, finalLevel - 1, false, true));
+                entity.addEffect(new MobEffectInstance(ModEffects.RAGE, 600, finalLevel - 1, false, true));
                 entity.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 600, finalLevel - 1, false, true));
                 entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 600, finalLevel - 1, false, true));
             }

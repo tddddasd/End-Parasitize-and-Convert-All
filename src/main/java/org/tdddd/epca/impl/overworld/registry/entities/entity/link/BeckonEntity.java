@@ -44,12 +44,12 @@ import org.tdddd.epca.impl.overworld.registry.ModParticles;
 import org.tdddd.epca.impl.overworld.registry.blocks.BlockConversionManager;
 import org.tdddd.epca.impl.overworld.registry.blocks.InfestedBlockInterface;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.Objects;
@@ -171,23 +171,23 @@ public abstract class BeckonEntity extends PathfinderMob implements GeoEntity, E
     }
 
     @Override
-    public void onAddedToWorld() {
-        super.onAddedToWorld();
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
         if (this.entityData.get(IS_RISING)) {
             startRiseEffect();
         }
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(TICK_COUNT, 0);
-        this.entityData.define(ANIMATION_STATE, ANIM_STATE_IDLE);
-        this.entityData.define(IS_RISING, false);
-        this.entityData.define(RISE_TIMER, 0);
-        this.entityData.define(TARGET_Y, 0.0f);
-        this.entityData.define(TARGET_X, 0.0f);
-        this.entityData.define(TARGET_Z, 0.0f);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
+        super.defineSynchedData(dataBuilder);
+        dataBuilder.define(TICK_COUNT, 0);
+        dataBuilder.define(ANIMATION_STATE, ANIM_STATE_IDLE);
+        dataBuilder.define(IS_RISING, false);
+        dataBuilder.define(RISE_TIMER, 0);
+        dataBuilder.define(TARGET_Y, 0.0f);
+        dataBuilder.define(TARGET_X, 0.0f);
+        dataBuilder.define(TARGET_Z, 0.0f);
     }
 
     public void setRiseTarget(Vec3 targetPosition) {
@@ -241,10 +241,6 @@ public abstract class BeckonEntity extends PathfinderMob implements GeoEntity, E
         return super.hurt(source, amount);
     }
 
-    @Override
-    public boolean canBreatheUnderwater() {
-        return true;
-    }
 
     @Override
     public boolean isPushedByFluid() {
@@ -744,8 +740,8 @@ public abstract class BeckonEntity extends PathfinderMob implements GeoEntity, E
     public void die(@NotNull DamageSource damageSource) {
         var config = org.tdddd.yawning_neko_api.data.DamageAdaptation.getEntityConfig(this);
         if (config != null) {
-            var data = this.getCapability(
-                    org.tdddd.yawning_neko_api.data.IAdaptationData.CAPABILITY).orElse(null);
+            var data = this.getData(
+                    org.tdddd.yawning_neko_api.data.IAdaptationData.CAPABILITY);
             org.apache.logging.log4j.LogManager.getLogger("epca").info(
                     "[beckon] " + this.getClass().getSimpleName()
                             + " die: minKills=0"

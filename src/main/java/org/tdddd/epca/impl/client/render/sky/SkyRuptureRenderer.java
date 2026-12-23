@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import org.tdddd.epca.impl.client.render.compat.IrisShaderCompat;
 import org.tdddd.epca.impl.client.render.compat.LateRenderState;
 
 public final class SkyRuptureRenderer {
@@ -18,23 +17,9 @@ public final class SkyRuptureRenderer {
     private SkyRuptureRenderer() {
     }
 
-    public static void update() {
-        SkyRuptureEffect.update();
-    }
-
-    public static void renderAfterSky() {
-        if (!IrisShaderCompat.isShaderPackActive()) {
-            drawIfActive();
-        }
-    }
-
+    // Draw after world/shader-pack compositing, before the hand pass clears scene depth.
+    // Using the same late pass also covers packs that replace the vanilla sky entirely.
     public static void renderDeferred() {
-        if (IrisShaderCompat.isShaderPackActive()) {
-            drawIfActive();
-        }
-    }
-
-    private static void drawIfActive() {
         if (!SkyRuptureEffect.isActive()) {
             return;
         }
@@ -49,7 +34,6 @@ public final class SkyRuptureRenderer {
             return;
         }
 
-        SkyRuptureShaders.markSpritesActive();
 
         applyCameraUniforms(mc.gameRenderer.getMainCamera());
         applyEffectUniforms();
@@ -60,10 +44,10 @@ public final class SkyRuptureRenderer {
         try {
             VertexConsumer consumer = buffers.getBuffer(SkyRuptureRenderType.SKY_RUPTURE);
 
-            consumer.vertex(0.0f, 0.0f, 0.0f).endVertex();
-            consumer.vertex(1.0f, 0.0f, 0.0f).endVertex();
-            consumer.vertex(1.0f, 1.0f, 0.0f).endVertex();
-            consumer.vertex(0.0f, 1.0f, 0.0f).endVertex();
+            consumer.addVertex(0.0f, 0.0f, 0.0f);
+            consumer.addVertex(1.0f, 0.0f, 0.0f);
+            consumer.addVertex(1.0f, 1.0f, 0.0f);
+            consumer.addVertex(0.0f, 1.0f, 0.0f);
             buffers.endBatch(SkyRuptureRenderType.SKY_RUPTURE);
         } finally {
             LateRenderState.finishMainTargetPass();
@@ -98,42 +82,13 @@ public final class SkyRuptureRenderer {
 
     private static void applyEffectUniforms() {
         setFloat(SkyRuptureShaders.uTime, SkyRuptureEffect.elapsedSeconds());
-        setFloat(SkyRuptureShaders.uProgress, SkyRuptureEffect.progress());
         setFloat(SkyRuptureShaders.uBreakAmount, SkyRuptureEffect.breakAmount());
         setFloat(SkyRuptureShaders.uFade, SkyRuptureEffect.fade());
-        setFloat(SkyRuptureShaders.uSeed, SkyRuptureEffect.seed());
-
-        setVec2(SkyRuptureShaders.uPatternOffset,
-                SkyRuptureEffect.patternOffsetX(), SkyRuptureEffect.patternOffsetY());
-
-        setVec3(SkyRuptureShaders.uRimColor,
-                SkyRuptureEffect.rimRed(), SkyRuptureEffect.rimGreen(), SkyRuptureEffect.rimBlue());
-        setVec3(SkyRuptureShaders.uVoidColor,
-                SkyRuptureEffect.voidRed(), SkyRuptureEffect.voidGreen(), SkyRuptureEffect.voidBlue());
-        setVec3(SkyRuptureShaders.uFlashColor,
-                SkyRuptureEffect.flashRed(), SkyRuptureEffect.flashGreen(), SkyRuptureEffect.flashBlue());
-
-        setFloatArray(SkyRuptureShaders.uCosmicUvs, SkyRuptureShaders.COSMIC_UVS);
-
-        setFloat(SkyRuptureShaders.uSkyDarkProgress, DarknessDevourEffect.skyProgress());
-        setFloat(SkyRuptureShaders.uSkyDarkOpacity, DarknessDevourEffect.skyOpacity());
-    }
-
-    private static void setFloatArray(Uniform uniform, float[] values) {
-        if (uniform != null) {
-            uniform.set(values);
-        }
     }
 
     private static void setFloat(Uniform uniform, float value) {
         if (uniform != null) {
             uniform.set(value);
-        }
-    }
-
-    private static void setVec2(Uniform uniform, float x, float y) {
-        if (uniform != null) {
-            uniform.set(x, y);
         }
     }
 

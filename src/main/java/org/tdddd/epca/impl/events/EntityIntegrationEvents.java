@@ -5,12 +5,11 @@ import com.google.gson.GsonBuilder;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.world.entity.Entity;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.overworld.data.EntityIntegrationManager;
 import org.tdddd.epca.impl.overworld.data.EntityIntegrationManager.EntityIntegrationRule;
 import org.tdddd.epca.impl.overworld.data.EntityIntegrationManager.EntityRequirement;
@@ -24,7 +23,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
 
-@Mod.EventBusSubscriber
+@net.neoforged.fml.common.EventBusSubscriber
 public class EntityIntegrationEvents {
 
     private static final int CHECK_INTERVAL = 5;
@@ -37,8 +36,8 @@ public class EntityIntegrationEvents {
     private static final long CONFIG_RELOAD_INTERVAL = 1200;
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase == TickEvent.Phase.END) {
+    public static void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+        if (true) {
             EntityIntegrationManager.tick();
 
             long currentTick = event.getServer().getTickCount();
@@ -91,13 +90,12 @@ public class EntityIntegrationEvents {
     }
 
     private static void checkWorldForIntegrations(ServerLevel level) {
-        List<Mob> allEntities = level.getEntitiesOfClass(
-                Mob.class,
-                level.getWorldBorder().getCollisionShape().bounds(),
-                EntityIntegrationEvents::isEpcaMob
-        );
-        for (Mob entity : allEntities) {
-            checkEntityForAllIntegrationRules(level, entity);
+        List<Mob> candidates = new ArrayList<>();
+        for (Entity loaded : level.getAllEntities()) {
+            if (loaded instanceof Mob mob && isEpcaMob(mob)) candidates.add(mob);
+        }
+        for (Mob candidate : candidates) {
+            if (candidate.isAlive()) checkEntityForAllIntegrationRules(level, candidate);
         }
     }
 
@@ -182,7 +180,8 @@ public class EntityIntegrationEvents {
     }
 
     @SubscribeEvent
-    public static void onEntityUpdate(LivingEvent.LivingTickEvent event) {
+    public static void onEntityUpdate(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof net.minecraft.world.entity.LivingEntity)) return;
         if (event.getEntity() instanceof Mob mob &&
                 mob.level() instanceof ServerLevel serverLevel) {
             String entityId = getEntityId(mob);
@@ -210,6 +209,6 @@ public class EntityIntegrationEvents {
     }
 
     private static String getEntityId(Mob entity) {
-        return ForgeRegistries.ENTITY_TYPES.getKey(entity.getType()).toString();
+        return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
     }
 }

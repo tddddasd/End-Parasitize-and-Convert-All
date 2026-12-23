@@ -5,7 +5,6 @@ import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -22,51 +21,29 @@ public abstract class EnchantmentMenuMixin {
         return ((EnchantmentMenuAccessor) (Object) this).epca$getEnchantSlots();
     }
 
-    @Inject(
-            method = "clickMenuButton",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/Container;getItem(I)Lnet/minecraft/world/item/ItemStack;",
-                    shift = At.Shift.AFTER
-            )
-    )
-    private void addCurses(Player player, int buttonId, CallbackInfoReturnable<Boolean> cir) {
-        ItemStack lapis = this.epca$slots().getItem(1);
-        if (!(lapis.getItem() instanceof InfestedLapisLazuli)) return;
+    @org.spongepowered.asm.mixin.Unique
+    private boolean epca$usingInfestedLapis;
 
-        ItemStack enchantedItem = this.epca$slots().getItem(0);
-        if (enchantedItem.isEmpty()) return;
+    @Inject(method = "clickMenuButton", at = @At("HEAD"))
+    private void rememberCatalyst(Player player, int button, CallbackInfoReturnable<Boolean> ci) {
+        epca$usingInfestedLapis = !player.level().isClientSide
+                && epca$slots().getItem(1).getItem() instanceof InfestedLapisLazuli;
+    }
 
-        Map<Enchantment, Integer> enchantments = EnchantmentHelper.getEnchantments(enchantedItem);
-
-        List<Enchantment> curses = new ArrayList<>();
-        for (Enchantment ench : ForgeRegistries.ENCHANTMENTS) {
-            if (ench.isCurse()) {
-                curses.add(ench);
+    @Inject(method = "clickMenuButton", at = @At("RETURN"))
+    private void addCurses(Player player, int button, CallbackInfoReturnable<Boolean> ci) {
+        if (!epca$usingInfestedLapis || !ci.getReturnValueZ()) return;
+        ItemStack stack = epca$slots().getItem(0);
+        if (stack.isEmpty()) return;
+        var registry = player.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        var curseTag = registry.getTag(net.minecraft.tags.EnchantmentTags.CURSE);
+        if (curseTag.isEmpty()) return;
+        var curses = new ArrayList<>(curseTag.get().stream().toList());
+        EnchantmentHelper.updateEnchantments(stack, enchantments -> {
+            for (int i = 0; i < 2 && !curses.isEmpty(); i++) {
+                var curse = curses.remove(player.getRandom().nextInt(curses.size()));
+                enchantments.upgrade(curse, 1);
             }
-        }
-
-        if (curses.isEmpty()) return;
-
-        List<Enchantment> selected = new ArrayList<>();
-        if (curses.size() == 1) {
-            selected.add(curses.get(0));
-        } else {
-            Enchantment first = curses.get(player.getRandom().nextInt(curses.size()));
-            selected.add(first);
-            Enchantment second;
-            do {
-                second = curses.get(player.getRandom().nextInt(curses.size()));
-            } while (second == first);
-            selected.add(second);
-        }
-
-        for (Enchantment curse : selected) {
-            if (!enchantments.containsKey(curse)) {
-                enchantments.put(curse, 1);
-            }
-        }
-
-        EnchantmentHelper.setEnchantments(enchantments, enchantedItem);
+        });
     }
 }

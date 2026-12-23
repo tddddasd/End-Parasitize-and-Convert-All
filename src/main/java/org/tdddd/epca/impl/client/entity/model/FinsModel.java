@@ -8,7 +8,7 @@ import software.bernie.geckolib.model.GeoModel;
 public class FinsModel extends GeoModel<Fins> {
     @Override
     public ResourceLocation getModelResource(Fins entity) {
-        return new ResourceLocation(epca.MODID, "geo/entity/fins.geo.json");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "geo/entity/fins.geo.json");
     }
 
     @Override
@@ -18,6 +18,6 @@ public class FinsModel extends GeoModel<Fins> {
 
     @Override
     public ResourceLocation getAnimationResource(Fins entity) {
-        return new ResourceLocation(epca.MODID, "animations/fins.animation.json");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "animations/fins.animation.json");
     }
 }

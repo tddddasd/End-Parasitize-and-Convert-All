@@ -47,7 +47,7 @@ public final class ArayaSlashRenderType extends RenderType {
                 .setWriteMaskState(COLOR_WRITE)
                 .setCullState(NO_CULL)
                 .createCompositeState(false);
-        return RenderType.create(name, DefaultVertexFormat.POSITION_COLOR_TEX, VertexFormat.Mode.QUADS,
+        return RenderType.create(name, DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS,
                 1536, false, true, state);
     }
 }

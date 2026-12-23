@@ -1,5 +1,7 @@
 package org.tdddd.epca.impl.events;
 
+import org.tdddd.epca.impl.utils.ItemCustomData;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -15,7 +17,7 @@ public final class ArayaTiansha {
         if (stack == null || stack.isEmpty()) {
             return 0;
         }
-        CompoundTag tag = stack.getTag();
+        CompoundTag tag = ItemCustomData.read(stack);
         if (tag == null || !tag.contains(ArayaConstants.TIANSHA_KEY)) {
             return 0;
         }
@@ -27,13 +29,13 @@ public final class ArayaTiansha {
             return;
         }
         if (value <= 0) {
-            CompoundTag tag = stack.getTag();
+            CompoundTag tag = ItemCustomData.read(stack);
             if (tag != null) {
-                tag.remove(ArayaConstants.TIANSHA_KEY);
+                ItemCustomData.update(stack, data -> data.remove(ArayaConstants.TIANSHA_KEY));
             }
             return;
         }
-        stack.getOrCreateTag().putInt(ArayaConstants.TIANSHA_KEY, value);
+        ItemCustomData.update(stack, tag -> tag.putInt(ArayaConstants.TIANSHA_KEY, value));
     }
 
     public static int increment(ItemStack stack) {

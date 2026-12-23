@@ -14,8 +14,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 import java.io.InputStreamReader;
 import java.lang.reflect.Field;
@@ -215,7 +215,8 @@ public class EPCANoteTabData {
         if (advancementId == null || advancementId.isEmpty()) return true;
         ResourceLocation id = ResourceLocation.tryParse(advancementId);
         if (id == null) return false;
-        Advancement advancement = advancements.getAdvancements().get(id);
+        var holder = advancements.get(id);
+                var advancement = holder == null ? null : holder.value();
         if (advancement == null) return false;
 
         try {

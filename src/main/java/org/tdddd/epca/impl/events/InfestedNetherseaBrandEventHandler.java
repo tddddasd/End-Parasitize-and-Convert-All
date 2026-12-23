@@ -8,10 +8,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
-import net.minecraftforge.event.level.BlockEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.registry.blocks.block.InfestedNetherseaBrandGrown;
 import org.tdddd.epca.impl.overworld.registry.blocks.block.InfestedNetherseaBrandSolid;
@@ -20,9 +20,9 @@ import java.lang.reflect.Method;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
-import net.minecraftforge.event.entity.living.LivingEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
 
-@Mod.EventBusSubscriber(modid = epca.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID, bus = net.neoforged.fml.common.EventBusSubscriber.Bus.GAME)
 public class InfestedNetherseaBrandEventHandler {
     private static boolean sanityAvailable = false;
     private static Method deductMethod = null;
@@ -32,9 +32,7 @@ public class InfestedNetherseaBrandEventHandler {
             Class<?> clazz = Class.forName("net.mcreator.caerulaarbor.procedures.DeductPlayerSanityProcedure");
             deductMethod = clazz.getMethod("execute", Entity.class, double.class);
             sanityAvailable = true;
-        } catch (Exception e) {
-
-        }
+        } catch (Exception e) {}
     }
 
     private static void applySanityDamage(LivingEntity target, Level level, double amount) {
@@ -47,9 +45,9 @@ public class InfestedNetherseaBrandEventHandler {
     }
 
     private static void removeEffect(Player player, String modid, String path) {
-        MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(new ResourceLocation(modid, path));
+        MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(ResourceLocation.fromNamespaceAndPath(modid, path));
         if (effect != null) {
-            player.removeEffect(effect);
+            player.removeEffect(net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect));
         }
     }
 
@@ -87,6 +85,7 @@ public class InfestedNetherseaBrandEventHandler {
             }
 
             removeEffect(player, "caerula_arbor", "frozen");
+            removeEffect(player, "caerula_arbor_reunite", "frozen");
             removeEffect(player, "epca", "deep_sneak");
 
             giveItem(player, new ItemStack(ModItems.RESHAPE_SHELL.get()));
@@ -100,7 +99,8 @@ public class InfestedNetherseaBrandEventHandler {
     }
 
     @SubscribeEvent
-    public static void onLivingTick(LivingEvent.LivingTickEvent event) {
+    public static void onLivingTick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof LivingEntity)) return;
         if (event.getEntity().level().isClientSide) return;
         if (!(event.getEntity() instanceof Player player)) return;
 

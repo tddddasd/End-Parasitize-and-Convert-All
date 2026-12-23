@@ -4,7 +4,7 @@ import com.mojang.blaze3d.shaders.Uniform;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.client.event.RegisterShadersEvent;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import org.tdddd.epca.impl.client.render.ItemShaderRenderTypes;
 import org.tdddd.epca.impl.epca;
 
@@ -29,7 +29,7 @@ public final class EpcaShaders {
         try {
             event.registerShader(
                     new ShaderInstance(event.getResourceProvider(),
-                            new ResourceLocation(epca.MODID, "corruption"),
+                            ResourceLocation.fromNamespaceAndPath(epca.MODID, "corruption"),
                             DefaultVertexFormat.BLOCK),
                     shader -> {
                         corruptionShader = shader;

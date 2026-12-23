@@ -47,13 +47,10 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
@@ -67,18 +64,20 @@ import org.tdddd.epca.impl.overworld.registry.blocks.block.SwallowCyst;
 import org.tdddd.epca.impl.overworld.registry.blocks.block.entity.SwallowCystBlockEntity;
 import org.tdddd.epca.impl.overworld.data.EvolutionManager;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.*;
 import org.tdddd.epca.impl.utils.EntityHealthUtils;
 
 public class ReshapeLongarms extends PathfinderMob implements GeoEntity, Enemy, GapJumper {
+    public ItemStackHandler getInventory() { return inventory; }
+
     private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
     private static final EntityDataAccessor<Boolean> DATA_IS_RUNNING = SynchedEntityData.defineId(ReshapeLongarms.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_IS_WALKING = SynchedEntityData.defineId(ReshapeLongarms.class, EntityDataSerializers.BOOLEAN);
@@ -132,7 +131,7 @@ public class ReshapeLongarms extends PathfinderMob implements GeoEntity, Enemy, 
     public ReshapeLongarms(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         this.xpReward = 45;
-        this.setMaxUpStep(1.6F);
+        this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(1.6F);
         this.navigation = new LongarmsGroundNavigation(this, level);
         this.moveControl = new ParasiteMoveControl(this, ParasitePathing.MAX_GAP_JUMP_RESHAPE_LONGARMS);
 
@@ -145,14 +144,10 @@ public class ReshapeLongarms extends PathfinderMob implements GeoEntity, Enemy, 
         super.jumpFromGround();
     }
 
-    @Override
-    protected float getStandingEyeHeight(Pose pose, EntityDimensions dimensions) {
-        return 3.6F;
-    }
 
     @Override
-    public EntityDimensions getDimensions(Pose pose) {
-        return EntityDimensions.fixed(2.0F, 4.0F);
+    protected EntityDimensions getDefaultDimensions(Pose pose) {
+        return EntityDimensions.fixed(2.0F, 4.0F).withEyeHeight(3.6F);
     }
 
     @Override
@@ -360,7 +355,7 @@ public class ReshapeLongarms extends PathfinderMob implements GeoEntity, Enemy, 
                 entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 300, 0, false, true, true));
             } else {
 
-                entity.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 600, 1, false, true, true));
+                entity.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 600, 1, false, true, true));
                 entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 300, 0, false, true, true));
                 entity.addEffect(new MobEffectInstance(MobEffects.HUNGER, 300, 0, false, true, true));
             }
@@ -454,7 +449,7 @@ public class ReshapeLongarms extends PathfinderMob implements GeoEntity, Enemy, 
                 spawnZ = this.getZ();
             }
 
-            if (ModParticles.WAVE_SMALL.isPresent()) {
+            if (ModParticles.WAVE_SMALL.isBound()) {
                 serverLevel.sendParticles(ModParticles.WAVE_SMALL.get(), spawnX, spawnY, spawnZ, 1, 0, 0, 0, 0.0);
             }
 
@@ -526,7 +521,7 @@ public class ReshapeLongarms extends PathfinderMob implements GeoEntity, Enemy, 
         for (LivingEntity entity : entities) {
             UUID entityId = entity.getUUID();
             if (!affectedEntities.contains(entityId)) {
-                entity.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 200, 2, false, true, true));
+                entity.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 200, 2, false, true, true));
                 entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 300, 1, false, true, true));
                 entity.addEffect(new MobEffectInstance(MobEffects.HUNGER, 300, 1, false, true, true));
                 affectedEntities.add(entityId);
@@ -1018,7 +1013,7 @@ public class ReshapeLongarms extends PathfinderMob implements GeoEntity, Enemy, 
                         serverLevel.getServer().tell(new TickTask(serverLevel.getServer().getTickCount() + delay, () -> spawnRemainsBlocksAt(serverLevel, deathPos, RandomSource.create(seed))));
                         AreaEffectCloud cloud = new AreaEffectCloud(serverLevel, deathPos.getX() + 0.5, deathPos.getY() + 0.5, deathPos.getZ() + 0.5);
                         cloud.setRadius(1.5F); cloud.setDuration(60); cloud.setRadiusPerTick(0); cloud.setWaitTime(0);
-                        cloud.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 1200, 1, false, true));
+                        cloud.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 1200, 1, false, true));
                         cloud.addEffect(new MobEffectInstance(MobEffects.POISON, 200, 0, false, true));
                         serverLevel.addFreshEntity(cloud);
                     }
@@ -1132,8 +1127,7 @@ public class ReshapeLongarms extends PathfinderMob implements GeoEntity, Enemy, 
             super.travel(travelVector);
         }
     }
-    @Override public boolean canBreatheUnderwater() { return true; }
-    @Override protected void jumpFromGround() {
+    @Override public void jumpFromGround() {
         if (isShockwaveAttacking() || shockwaveCooldownTimer > 0 || isGassing() || isStomping()) return;
         super.jumpFromGround();
         this.setDeltaMovement(this.getDeltaMovement().x, 1.0D, this.getDeltaMovement().z);
@@ -1256,27 +1250,25 @@ public class ReshapeLongarms extends PathfinderMob implements GeoEntity, Enemy, 
     }
 
     private boolean isInventoryEmpty() { for (int i = 0; i < inventory.getSlots(); i++) if (!inventory.getStackInSlot(i).isEmpty()) return false; return true; }
-    @Override public void addAdditionalSaveData(CompoundTag tag) { super.addAdditionalSaveData(tag); tag.put("Inventory", inventory.serializeNBT()); }
-    @Override public void readAdditionalSaveData(CompoundTag tag) { super.readAdditionalSaveData(tag); if (tag.contains("Inventory")) inventory.deserializeNBT(tag.getCompound("Inventory")); }
-    @Override public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) { if (cap == ForgeCapabilities.ITEM_HANDLER) return itemHandler.cast(); return super.getCapability(cap, side); }
-    @Override public void invalidateCaps() { super.invalidateCaps(); itemHandler.invalidate(); }
+    @Override public void addAdditionalSaveData(CompoundTag tag) { super.addAdditionalSaveData(tag); tag.put("Inventory", inventory.serializeNBT(registryAccess())); }
+    @Override public void readAdditionalSaveData(CompoundTag tag) { super.readAdditionalSaveData(tag); if (tag.contains("Inventory")) inventory.deserializeNBT(registryAccess(), tag.getCompound("Inventory")); }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_IS_FAKING_DEATH, false);
-        this.entityData.define(DATA_IS_INVULNERABLE, false);
-        this.entityData.define(DATA_IS_RUNNING, false);
-        this.entityData.define(DATA_IS_WALKING, false);
-        this.entityData.define(DATA_IS_ATTACKING, false);
-        this.entityData.define(DATA_ATTACK_TYPE, 0);
-        this.entityData.define(DATA_IS_SHOCKWAVE_ATTACKING, false);
-        this.entityData.define(DATA_SHOCKWAVE_TIMER, 0);
-        this.entityData.define(DATA_IS_GASSING, false);
-        this.entityData.define(DATA_GASSING_TIMER, 0);
-        this.entityData.define(DATA_IS_STOMPING, false);
-        this.entityData.define(DATA_STOMP_TYPE, 0);
-        this.entityData.define(DATA_STOMP_TIMER, 0);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
+        super.defineSynchedData(dataBuilder);
+        dataBuilder.define(DATA_IS_FAKING_DEATH, false);
+        dataBuilder.define(DATA_IS_INVULNERABLE, false);
+        dataBuilder.define(DATA_IS_RUNNING, false);
+        dataBuilder.define(DATA_IS_WALKING, false);
+        dataBuilder.define(DATA_IS_ATTACKING, false);
+        dataBuilder.define(DATA_ATTACK_TYPE, 0);
+        dataBuilder.define(DATA_IS_SHOCKWAVE_ATTACKING, false);
+        dataBuilder.define(DATA_SHOCKWAVE_TIMER, 0);
+        dataBuilder.define(DATA_IS_GASSING, false);
+        dataBuilder.define(DATA_GASSING_TIMER, 0);
+        dataBuilder.define(DATA_IS_STOMPING, false);
+        dataBuilder.define(DATA_STOMP_TYPE, 0);
+        dataBuilder.define(DATA_STOMP_TIMER, 0);
     }
 
     public boolean isRunning() { return this.entityData.get(DATA_IS_RUNNING); }
@@ -1328,7 +1320,7 @@ public class ReshapeLongarms extends PathfinderMob implements GeoEntity, Enemy, 
     @Override public boolean canStandOnFluid(net.minecraft.world.level.material.FluidState fluid) { return false; }
 
     private final ItemStackHandler inventory = new ItemStackHandler(27) { @Override protected void onContentsChanged(int slot) {} };
-    private LazyOptional<IItemHandler> itemHandler = LazyOptional.of(() -> inventory);
+
 
     private ItemStack addItemToInventory(ItemStack stack) {
         if (stack.isEmpty()) return ItemStack.EMPTY;
@@ -1427,7 +1419,7 @@ public class ReshapeLongarms extends PathfinderMob implements GeoEntity, Enemy, 
     }
 
     @Override
-    public net.minecraftforge.entity.PartEntity<?>[] getParts() {
+    public net.neoforged.neoforge.entity.PartEntity<?>[] getParts() {
         if (this.frontPart == null) {
             this.frontPart = new CustomPart(this, 2.0F, 2.0F, false);
         }
@@ -1435,8 +1427,8 @@ public class ReshapeLongarms extends PathfinderMob implements GeoEntity, Enemy, 
             this.backPart = new CustomPart(this, 1.0F, 1.0F, true);
         }
         return backPartRemoved || this.backPart == null
-                ? new net.minecraftforge.entity.PartEntity<?>[]{this.frontPart}
-                : new net.minecraftforge.entity.PartEntity<?>[]{this.frontPart, this.backPart};
+                ? new net.neoforged.neoforge.entity.PartEntity<?>[]{this.frontPart}
+                : new net.neoforged.neoforge.entity.PartEntity<?>[]{this.frontPart, this.backPart};
     }
 
     private CustomPart frontPart;
@@ -1459,7 +1451,7 @@ public class ReshapeLongarms extends PathfinderMob implements GeoEntity, Enemy, 
         super.remove(reason);
     }
 
-    public static class CustomPart extends net.minecraftforge.entity.PartEntity<ReshapeLongarms> {
+    public static class CustomPart extends net.neoforged.neoforge.entity.PartEntity<ReshapeLongarms> {
 
         private static final EntityDataAccessor<Integer> DATA_PARENT_ID =
                 SynchedEntityData.defineId(CustomPart.class, EntityDataSerializers.INT);
@@ -1477,12 +1469,8 @@ public class ReshapeLongarms extends PathfinderMob implements GeoEntity, Enemy, 
 
         public CustomPart(ReshapeLongarms parent, float width, float height, boolean isBack) {
             super(parent);
-            this.parent = parent;
-            this.partWidth = width;
-            this.partHeight = height;
-            this.partIsBack = isBack;
+            init(parent, width, height, isBack);
             this.setNoGravity(true);
-            this.refreshDimensions();
         }
 
         public void init(ReshapeLongarms parent, float width, float height, boolean isBack) {
@@ -1500,7 +1488,11 @@ public class ReshapeLongarms extends PathfinderMob implements GeoEntity, Enemy, 
         }
 
         @Override
-        protected void defineSynchedData() {
+        protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
+            dataBuilder.define(DATA_PARENT_ID, 0);
+            dataBuilder.define(DATA_IS_BACK, false);
+            dataBuilder.define(DATA_WIDTH, 1.0F);
+            dataBuilder.define(DATA_HEIGHT, 1.0F);
         }
 
         @Override
@@ -1535,8 +1527,8 @@ public class ReshapeLongarms extends PathfinderMob implements GeoEntity, Enemy, 
         }
 
         @Override
-        public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getAddEntityPacket() {
-            return new net.minecraft.network.protocol.game.ClientboundAddEntityPacket(this, this.parent == null ? 0 : this.parent.getId());
+        public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getAddEntityPacket(net.minecraft.server.level.ServerEntity serverEntity) {
+            return new net.minecraft.network.protocol.game.ClientboundAddEntityPacket(this, serverEntity, this.parent == null ? 0 : this.parent.getId());
         }
 
         @Override

@@ -8,11 +8,10 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ViewportEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.data.LikeBiome;
 import org.tdddd.epca.impl.overworld.data.LikeBiomeClientCache;
@@ -46,7 +45,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * {@link LikeBiome#FULL_COLOR_STAGE} on. Sky/fog stay per unit (they are driven by the camera
  * position, not by the block band).</p>
  */
-@Mod.EventBusSubscriber(modid = epca.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID, value = Dist.CLIENT, bus = net.neoforged.fml.common.EventBusSubscriber.Bus.GAME)
 public final class LikeBiomeClientEffects {
 
     /** Water tint: allowed for every stage. */
@@ -420,10 +419,7 @@ public final class LikeBiomeClientEffects {
 
     /** Drops cached units when the client switches level/world or dimension. */
     @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
+    public static void onClientTick(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
         clientTickCounter++;
         Minecraft minecraft = Minecraft.getInstance();
         Level level = minecraft.level;

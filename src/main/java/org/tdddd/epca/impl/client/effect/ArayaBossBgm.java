@@ -14,7 +14,7 @@ import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
 
 public final class ArayaBossBgm extends AbstractSoundInstance {
 
-    public static final ResourceLocation ID = new ResourceLocation(epca.MODID, "araya_boss");
+    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(epca.MODID, "araya_boss");
 
     private Vec3 holderPosition;
 

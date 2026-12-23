@@ -18,7 +18,7 @@ public class ShieldProtectionHelper {
         if (incomingDamage <= 0) return 0;
         if (entity.level().isClientSide()) return incomingDamage;
 
-        MobEffectInstance effect = entity.getEffect(ModEffects.SOUL_PROTECTION.get());
+        MobEffectInstance effect = entity.getEffect(ModEffects.SOUL_PROTECTION);
         if (effect == null) return incomingDamage;
 
         float ignore = ignoredDamage(effect.getAmplifier());
@@ -30,10 +30,10 @@ public class ShieldProtectionHelper {
         if (incomingDamage <= 0) return 0;
         if (entity.level().isClientSide()) return incomingDamage;
 
-        MobEffectInstance effect = entity.getEffect(ModEffects.SOUL_PROTECTION.get());
+        MobEffectInstance effect = entity.getEffect(ModEffects.SOUL_PROTECTION);
         if (effect == null) return incomingDamage;
 
-        IShieldCapability shieldCap = entity.getCapability(ShieldCapabilityHandler.SHIELD_CAP).orElse(null);
+        IShieldCapability shieldCap = entity.getData(ShieldCapabilityHandler.SHIELD_CAP);
         if (shieldCap == null) return incomingDamage;
 
         float currentShield = shieldCap.getShield();
@@ -59,24 +59,24 @@ public class ShieldProtectionHelper {
             }
         }
 
-        IShieldCapability shieldCap = entity.getCapability(ShieldCapabilityHandler.SHIELD_CAP).orElse(null);
+        IShieldCapability shieldCap = entity.getData(ShieldCapabilityHandler.SHIELD_CAP);
         if (shieldCap == null) return;
 
         float currentShield = shieldCap.getShield();
         int newDuration = (int) (currentShield / 0.05f);
 
-        MobEffectInstance effect = entity.getEffect(ModEffects.SOUL_PROTECTION.get());
+        MobEffectInstance effect = entity.getEffect(ModEffects.SOUL_PROTECTION);
         if (effect == null) {
             if (currentShield > 0) shieldCap.setShield(0);
             return;
         }
 
         if (newDuration <= 0) {
-            entity.removeEffect(ModEffects.SOUL_PROTECTION.get());
+            entity.removeEffect(ModEffects.SOUL_PROTECTION);
             shieldCap.setShield(0);
         } else {
             MobEffectInstance newEffect = new MobEffectInstance(
-                    ModEffects.SOUL_PROTECTION.get(),
+                    ModEffects.SOUL_PROTECTION,
                     newDuration,
                     effect.getAmplifier(),
                     effect.isAmbient(),

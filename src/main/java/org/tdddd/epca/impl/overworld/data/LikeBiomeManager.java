@@ -9,9 +9,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.network.packet.s2c.SyncLikeBiomesPacket;
 import org.tdddd.epca.impl.overworld.registry.ParasiteBiome;
@@ -36,7 +35,7 @@ import java.util.Map;
  * <p>Network updates never go out per unit: {@link LikeBiomeSync} aggregates every change of a
  * tick and flushes one (or a few) compact batch packets at the end of that tick.</p>
  */
-@Mod.EventBusSubscriber(modid = epca.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID, bus = net.neoforged.fml.common.EventBusSubscriber.Bus.GAME)
 public final class LikeBiomeManager {
 
     /** log2 of the unit edge length: a unit is 4x4x4 blocks. */
@@ -504,10 +503,7 @@ public final class LikeBiomeManager {
     // ------------------------------------------------------------------
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
+    public static void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
         processPendingRefreshes();
         if (event.getServer().getTickCount() % SWEEP_INTERVAL_TICKS == 0) {
             for (ServerLevel level : event.getServer().getAllLevels()) {

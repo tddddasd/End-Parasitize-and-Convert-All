@@ -5,8 +5,7 @@ import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.entity.EntityType;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.registry.ModEntities;
 
@@ -26,7 +25,7 @@ public class CustomDataProviders {
     }
 
     private static String regName(EntityType<?> type) {
-        return Objects.requireNonNull(ForgeRegistries.ENTITY_TYPES.getKey(type)).toString();
+        return Objects.requireNonNull(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type)).toString();
     }
 
     public static class EntityConversionRule {
@@ -110,14 +109,14 @@ public class CustomDataProviders {
         }
 
         private void conv(CachedOutput c, List<CompletableFuture<?>> tasks,
-                          String file, EntityType<?> from, RegistryObject<? extends EntityType<?>> to,
+                          String file, EntityType<?> from, DeferredHolder<EntityType<?>, ? extends EntityType<?>> to,
                           boolean smallPrio, int prio) {
             tasks.add(write(c, file, regName(from), regName(to.get()), smallPrio, prio, null));
         }
 
         private void conv(CachedOutput c, List<CompletableFuture<?>> tasks,
-                          String file, RegistryObject<? extends EntityType<?>> from,
-                          RegistryObject<? extends EntityType<?>> to,
+                          String file, DeferredHolder<EntityType<?>, ? extends EntityType<?>> from,
+                          DeferredHolder<EntityType<?>, ? extends EntityType<?>> to,
                           boolean smallPrio, int prio) {
             tasks.add(write(c, file, regName(from.get()), regName(to.get()), smallPrio, prio, null));
         }
@@ -128,7 +127,7 @@ public class CustomDataProviders {
         }
 
         private void convNbt(CachedOutput c, List<CompletableFuture<?>> tasks,
-                             String file, EntityType<?> from, RegistryObject<? extends EntityType<?>> to,
+                             String file, EntityType<?> from, DeferredHolder<EntityType<?>, ? extends EntityType<?>> to,
                              boolean smallPrio, int prio, Map<String, Object> nbt) {
             tasks.add(write(c, file, regName(from), regName(to.get()), smallPrio, prio, nbt));
         }
@@ -215,7 +214,7 @@ public class CustomDataProviders {
             );
         }
         @SafeVarargs
-        private List<String> names(RegistryObject<? extends EntityType<?>>... entities) {
+        private List<String> names(DeferredHolder<EntityType<?>, ? extends EntityType<?>>... entities) {
             List<String> list = new ArrayList<>();
             for (var e : entities) list.add(regName(e.get()));
             return list;
@@ -394,6 +393,9 @@ public class CustomDataProviders {
 
             put(general, "caerula_arbor:sea_trail_grown", "epca:infested_nethersea_brand_grown");
             put(general, "caerula_arbor:sea_trail_solid", "epca:infested_nethersea_brand_solid");
+
+            put(general, "caerula_arbor_reunite:sea_trail_grown", "epca:infested_nethersea_brand_grown");
+            put(general, "caerula_arbor_reunite:sea_trail_solid", "epca:infested_nethersea_brand_solid");
 
             put(general, "minecraft:pointed_dripstone", "epca:infested_pointed_dripstone");
 
@@ -635,7 +637,7 @@ public class CustomDataProviders {
             List<CompletableFuture<?>> futures = new ArrayList<>(entries.size());
             for (Entry entry : entries) {
                 String name = entry.input().substring(entry.input().indexOf(':') + 1);
-                Path path = dataPath(out, "recipes/soul_fire_purification", name);
+                Path path = dataPath(out, "recipe/soul_fire_purification", name);
                 futures.add(saveStable(cache, entry.body(), path));
             }
             return CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]));
@@ -646,11 +648,11 @@ public class CustomDataProviders {
             body.addProperty("type", "eej:soul_fire_purification");
 
             JsonObject condition = new JsonObject();
-            condition.addProperty("type", "forge:mod_loaded");
+            condition.addProperty("type", "neoforge:mod_loaded");
             condition.addProperty("modid", "eej");
             JsonArray conditions = new JsonArray();
             conditions.add(condition);
-            body.add("conditions", conditions);
+            body.add("neoforge:conditions", conditions);
             JsonObject ingredient = new JsonObject();
             ingredient.addProperty("item", input);
             body.add("ingredient", ingredient);
@@ -738,7 +740,7 @@ public class CustomDataProviders {
             return saveStable(c, JsonParser.parseString(GSON.toJson(data)),
                     dataPath(out, "biomass_spawns", file));
         }
-        private SpawnEntry e(RegistryObject<? extends EntityType<?>> entity, int weight, int min, int max) {
+        private SpawnEntry e(DeferredHolder<EntityType<?>, ? extends EntityType<?>> entity, int weight, int min, int max) {
             SpawnEntry entry = new SpawnEntry();
             entry.entity = regName(entity.get());
             entry.weight = weight;

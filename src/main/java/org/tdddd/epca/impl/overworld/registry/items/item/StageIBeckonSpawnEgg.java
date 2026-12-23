@@ -12,13 +12,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.ForgeSpawnEggItem;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import org.tdddd.epca.impl.overworld.data.BeckonSpawnRules;
 import org.tdddd.epca.impl.overworld.data.EvolutionManager;
 import org.tdddd.epca.impl.overworld.registry.ModEntities;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.link.StageIBeckon;
 
-public class StageIBeckonSpawnEgg extends ForgeSpawnEggItem {
+public class StageIBeckonSpawnEgg extends DeferredSpawnEggItem {
 
     private static final String LAST_FAIL_TIME_KEY = "epca_beckon_last_fail_time";
     private static final String FAIL_COUNT_KEY = "epca_beckon_fail_count";

@@ -3,10 +3,9 @@ package org.tdddd.epca.impl.overworld.data;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.network.ModNetwork;
 import org.tdddd.epca.impl.network.packet.s2c.InfestedSourcePacket;
@@ -20,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-@Mod.EventBusSubscriber(modid = epca.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID, bus = net.neoforged.fml.common.EventBusSubscriber.Bus.GAME)
 public class InfestedBlockManager {
 
     /**
@@ -109,10 +108,7 @@ public class InfestedBlockManager {
     }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
+    public static void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
         flush();
         pumpSnapshots();
     }
@@ -141,8 +137,7 @@ public class InfestedBlockManager {
                     // nothing was drained although the queue reports work: stop instead of spinning
                     break;
                 }
-                ModNetwork.INSTANCE.send(PacketDistributor.DIMENSION.with(pending.level::dimension),
-                        new InfestedSourcePacket.BatchInfestedSourcePacket(added, removed));
+                ModNetwork.sendToDimension(pending.level, new InfestedSourcePacket.BatchInfestedSourcePacket(added, removed));
                 packets++;
             }
         }

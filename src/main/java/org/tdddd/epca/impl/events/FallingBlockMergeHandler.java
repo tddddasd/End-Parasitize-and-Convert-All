@@ -4,11 +4,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.registry.blocks.block.InfestedResidue;
 import net.minecraft.world.entity.player.Player;
@@ -20,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-@Mod.EventBusSubscriber(modid = epca.MODID)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID)
 public class FallingBlockMergeHandler {
 
     private static final double SEARCH_RADIUS = 64.0;
@@ -69,12 +68,11 @@ public class FallingBlockMergeHandler {
     }
 
     @SubscribeEvent
-    public static void onLevelTick(TickEvent.LevelTickEvent event) {
+    public static void onLevelTick(net.neoforged.neoforge.event.tick.LevelTickEvent.Post event) {
 
-        if (event.side.isClient()) return;
-        if (event.phase != TickEvent.Phase.END) return;
+        if (event.getLevel().isClientSide()) return;
 
-        Level level = event.level;
+        Level level = event.getLevel();
         if (level == null) return;
 
         int[] counter = TRACKED.get(level);

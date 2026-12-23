@@ -58,7 +58,7 @@ public class InfestedSnowBlock extends Block implements InfestedBlockInterface {
             if (!(ParasiteEvents.isParasiteByTagOrInterface(living))) {
 
                 living.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                        ModEffects.PARA_CURSE.get(),
+                        ModEffects.PARA_CURSE,
                         1200,
                         0
                 ));

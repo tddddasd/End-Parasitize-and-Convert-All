@@ -1,5 +1,7 @@
 package org.tdddd.epca.impl.overworld.registry.items.item;
 
+import org.tdddd.epca.impl.utils.ItemCustomData;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -26,7 +28,7 @@ public class LivingArmorAdaptation {
 
     public static void addAdaptation(ItemStack armorStack) {
 
-        CompoundTag armorTag = armorStack.getOrCreateTag();
+        CompoundTag armorTag = ItemCustomData.readOrEmpty(armorStack);
 
         if (!armorTag.contains("AdaptationCount")) {
             armorTag.putInt("AdaptationCount", 0);
@@ -37,14 +39,15 @@ public class LivingArmorAdaptation {
         if (currentCount < MAX_ADAPTATIONS_PER_PIECE) {
             armorTag.putInt("AdaptationCount", currentCount + 1);
         }
+        ItemCustomData.write(armorStack, armorTag);
     }
 
     public static int getAdaptationCountForArmor(ItemStack armorStack) {
-        if (!armorStack.hasTag()) {
+        if (!ItemCustomData.has(armorStack)) {
             return 0;
         }
 
-        CompoundTag tag = armorStack.getTag();
+        CompoundTag tag = ItemCustomData.read(armorStack);
         if (tag.contains("AdaptationCount")) {
             return tag.getInt("AdaptationCount");
         }

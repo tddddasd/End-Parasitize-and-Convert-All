@@ -52,7 +52,7 @@ public final class EPCANoteBundledData {
         String full = "data/" + namespace + "/" + path;
         // 1) Forge 的模组文件系统：开发环境 / 正式环境都能拿到 jar 内路径
         try {
-            var modFileInfo = net.minecraftforge.fml.loading.FMLLoader.getLoadingModList()
+            var modFileInfo = net.neoforged.fml.loading.FMLLoader.getLoadingModList()
                     .getModFileById(epca.MODID);
             if (modFileInfo != null) {
                 Path found = modFileInfo.getFile().findResource(full);

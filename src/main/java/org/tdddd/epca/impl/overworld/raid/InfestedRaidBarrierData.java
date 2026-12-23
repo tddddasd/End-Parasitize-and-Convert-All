@@ -41,10 +41,7 @@ public class InfestedRaidBarrierData extends SavedData {
     }
 
     public static InfestedRaidBarrierData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(
-                InfestedRaidBarrierData::load,
-                InfestedRaidBarrierData::new,
-                DATA_NAME);
+        return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(InfestedRaidBarrierData::new, InfestedRaidBarrierData::load, null), DATA_NAME);
     }
 
     public static Barrier create(ResourceLocation dimension, BlockPos center) {
@@ -83,7 +80,7 @@ public class InfestedRaidBarrierData extends SavedData {
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag) {
+    public CompoundTag save(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         ListTag list = new ListTag();
         for (Barrier b : this.barriers) {
             CompoundTag entry = new CompoundTag();
@@ -98,7 +95,7 @@ public class InfestedRaidBarrierData extends SavedData {
         return tag;
     }
 
-    public static InfestedRaidBarrierData load(CompoundTag tag) {
+    public static InfestedRaidBarrierData load(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         InfestedRaidBarrierData data = new InfestedRaidBarrierData();
         ListTag list = tag.getList(TAG_BARRIERS, net.minecraft.nbt.Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {

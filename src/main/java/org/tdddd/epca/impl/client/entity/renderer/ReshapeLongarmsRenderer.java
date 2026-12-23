@@ -7,7 +7,7 @@ import org.tdddd.epca.impl.client.entity.EpcaGeoRenderer;
 import org.tdddd.epca.impl.client.entity.gas.GasCloudLayer;
 import org.tdddd.epca.impl.client.entity.model.ReshapeLongarmsModel;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.reshape.ReshapeLongarms;
-import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
+import software.bernie.geckolib.cache.object.GeoBone;
 
 public class ReshapeLongarmsRenderer extends EpcaGeoRenderer<ReshapeLongarms> {
 
@@ -35,7 +35,7 @@ public class ReshapeLongarmsRenderer extends EpcaGeoRenderer<ReshapeLongarms> {
     }
 
     private void setBoneHidden(String boneName, boolean hide) {
-        CoreGeoBone bone = this.model.getAnimationProcessor().getBone(boneName);
+        GeoBone bone = this.model.getAnimationProcessor().getBone(boneName);
         if (bone != null) {
             bone.setHidden(hide);
         }

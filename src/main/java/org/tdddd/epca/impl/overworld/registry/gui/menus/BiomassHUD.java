@@ -5,22 +5,22 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.client.event.RenderGuiEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.data.BiomassClientData;
 import net.minecraft.world.item.ItemStack;
 import org.tdddd.epca.impl.overworld.data.EvolutionManager;
-import org.tdddd.epca.impl.overworld.data.HiveLeaderClientCache;
+import org.tdddd.epca.impl.overworld.data.HiveLeaderManager;
 import org.tdddd.epca.impl.overworld.registry.ModBlocks;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
-@Mod.EventBusSubscriber(modid = epca.MODID, value = net.minecraftforge.api.distmarker.Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID, value = net.neoforged.api.distmarker.Dist.CLIENT, bus = net.neoforged.fml.common.EventBusSubscriber.Bus.GAME)
 public class BiomassHUD {
-    private static final ResourceLocation ICON = new ResourceLocation(epca.MODID, "textures/item/biomass_count_icon.png");
+    private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(epca.MODID, "textures/item/biomass_count_icon.png");
     private static final String COMPASS_BASE = "minecraft:textures/item/recovery_compass_";
     private static final int BECKON_COST = 15;
     private static final long BECKON_COOLDOWN_TICKS = 60 * 20;
@@ -91,7 +91,7 @@ public class BiomassHUD {
 
         List<Player> others = mc.level.players().stream()
                 .filter(p -> p != player)
-                .filter(p -> !HiveLeaderClientCache.isHiveLeader(p.getUUID()))
+                .filter(p -> !HiveLeaderManager.isHiveLeader(player.getUUID()))
                 .collect(Collectors.toList());
         if (others.isEmpty()) return;
 
@@ -132,7 +132,7 @@ public class BiomassHUD {
         pose.translate(trackerX, trackerY, 0);
 
         String path = COMPASS_BASE + String.format("%02d", frame) + ".png";
-        ResourceLocation compassTexture = new ResourceLocation(path);
+        ResourceLocation compassTexture = ResourceLocation.parse(path);
         RenderSystem.setShaderTexture(0, compassTexture);
         gui.blit(compassTexture, 0, 0, 0, 0, 16, 16, 16, 16);
 

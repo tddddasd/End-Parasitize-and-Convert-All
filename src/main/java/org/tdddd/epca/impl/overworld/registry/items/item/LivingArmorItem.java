@@ -7,12 +7,12 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import org.jetbrains.annotations.NotNull;
 import org.tdddd.epca.impl.overworld.registry.items.armor.renderer.LivingArmorRenderer;
 import software.bernie.geckolib.animatable.GeoItem;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.renderer.GeoArmorRenderer;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
@@ -21,7 +21,7 @@ import java.util.function.Consumer;
 public final class LivingArmorItem extends ArmorItem implements GeoItem {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
-    public LivingArmorItem(ArmorMaterial material, Type type, Properties properties) {
+    public LivingArmorItem(net.minecraft.core.Holder<ArmorMaterial> material, Type type, Properties properties) {
         super(material, type, properties);
     }
 
@@ -64,11 +64,6 @@ public final class LivingArmorItem extends ArmorItem implements GeoItem {
         return false;
     }
 
-    @Override
-    public boolean canBeDepleted() {
-
-        return false;
-    }
 
     @Override
     public boolean onEntityItemUpdate(ItemStack stack, ItemEntity entity) {

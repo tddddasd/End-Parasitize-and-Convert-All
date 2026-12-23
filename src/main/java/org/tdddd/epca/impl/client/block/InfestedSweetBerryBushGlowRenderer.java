@@ -28,8 +28,6 @@ public class InfestedSweetBerryBushGlowRenderer implements BlockEntityRenderer<I
 
     private static final int BLOCK_VERTEX_INTS = 8;
 
-    private static final float V_OFFSET_UP_ONE_TEXEL = 1.0F / 16.0F;
-
     public InfestedSweetBerryBushGlowRenderer(BlockEntityRendererProvider.Context context) {
     }
 
@@ -69,16 +67,15 @@ public class InfestedSweetBerryBushGlowRenderer implements BlockEntityRenderer<I
                 float y = Float.intBitsToFloat(data[offset + 1]);
                 float z = Float.intBitsToFloat(data[offset + 2]);
 
-                float u = sprite.getUOffset(Float.intBitsToFloat(data[offset + 4])) / 16.0F;
-                float v = sprite.getVOffset(Float.intBitsToFloat(data[offset + 5])) / 16.0F;
+                float u = sprite.getUOffset(Float.intBitsToFloat(data[offset + 4]));
+                float v = sprite.getVOffset(Float.intBitsToFloat(data[offset + 5]));
 
-                glow.vertex(pose.pose(), x, y, z)
-                        .color(1.0F, 1.0F, 1.0F, 1.0F)
-                        .uv(u, v)
-                        .overlayCoords(OverlayTexture.NO_OVERLAY)
-                        .uv2(LightTexture.FULL_BRIGHT)
-                        .normal(pose.normal(), 0.0F, 1.0F, 0.0F)
-                        .endVertex();
+                glow.addVertex(pose.pose(), x, y, z)
+                        .setColor(1.0F, 1.0F, 1.0F, 1.0F)
+                        .setUv(u, v)
+                        .setOverlay(OverlayTexture.NO_OVERLAY)
+                        .setLight(LightTexture.FULL_BRIGHT)
+                        .setNormal(pose, 0.0F, 1.0F, 0.0F);
             }
         }
     }

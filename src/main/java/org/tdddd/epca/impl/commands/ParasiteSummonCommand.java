@@ -21,7 +21,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.tdddd.epca.impl.overworld.difficulty.DifficultyEffects;
 
 import java.util.Collection;
@@ -31,7 +30,7 @@ public class ParasiteSummonCommand {
 
     private static final SuggestionProvider<CommandSourceStack> ENTITY_TYPE_SUGGESTIONS =
             (context, builder) -> SharedSuggestionProvider.suggest(
-                    ForgeRegistries.ENTITY_TYPES.getKeys().stream()
+                    net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.keySet().stream()
                             .map(id -> "\"" + id.toString() + "\""),
                     builder);
 
@@ -94,12 +93,12 @@ public class ParasiteSummonCommand {
         ServerLevel level = source.getLevel();
 
         ResourceLocation entityId = ResourceLocation.tryParse(entityTypeStr);
-        if (entityId == null || !ForgeRegistries.ENTITY_TYPES.containsKey(entityId)) {
+        if (entityId == null || !net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.containsKey(entityId)) {
             source.sendFailure(Component.translatable(
                     "commands.epca.parasitesummon.unknown_type", entityTypeStr));
             return 0;
         }
-        EntityType<?> entityType = ForgeRegistries.ENTITY_TYPES.getValue(entityId);
+        EntityType<?> entityType = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(entityId);
         if (entityType == null) {
             source.sendFailure(Component.translatable(
                     "commands.epca.parasitesummon.unresolved_type", entityTypeStr));

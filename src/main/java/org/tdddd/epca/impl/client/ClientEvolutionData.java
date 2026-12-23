@@ -3,42 +3,34 @@ package org.tdddd.epca.impl.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
-import org.tdddd.epca.impl.client.render.sky.SkyRuptureEffect;
-
 import java.util.HashMap;
 import java.util.Map;
 
-public class ClientEvolutionData {
-    private static final Map<ResourceLocation, Integer> DIMENSION_STAGES = new HashMap<>();
+public final class ClientEvolutionData {
+    public record Snapshot(int stage, float coverage, long start, long end) {}
+    private static final Map<ResourceLocation, Snapshot> STATES = new HashMap<>();
+    private static Object connection;
 
-    private static Level lastSeenLevel;
-
-    public static void updateStage(ResourceLocation dim, int stage) {
-        Minecraft mc = Minecraft.getInstance();
-
-        if (mc.level != null && mc.level != lastSeenLevel) {
-            lastSeenLevel = mc.level;
-            DIMENSION_STAGES.clear();
-            SkyRuptureEffect.stop();
+    public static void updateStage(ResourceLocation id, int stage, float coverage, long start, long end) {
+        Object current = Minecraft.getInstance().getConnection();
+        if (connection != current) {
+            clear();
+            connection = current;
         }
+        STATES.put(id, new Snapshot(stage, coverage, start, end));
+    }
 
-        Integer previous = DIMENSION_STAGES.put(dim, stage);
-
-        if (previous != null && stage > previous) {
-            if (mc.level != null && mc.level.dimension().location().equals(dim)) {
-                SkyRuptureEffect.trigger(stage);
-            }
-        }
+    public static Snapshot snapshot(Level level) {
+        return level == null ? null : STATES.get(level.dimension().location());
     }
 
     public static int getStageForDimension(Level level) {
-        if (level == null) return 0;
-        return DIMENSION_STAGES.getOrDefault(level.dimension().location(), 0);
+        Snapshot state = snapshot(level);
+        return state == null ? 0 : state.stage();
     }
 
     public static void clear() {
-        DIMENSION_STAGES.clear();
-        lastSeenLevel = null;
-        SkyRuptureEffect.stop();
+        STATES.clear();
+        connection = null;
     }
 }

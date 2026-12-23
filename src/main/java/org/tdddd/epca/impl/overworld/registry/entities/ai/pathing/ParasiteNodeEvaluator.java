@@ -1,7 +1,7 @@
 package org.tdddd.epca.impl.overworld.registry.entities.ai.pathing;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 
@@ -21,13 +21,13 @@ public class ParasiteNodeEvaluator extends WalkNodeEvaluator {
         return this.maxGapJumpWidth;
     }
 
-    protected boolean isLeapLandingType(BlockPathTypes pathType) {
-        return pathType == BlockPathTypes.OPEN
-                || pathType == BlockPathTypes.WALKABLE
-                || pathType == BlockPathTypes.WALKABLE_DOOR
-                || pathType == BlockPathTypes.DOOR_OPEN
-                || pathType == BlockPathTypes.TRAPDOOR
-                || pathType == BlockPathTypes.LEAVES;
+    protected boolean isLeapLandingType(PathType pathType) {
+        return pathType == PathType.OPEN
+                || pathType == PathType.WALKABLE
+                || pathType == PathType.WALKABLE_DOOR
+                || pathType == PathType.DOOR_OPEN
+                || pathType == PathType.TRAPDOOR
+                || pathType == PathType.LEAVES;
     }
 
     @Override
@@ -40,7 +40,7 @@ public class ParasiteNodeEvaluator extends WalkNodeEvaluator {
         int count = super.getNeighbors(outputArray, node);
 
         int maxGap = this.getMaxGapJumpWidth();
-        if (maxGap <= 0 || this.level == null || this.mob == null) {
+        if (maxGap <= 0 || this.currentContext == null || this.mob == null) {
             return count;
         }
 
@@ -73,7 +73,7 @@ public class ParasiteNodeEvaluator extends WalkNodeEvaluator {
 
         int x = from.x + stepX * reach;
         int z = from.z + stepZ * reach;
-        BlockPathTypes pathType = this.getBlockPathType(this.level, x, landingY, z, this.mob);
+        PathType pathType = this.getPathTypeOfMob(this.currentContext, x, landingY, z, this.mob);
         if (!this.isLeapLandingType(pathType)) {
             return null;
         }
@@ -107,11 +107,11 @@ public class ParasiteNodeEvaluator extends WalkNodeEvaluator {
             return false;
         }
 
-        return !this.level.getBlockState(new BlockPos(x, landingY - 1, z)).isAir();
+        return !this.currentContext.getBlockState(new BlockPos(x, landingY - 1, z)).isAir();
     }
 
     private boolean isEmptyColumn(int x, int y, int z) {
-        return this.level.getBlockState(new BlockPos(x, y, z)).isAir()
-                && this.level.getBlockState(new BlockPos(x, y + 1, z)).isAir();
+        return this.currentContext.getBlockState(new BlockPos(x, y, z)).isAir()
+                && this.currentContext.getBlockState(new BlockPos(x, y + 1, z)).isAir();
     }
 }

@@ -16,21 +16,23 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.network.NetworkHooks;
 import org.tdddd.epca.impl.overworld.registry.capability.LifetimeCapability;
 import software.bernie.geckolib.animatable.GeoEntity;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
 import org.tdddd.epca.impl.overworld.registry.ModEntities;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.infested.WalkingChickenHead;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class BiomassEgg extends AbstractArrow implements GeoEntity, IMotionAligned {
+    @Override
+    protected ItemStack getDefaultPickupItem() { return ItemStack.EMPTY; }
+
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private int age = 0;
@@ -42,7 +44,7 @@ public class BiomassEgg extends AbstractArrow implements GeoEntity, IMotionAlign
     }
 
     public BiomassEgg(Level level, LivingEntity shooter) {
-        super(ModEntities.BIOMASS_EGG.get(), shooter, level);
+        super(ModEntities.BIOMASS_EGG.get(), shooter, level, ItemStack.EMPTY, null);
         this.setNoGravity(false);
     }
 
@@ -83,7 +85,7 @@ public class BiomassEgg extends AbstractArrow implements GeoEntity, IMotionAlign
             if (!ParasiteEvents.isParasiteByTagOrInterface(target)) {
                 target.hurt(target.damageSources().indirectMagic(this, this.getOwner()), 0.5f);
                 target.addEffect(new MobEffectInstance(
-                        ModEffects.PARA_CURSE.get(),
+                        ModEffects.PARA_CURSE,
                         300,
                         0,
                         false,
@@ -98,7 +100,7 @@ public class BiomassEgg extends AbstractArrow implements GeoEntity, IMotionAlign
     }
 
     private void setLifeTime(LivingEntity entity, int ticks) {
-        entity.getCapability(LifetimeCapability.LIFETIME).ifPresent(cap ->
+        java.util.Optional.of(entity.getData(LifetimeCapability.LIFETIME)).ifPresent(cap ->
                 cap.setRemainingTicks(MobStatsConfig.getLifetimeTicks(entity, ticks)));
     }
 
@@ -113,7 +115,7 @@ public class BiomassEgg extends AbstractArrow implements GeoEntity, IMotionAlign
                 setLifeTime(walkingChickenHead, 1200);
 
                 walkingChickenHead.addEffect(new MobEffectInstance(
-                        ModEffects.RAGE.get(),
+                        ModEffects.RAGE,
                         1200,
                         1
                 ));
@@ -131,10 +133,6 @@ public class BiomassEgg extends AbstractArrow implements GeoEntity, IMotionAlign
         return ItemStack.EMPTY;
     }
 
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return NetworkHooks.getEntitySpawningPacket(this);
-    }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {

@@ -1,13 +1,12 @@
 package org.tdddd.epca.impl.events;
 
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.epca;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-@Mod.EventBusSubscriber(modid = epca.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class KeyInputHandler {
 
     private static final Map<UUID, Boolean> spacePressedMap = new HashMap<>();

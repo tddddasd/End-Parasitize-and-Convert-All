@@ -15,9 +15,9 @@ public class InfestedNetherseaIcecream extends Item {
 
         return new FoodProperties.Builder()
                 .nutrition(5)
-                .saturationMod(0.8F)
+                .saturationModifier(0.8F)
                 .effect(() -> new MobEffectInstance(
-                        ModEffects.PARA_CURSE.get(),
+                        ModEffects.PARA_CURSE,
                         15 * 20,
                         0
                 ), 1.0F)
@@ -26,7 +26,7 @@ public class InfestedNetherseaIcecream extends Item {
                         10 * 20,
                         1
                 ), 1.0F)
-                .alwaysEat()
+                .alwaysEdible()
                 .build();
     }
 }

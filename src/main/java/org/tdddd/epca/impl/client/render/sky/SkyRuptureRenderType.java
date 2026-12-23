@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import org.tdddd.epca.impl.epca;
 
 public abstract class SkyRuptureRenderType extends RenderType {
@@ -19,7 +18,6 @@ public abstract class SkyRuptureRenderType extends RenderType {
             RenderType.CompositeState.builder()
                     .setShaderState(new RenderStateShard.ShaderStateShard(() -> SkyRuptureShaders.skyRuptureShader))
 
-                    .setTextureState(new RenderStateShard.TextureStateShard(TextureAtlas.LOCATION_BLOCKS, true, false))
                     .setDepthTestState(LEQUAL_DEPTH_TEST)
                     .setCullState(NO_CULL)
                     .setTransparencyState(TRANSLUCENT_TRANSPARENCY)

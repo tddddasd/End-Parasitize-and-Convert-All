@@ -1,14 +1,14 @@
 package org.tdddd.epca.impl.datagen;
 
 import net.minecraft.data.PackOutput;
-import net.minecraftforge.data.event.GatherDataEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.datagen.gen.*;
 import org.tdddd.epca.impl.datagen.gen.lang.LangDataCN;
 import org.tdddd.epca.impl.datagen.gen.lang.LangDataEN;
 
-@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD)
+@net.neoforged.fml.common.EventBusSubscriber(bus = net.neoforged.fml.common.EventBusSubscriber.Bus.MOD)
 public class DataGenEvent {
     @SubscribeEvent
     public static void gatherData(GatherDataEvent event) {
@@ -23,7 +23,7 @@ public class DataGenEvent {
         event.getGenerator().addProvider(event.includeClient(), new LangDataEN(out, "en_us"));
         event.getGenerator().addProvider(event.includeClient(), new SoundData(out, efh));
         event.getGenerator().addProvider(event.includeClient(), new ParticleData(out, efh));
-        event.getGenerator().addProvider(event.includeClient(), new EffectSpriteData(out, efh));
+        event.getGenerator().addProvider(event.includeClient(), new EffectSpriteData(out, efh, lp));
 
         var blockTags = new BlockTagData(out, lp, efh);
         event.getGenerator().addProvider(event.includeServer(), blockTags);
@@ -31,7 +31,7 @@ public class DataGenEvent {
                 new ItemAndEntityTagsData.ItemTagsGen(out, lp, blockTags, efh));
         event.getGenerator().addProvider(event.includeServer(),
                 new ItemAndEntityTagsData.EntityTagsGen(out, lp, efh));
-        event.getGenerator().addProvider(event.includeServer(), new RecipeProviderData(out));
+        event.getGenerator().addProvider(event.includeServer(), new RecipeProviderData(out, lp));
         event.getGenerator().addProvider(event.includeServer(), new HallWorldGenData(out, lp));
 
         event.getGenerator().addProvider(event.includeServer(),

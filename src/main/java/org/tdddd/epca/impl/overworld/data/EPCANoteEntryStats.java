@@ -12,9 +12,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.registry.ModEntities;
 
@@ -57,9 +56,9 @@ import java.util.regex.Pattern;
  *       与对应的 {@code damage_adaptation_configs/*.json}。</li>
  *   <li><b>变种</b>：读实体类里已有的嵌套枚举 {@code Variant}（{@code DEFAULT} 不算变种，其余全部列出），
  *       枚举常量名过一遍拆分语言表 {@code epca.note.variant.<小写名>}。实体类是通过
- *       {@code ModEntities} 字段的泛型参数（{@code RegistryObject<EntityType<T>>}）反查出来的，
+ *       {@code ModEntities} 字段的泛型参数（{@code DeferredHolder<EntityType<?>, EntityType<T>>}）反查出来的，
  *       所以以后新加带 Variant 的实体不需要改这里。</li>
- *   <li><b>掉落物</b>：读 {@code data/epca/loot_tables/entities/<id>.json}，
+ *   <li><b>掉落物</b>：读 {@code data/epca/loot_table/entities/<id>.json}，
  *       取每个 {@code minecraft:item} 条目与它的 {@code minecraft:set_count}
  *       （固定值或 {@code min~max} 区间）。</li>
  * </ul>
@@ -177,7 +176,7 @@ public final class EPCANoteEntryStats {
      */
     private static List<double[]> runtimeSizedStats(ResourceLocation entityId) {
         try {
-            EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(entityId);
+            EntityType<?> type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(entityId);
             if (type != null && org.tdddd.epca.impl.overworld.registry.entities.entity.infested.InfestedSlime.class
                     .isAssignableFrom(type.getBaseClass())) {
                 return org.tdddd.epca.impl.overworld.registry.entities.entity.infested.InfestedSlime.perSizeBaseStats();
@@ -190,7 +189,7 @@ public final class EPCANoteEntryStats {
 
     private static EntityType<?> safeType(ResourceLocation id) {
         try {
-            return ForgeRegistries.ENTITY_TYPES.getValue(id);
+            return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(id);
         } catch (Throwable ignored) {
             return null;
         }
@@ -209,7 +208,7 @@ public final class EPCANoteEntryStats {
         }
     }
 
-    private static double baseValue(AttributeSupplier supplier, Attribute attribute, double fallback) {
+    private static double baseValue(AttributeSupplier supplier, net.minecraft.core.Holder<Attribute> attribute, double fallback) {
         if (supplier == null) {
             return fallback;
         }
@@ -280,7 +279,7 @@ public final class EPCANoteEntryStats {
         String base = matcher.group(1);
         TreeMap<Integer, ResourceLocation> ordered = new TreeMap<>();
         try {
-            for (ResourceLocation candidate : ForgeRegistries.ENTITY_TYPES.getKeys()) {
+            for (ResourceLocation candidate : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.keySet()) {
                 if (!entityId.getNamespace().equals(candidate.getNamespace())) {
                     continue;
                 }
@@ -490,14 +489,14 @@ public final class EPCANoteEntryStats {
                 }
                 try {
                     Object holder = field.get(null);
-                    if (!(holder instanceof net.minecraftforge.registries.RegistryObject<?> object)) {
+                    if (!(holder instanceof net.neoforged.neoforge.registries.DeferredHolder<?, ?> object)) {
                         continue;
                     }
                     Object value = object.get();
                     if (!(value instanceof EntityType<?> type)) {
                         continue;
                     }
-                    ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
+                    ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type);
                     if (id == null) {
                         continue;
                     }
@@ -570,7 +569,7 @@ public final class EPCANoteEntryStats {
                     if (itemId == null || !seen.add(itemId)) {
                         continue;
                     }
-                    Item item = ForgeRegistries.ITEMS.getValue(itemId);
+                    Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(itemId);
                     if (item == null) {
                         continue;
                     }
@@ -630,7 +629,7 @@ public final class EPCANoteEntryStats {
     }
 
     private static JsonObject lootTable(String entityPath) {
-        String path = "loot_tables/entities/" + entityPath + ".json";
+        String path = "loot_table/entities/" + entityPath + ".json";
         Optional<JsonObject> cached = LOOT_CACHE.get(path);
         if (cached != null) {
             return cached.orElse(null);

@@ -22,15 +22,15 @@ public class SolidifyEffect extends MobEffect implements RemovableEffect {
     }
 
     @Override
-    public void applyEffectTick(LivingEntity entity, int amplifier) {
+    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
 
         if (isImmune(entity)) {
-            entity.removeEffect(this);
-            return;
+            entity.removeEffect(org.tdddd.epca.impl.overworld.registry.ModEffects.SOLIDIFY);
+            return true;
         }
 
-        MobEffectInstance effectInstance = entity.getEffect(this);
-        if (effectInstance == null) return;
+        MobEffectInstance effectInstance = entity.getEffect(org.tdddd.epca.impl.overworld.registry.ModEffects.SOLIDIFY);
+        if (effectInstance == null) return true;
 
         int duration = effectInstance.getDuration();
 
@@ -46,12 +46,13 @@ public class SolidifyEffect extends MobEffect implements RemovableEffect {
         }
 
         if (shouldRemoveEffect(entity)) {
-            entity.removeEffect(this);
+            entity.removeEffect(org.tdddd.epca.impl.overworld.registry.ModEffects.SOLIDIFY);
         }
+        return true;
     }
 
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
 
         return true;
     }

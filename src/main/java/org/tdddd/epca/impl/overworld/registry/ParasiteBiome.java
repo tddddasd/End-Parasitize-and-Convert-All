@@ -9,6 +9,6 @@ import org.tdddd.epca.impl.epca;
 public class ParasiteBiome {
     public static final ResourceKey<Biome> PARASITE_BIOME = ResourceKey.create(
             Registries.BIOME,
-            new ResourceLocation(epca.MODID, "parasite_biome")
+            ResourceLocation.fromNamespaceAndPath(epca.MODID, "parasite_biome")
     );
 }

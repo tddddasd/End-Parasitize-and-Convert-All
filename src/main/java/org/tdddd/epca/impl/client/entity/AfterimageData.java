@@ -1,7 +1,7 @@
 package org.tdddd.epca.impl.client.entity;
 
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
+import software.bernie.geckolib.cache.object.GeoBone;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -52,7 +52,7 @@ public class AfterimageData {
         public final float posX, posY, posZ;
         public final float scaleX, scaleY, scaleZ;
 
-        public BoneSnapshot(CoreGeoBone bone) {
+        public BoneSnapshot(GeoBone bone) {
             this.rotX = bone.getRotX();
             this.rotY = bone.getRotY();
             this.rotZ = bone.getRotZ();
@@ -64,7 +64,7 @@ public class AfterimageData {
             this.scaleZ = bone.getScaleZ();
         }
 
-        public void applyTo(CoreGeoBone bone) {
+        public void applyTo(GeoBone bone) {
             bone.setRotX(rotX);
             bone.setRotY(rotY);
             bone.setRotZ(rotZ);
@@ -77,9 +77,9 @@ public class AfterimageData {
         }
     }
 
-    public static void captureRecursive(CoreGeoBone bone, Map<String, BoneSnapshot> out) {
+    public static void captureRecursive(GeoBone bone, Map<String, BoneSnapshot> out) {
         out.put(bone.getName(), new BoneSnapshot(bone));
-        for (CoreGeoBone child : bone.getChildBones()) {
+        for (GeoBone child : bone.getChildBones()) {
             captureRecursive(child, out);
         }
     }

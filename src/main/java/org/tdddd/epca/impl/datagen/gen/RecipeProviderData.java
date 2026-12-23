@@ -13,8 +13,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.ItemLike;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.Nullable;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.registry.ModItems;
@@ -22,17 +21,17 @@ import org.tdddd.epca.impl.overworld.registry.ModItems;
 import java.util.function.Consumer;
 
 public class RecipeProviderData extends RecipeProvider {
-    public RecipeProviderData(PackOutput output) { super(output); }
+    public RecipeProviderData(PackOutput output, java.util.concurrent.CompletableFuture<net.minecraft.core.HolderLookup.Provider> lookup) { super(output, lookup); }
 
     private static ResourceLocation modId(String path) {
-        return new ResourceLocation(epca.MODID, path);
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, path);
     }
     private static Item modItem(String name) {
-        return ForgeRegistries.ITEMS.getValue(modId(name));
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.get(modId(name));
     }
 
     @Override
-    protected void buildRecipes(Consumer<FinishedRecipe> c) {
+    protected void buildRecipes(net.minecraft.data.recipes.RecipeOutput c) {
 
         spearCrafting(c, Items.FLINT,          modItem("flint_spear"));
         spearCrafting(c, Items.COPPER_INGOT,   modItem("copper_spear"));
@@ -64,9 +63,9 @@ public class RecipeProviderData extends RecipeProvider {
                 .save(c, modId("epca_note_from_chain_and_writable_book"));
     }
 
-    private void spearCrafting(Consumer<FinishedRecipe> c, Item material, Item result) {
-        String matName = ForgeRegistries.ITEMS.getKey(material).getPath();
-        String resultName = ForgeRegistries.ITEMS.getKey(result).getPath();
+    private void spearCrafting(net.minecraft.data.recipes.RecipeOutput c, Item material, Item result) {
+        String matName = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(material).getPath();
+        String resultName = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(result).getPath();
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, result)
                 .pattern("W  ").pattern(" S ").pattern("  S")
                 .define('W', material).define('S', Items.STICK)
@@ -74,9 +73,9 @@ public class RecipeProviderData extends RecipeProvider {
                 .save(c, modId(resultName + "_crafting_shaped"));
     }
 
-    private void spearCraftingTag(Consumer<FinishedRecipe> c, TagKey<Item> materialTag, Item result) {
+    private void spearCraftingTag(net.minecraft.data.recipes.RecipeOutput c, TagKey<Item> materialTag, Item result) {
         String tagPath = materialTag.location().getPath();
-        String resultName = ForgeRegistries.ITEMS.getKey(result).getPath();
+        String resultName = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(result).getPath();
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, result)
                 .pattern("W  ").pattern(" S ").pattern("  S")
                 .define('W', materialTag).define('S', Items.STICK)
@@ -84,9 +83,9 @@ public class RecipeProviderData extends RecipeProvider {
                 .save(c, modId(resultName + "_crafting_shaped"));
     }
 
-    private void spearRecycling(Consumer<FinishedRecipe> c, Item spear, Item result, float xp) {
-        String spearName = ForgeRegistries.ITEMS.getKey(spear).getPath();
-        String resultName = ForgeRegistries.ITEMS.getKey(result).getPath();
+    private void spearRecycling(net.minecraft.data.recipes.RecipeOutput c, Item spear, Item result, float xp) {
+        String spearName = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(spear).getPath();
+        String resultName = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(result).getPath();
         String group = "smelting_" + spearName;
 
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(spear), RecipeCategory.MISC, result, xp, 200)
@@ -100,9 +99,9 @@ public class RecipeProviderData extends RecipeProvider {
                 .save(c, modId(spearName + "_blasting"));
     }
 
-    private void rawRecycling(Consumer<FinishedRecipe> c, Item raw, Item result, float xp) {
-        String rawName = ForgeRegistries.ITEMS.getKey(raw).getPath();
-        String resultName = ForgeRegistries.ITEMS.getKey(result).getPath();
+    private void rawRecycling(net.minecraft.data.recipes.RecipeOutput c, Item raw, Item result, float xp) {
+        String rawName = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(raw).getPath();
+        String resultName = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(result).getPath();
         String group = "smelting_" + rawName;
 
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(raw), RecipeCategory.MISC, result, xp, 200)
@@ -116,8 +115,8 @@ public class RecipeProviderData extends RecipeProvider {
                 .save(c, modId(rawName + "_blasting"));
     }
 
-    private void netheriteSmithing(Consumer<FinishedRecipe> c, Item base, Item result) {
-        String resultName = ForgeRegistries.ITEMS.getKey(result).getPath();
+    private void netheriteSmithing(net.minecraft.data.recipes.RecipeOutput c, Item base, Item result) {
+        String resultName = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(result).getPath();
         SmithingTransformRecipeBuilder.smithing(
                         Ingredient.of(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
                         Ingredient.of(base),

@@ -42,10 +42,10 @@ public class InfestedRemainsSmall extends Block {
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         if (!level.isClientSide && entity instanceof LivingEntity livingEntity) {
 
-            if (!livingEntity.hasEffect(ModEffects.PARA_CURSE.get())) {
+            if (!livingEntity.hasEffect(ModEffects.PARA_CURSE)) {
 
                 livingEntity.addEffect(new MobEffectInstance(
-                        ModEffects.PARA_CURSE.get(),
+                        ModEffects.PARA_CURSE,
                         900,
                         1,
                         false,

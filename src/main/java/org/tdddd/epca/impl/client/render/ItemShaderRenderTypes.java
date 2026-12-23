@@ -124,6 +124,6 @@ public abstract class ItemShaderRenderTypes extends RenderType {
     }
 
     public static ResourceLocation id(String path) {
-        return new ResourceLocation(epca.MODID, path);
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, path);
     }
 }

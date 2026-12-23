@@ -8,16 +8,16 @@ import software.bernie.geckolib.model.GeoModel;
 public class SwallowCystModel extends GeoModel<SwallowCystBlockEntity> {
     @Override
     public ResourceLocation getModelResource(SwallowCystBlockEntity object) {
-        return new ResourceLocation(epca.MODID, "geo/block/swallow_cyst.geo.json");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "geo/block/swallow_cyst.geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(SwallowCystBlockEntity object) {
-        return new ResourceLocation(epca.MODID, "textures/block/swallow_cyst.png");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "textures/block/swallow_cyst.png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(SwallowCystBlockEntity animatable) {
-        return new ResourceLocation(epca.MODID, "animations/swallow_cyst.animation.json");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "animations/swallow_cyst.animation.json");
     }
 }

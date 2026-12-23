@@ -16,7 +16,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.tdddd.epca.impl.client.entity.AfterimageData;
 import org.tdddd.epca.impl.client.entity.AfterimageData.BoneSnapshot;
 import org.tdddd.epca.impl.client.entity.EpcaGeoRenderer;
@@ -25,7 +24,7 @@ import org.tdddd.epca.impl.overworld.registry.entities.entity.infested.InfestedE
 import org.tdddd.epca.impl.overworld.registry.entities.entity.infested.InfestedEndermite;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.infested.WalkingEndermanHead;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
+import software.bernie.geckolib.cache.object.GeoBone;
 
 import java.util.*;
 
@@ -44,9 +43,9 @@ public class EndermanAfterimageLayer implements IGeoLayerProvider {
     private static final Map<ResourceLocation, ResourceLocation> TEX_CACHE = new HashMap<>();
 
     private static ResourceLocation getAfterimageTexture(LivingEntity entity) {
-        ResourceLocation key = ForgeRegistries.ENTITY_TYPES.getKey(entity.getType());
+        ResourceLocation key = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
 
-        if (key == null) return new ResourceLocation("epca", "textures/entity/none.png");
+        if (key == null) return ResourceLocation.fromNamespaceAndPath("epca", "textures/entity/none.png");
 
         boolean isUnstable = false;
         if (entity instanceof InfestedEndermite endermite) {
@@ -60,7 +59,7 @@ public class EndermanAfterimageLayer implements IGeoLayerProvider {
         }
 
         ResourceLocation cacheKey = isUnstable ?
-                new ResourceLocation(key.getNamespace(), key.getPath() + "_unstable") :
+                ResourceLocation.fromNamespaceAndPath(key.getNamespace(), key.getPath() + "_unstable") :
                 key;
 
         boolean finalIsUnstable = isUnstable;
@@ -69,7 +68,7 @@ public class EndermanAfterimageLayer implements IGeoLayerProvider {
             String path = key.getPath();
 
             String suffix = finalIsUnstable ? "_unstable_afterimage" : "_afterimage";
-            return new ResourceLocation(namespace, "textures/entity/" + path + suffix + ".png");
+            return ResourceLocation.fromNamespaceAndPath(namespace, "textures/entity/" + path + suffix + ".png");
         });
     }
 
@@ -202,9 +201,9 @@ public class EndermanAfterimageLayer implements IGeoLayerProvider {
         }
     }
 
-    private static List<CoreGeoBone> topLevelBones(BakedGeoModel model) {
-        List<CoreGeoBone> roots = new ArrayList<>();
-        for (CoreGeoBone bone : model.getBones()) {
+    private static List<GeoBone> topLevelBones(BakedGeoModel model) {
+        List<GeoBone> roots = new ArrayList<>();
+        for (GeoBone bone : model.topLevelBones()) {
             if (bone.getParent() == null) roots.add(bone);
         }
         return roots;
@@ -213,32 +212,32 @@ public class EndermanAfterimageLayer implements IGeoLayerProvider {
     private static void walkApply(BakedGeoModel model,
                                    Map<String, BoneSnapshot> target,
                                    Map<String, BoneSnapshot> saved) {
-        for (CoreGeoBone root : topLevelBones(model)) {
+        for (GeoBone root : topLevelBones(model)) {
             applyRecursive(root, target, saved);
         }
     }
 
-    private static void applyRecursive(CoreGeoBone bone,
+    private static void applyRecursive(GeoBone bone,
                                         Map<String, BoneSnapshot> target,
                                         Map<String, BoneSnapshot> saved) {
         saved.put(bone.getName(), new BoneSnapshot(bone));
         BoneSnapshot snap = target.get(bone.getName());
         if (snap != null) snap.applyTo(bone);
-        for (CoreGeoBone child : bone.getChildBones()) {
+        for (GeoBone child : bone.getChildBones()) {
             applyRecursive(child, target, saved);
         }
     }
 
     private static void walkRestore(BakedGeoModel model, Map<String, BoneSnapshot> saved) {
-        for (CoreGeoBone root : topLevelBones(model)) {
+        for (GeoBone root : topLevelBones(model)) {
             restoreRecursive(root, saved);
         }
     }
 
-    private static void restoreRecursive(CoreGeoBone bone, Map<String, BoneSnapshot> saved) {
+    private static void restoreRecursive(GeoBone bone, Map<String, BoneSnapshot> saved) {
         BoneSnapshot snap = saved.get(bone.getName());
         if (snap != null) snap.applyTo(bone);
-        for (CoreGeoBone child : bone.getChildBones()) {
+        for (GeoBone child : bone.getChildBones()) {
             restoreRecursive(child, saved);
         }
     }
@@ -261,7 +260,7 @@ public class EndermanAfterimageLayer implements IGeoLayerProvider {
         if (list.size() < MAX_AFTERIMAGES && entity.level().random.nextFloat() < SPAWN_CHANCE) {
 
             Map<String, BoneSnapshot> bonePose = new HashMap<>();
-            for (CoreGeoBone root : topLevelBones(bakedModel)) {
+            for (GeoBone root : topLevelBones(bakedModel)) {
                 AfterimageData.captureRecursive(root, bonePose);
             }
             list.add(new AfterimageData(

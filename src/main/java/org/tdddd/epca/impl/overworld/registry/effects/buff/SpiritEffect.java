@@ -14,7 +14,7 @@ public class SpiritEffect extends MobEffect implements RemovableEffect {
     }
 
     @Override
-    public void applyEffectTick(LivingEntity livingEntity, int amplifier) {
+    public boolean applyEffectTick(LivingEntity livingEntity, int amplifier) {
 
         if (!livingEntity.level().isClientSide && livingEntity.tickCount % 20 == 0) {
 
@@ -23,17 +23,18 @@ public class SpiritEffect extends MobEffect implements RemovableEffect {
                     mob -> mob.getTarget() == livingEntity
             ).forEach(mob -> mob.setTarget(null));
         }
+        return true;
     }
 
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
 
         return duration % 20 == 0;
     }
 
     public static boolean hasSpiritEffect(@Nullable LivingEntity entity) {
         if (entity == null) return false;
-        return entity.hasEffect(ModEffects.SPIRIT.get());
+        return entity.hasEffect(ModEffects.SPIRIT);
     }
 
     @Override

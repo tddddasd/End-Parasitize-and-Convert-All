@@ -50,6 +50,6 @@ public class ThrownGoldenSpearRenderer extends EntityRenderer<ThrownGoldenSpear>
 
     @Override
     public ResourceLocation getTextureLocation(ThrownGoldenSpear entity) {
-        return new ResourceLocation(epca.MODID, "textures/entity/golden_spear.png");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "textures/entity/golden_spear.png");
     }
 }

@@ -1,7 +1,6 @@
 package org.tdddd.epca.impl.utils.entity;
 
 import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -9,10 +8,17 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 public final class StuckArrowData {
 
     public static final int MAX_STUCK_ARROWS = 16;
-    public static final EntityDataAccessor<Integer> BONE_ARROWS =
-            new EntityDataAccessor<>(254, EntityDataSerializers.INT);
+    private static EntityDataAccessor<Integer> boneArrows;
 
     private StuckArrowData() {
+    }
+
+    public static void setAccessor(EntityDataAccessor<Integer> accessor) {
+        boneArrows = accessor;
+    }
+
+    public static EntityDataAccessor<Integer> accessor() {
+        return boneArrows;
     }
 
     public static boolean canStick(LivingEntity entity) {
@@ -20,16 +26,13 @@ public final class StuckArrowData {
     }
 
     public static int get(LivingEntity entity) {
-        if (!entity.getEntityData().hasItem(BONE_ARROWS)) {
-            return 0;
-        }
-        return Mth.clamp(entity.getEntityData().get(BONE_ARROWS), 0, MAX_STUCK_ARROWS);
+        return Mth.clamp(entity.getEntityData().get(boneArrows), 0, MAX_STUCK_ARROWS);
     }
 
     public static void add(LivingEntity entity) {
-        if (!canStick(entity) || !entity.getEntityData().hasItem(BONE_ARROWS)) {
+        if (!canStick(entity)) {
             return;
         }
-        entity.getEntityData().set(BONE_ARROWS, Math.min(get(entity) + 1, MAX_STUCK_ARROWS));
+        entity.getEntityData().set(boneArrows, Math.min(get(entity) + 1, MAX_STUCK_ARROWS));
     }
 }

@@ -14,6 +14,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
+import org.tdddd.epca.impl.overworld.registry.ModTags;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -28,6 +29,11 @@ import java.util.HashSet;
 import java.util.Set;
 
 public class InfestedVine extends MultifaceBlock implements SimpleWaterloggedBlock, InfestedBlockInterface {
+    public static final com.mojang.serialization.MapCodec<InfestedVine> CODEC = com.mojang.serialization.MapCodec.unit(InfestedVine::new);
+
+    @Override
+    protected com.mojang.serialization.MapCodec<InfestedVine> codec() { return CODEC; }
+
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     private final MultifaceSpreader spreader = new MultifaceSpreader(this);
 
@@ -69,7 +75,7 @@ public class InfestedVine extends MultifaceBlock implements SimpleWaterloggedBlo
         if (apply) {
 
             MobEffectInstance para_curseEffect = new MobEffectInstance(
-                    ModEffects.PARA_CURSE.get(),
+                    ModEffects.PARA_CURSE,
                     600,
                     0,
                     false,
@@ -281,7 +287,7 @@ public class InfestedVine extends MultifaceBlock implements SimpleWaterloggedBlo
 
         BlockState currentState = level.getBlockState(pos);
 
-        if (currentState.is(Blocks.VINE)) {
+        if (currentState.is(Blocks.VINE) && !currentState.is(ModTags.PARA_CURSE_BLOCK)) {
 
             BlockState newState;
             if (currentState.is(Blocks.VINE)) {

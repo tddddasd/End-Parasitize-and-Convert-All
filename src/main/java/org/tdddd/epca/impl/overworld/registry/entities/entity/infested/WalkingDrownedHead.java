@@ -34,11 +34,11 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.PlaceBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
 import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -209,10 +209,10 @@ public class WalkingDrownedHead extends WalkingHeadEntity implements GeoEntity, 
 
     private void checkAndApplyDeepSneak() {
 
-        if (this.getEffect(ModEffects.DEEP_SNEAK.get()) == null) {
+        if (this.getEffect(ModEffects.DEEP_SNEAK) == null) {
 
             this.addEffect(new MobEffectInstance(
-                    ModEffects.DEEP_SNEAK.get(),
+                    ModEffects.DEEP_SNEAK,
                     Integer.MAX_VALUE,
                     0,
                     false, false, false
@@ -304,10 +304,6 @@ public class WalkingDrownedHead extends WalkingHeadEntity implements GeoEntity, 
         return level.getMaxLocalRawBrightness(pos) < 0;
     }
 
-    @Override
-    public boolean canBreatheUnderwater() {
-        return true;
-    }
 
     @Override
     public boolean isPushedByFluid() {

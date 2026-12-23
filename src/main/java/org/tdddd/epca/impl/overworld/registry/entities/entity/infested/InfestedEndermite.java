@@ -32,16 +32,17 @@ import org.tdddd.epca.impl.client.entity.EpcaGeoAnimations;
 import org.tdddd.epca.impl.client.entity.IGlowRenderable;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.data.EvolutionManager;
+import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.FollowTargetGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.GoToBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PlaceBeckonCoreGoal;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.PriorityTargetGoal;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 
 public class InfestedEndermite extends InfestedMob implements GeoEntity, Enemy, IGlowRenderable {
 
@@ -88,7 +89,7 @@ public class InfestedEndermite extends InfestedMob implements GeoEntity, Enemy, 
 
     @Override
     public ResourceLocation getGlowTexture() {
-        return new ResourceLocation(epca.MODID, "textures/entity/infested_endermite_unstable_glow.png");
+        return ResourceLocation.fromNamespaceAndPath(epca.MODID, "textures/entity/infested_endermite_unstable_glow.png");
     }
 
     public enum Variant {
@@ -192,21 +193,18 @@ public class InfestedEndermite extends InfestedMob implements GeoEntity, Enemy, 
 
     public void playAmbientSound() {
         if (!this.isSilent() && this.random.nextInt(3) == 0) {
-
-            this.playSound(SoundEvents.ENDERMITE_AMBIENT, 0.95F, 0.8F);
+            this.playSound(ModSoundEvents.INFESTED_ENDERMITE_HISS.get(), 1.0F, 1.0F);
         }
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-
-        return SoundEvents.ENDERMITE_HURT;
+        return ModSoundEvents.INFESTED_ENDERMITE_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-
-        return SoundEvents.ENDERMITE_DEATH;
+        return ModSoundEvents.INFESTED_ENDERMITE_DEATH.get();
     }
 
     @Override
@@ -395,9 +393,9 @@ public class InfestedEndermite extends InfestedMob implements GeoEntity, Enemy, 
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_VARIANT, InfestedEndermite.Variant.DEFAULT.ordinal());
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
+        super.defineSynchedData(dataBuilder);
+        dataBuilder.define(DATA_VARIANT, InfestedEndermite.Variant.DEFAULT.ordinal());
     }
 
     @Override
@@ -427,9 +425,9 @@ public class InfestedEndermite extends InfestedMob implements GeoEntity, Enemy, 
     public ResourceLocation getTextureResource() {
         switch (getVariant()) {
             case UNSTABLE:
-                return new ResourceLocation("epca", "textures/entity/infested_endermite_unstable.png");
+                return ResourceLocation.fromNamespaceAndPath("epca", "textures/entity/infested_endermite_unstable.png");
             default:
-                return new ResourceLocation("epca", "textures/entity/infested_endermite.png");
+                return ResourceLocation.fromNamespaceAndPath("epca", "textures/entity/infested_endermite.png");
         }
     }
 }

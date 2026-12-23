@@ -3,9 +3,9 @@ package org.tdddd.epca.impl.datagen.gen;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.common.data.ParticleDescriptionProvider;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.common.data.ParticleDescriptionProvider;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.registry.ModParticles;
 
@@ -32,7 +32,7 @@ public class ParticleData extends ParticleDescriptionProvider {
         addParticle(ModParticles.P_ADAPTATION, "p_adaptation");
     }
 
-    private void addParticle(RegistryObject<SimpleParticleType> particle, String textureName) {
-        sprite(particle.get(), new ResourceLocation(epca.MODID, textureName));
+    private void addParticle(DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> particle, String textureName) {
+        sprite(particle.get(), ResourceLocation.fromNamespaceAndPath(epca.MODID, textureName));
     }
 }

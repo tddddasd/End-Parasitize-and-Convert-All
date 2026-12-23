@@ -4,21 +4,22 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
 import org.tdddd.epca.impl.overworld.registry.ModItems;
 
-@Mod.EventBusSubscriber
+@net.neoforged.fml.common.EventBusSubscriber
 public class ItemEffectHandler {
 
     private static final int EFFECT_DURATION = 600;
     private static final int CHECK_INTERVAL = 300;
 
     @SubscribeEvent
-    public static void onLivingTick(LivingEvent.LivingTickEvent event) {
-        LivingEntity entity = event.getEntity();
+    public static void onLivingTick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof LivingEntity)) return;
+        LivingEntity entity = (LivingEntity) event.getEntity();
         if (entity.level().isClientSide) return;
         if (entity.tickCount % CHECK_INTERVAL != 0) return;
 
@@ -223,10 +224,10 @@ public class ItemEffectHandler {
         if (entity instanceof Player player && (player.isCreative() || player.isSpectator())) {
             return;
         }
-        MobEffectInstance current = entity.getEffect(ModEffects.PARA_CURSE.get());
+        MobEffectInstance current = entity.getEffect(ModEffects.PARA_CURSE);
         if (current == null) {
             entity.addEffect(new MobEffectInstance(
-                    ModEffects.PARA_CURSE.get(),
+                    ModEffects.PARA_CURSE,
                     EFFECT_DURATION,
                     0,
                     false,

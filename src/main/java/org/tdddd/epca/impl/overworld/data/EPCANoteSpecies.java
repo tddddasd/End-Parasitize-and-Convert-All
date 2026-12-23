@@ -9,10 +9,9 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import org.tdddd.epca.impl.overworld.registry.ModItems;
 import org.tdddd.epca.impl.overworld.registry.ModTags;
 
@@ -247,7 +246,7 @@ public final class EPCANoteSpecies {
 
     /** 用实体标签推导种阶；标签未同步/查不到时返回 null（交给显式映射表） */
     private static String tierByTag(ResourceLocation entityId, Set<String> knownTiers) {
-        EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(entityId);
+        EntityType<?> type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(entityId);
         if (type == null) {
             return null;
         }
@@ -275,7 +274,7 @@ public final class EPCANoteSpecies {
         Map<ResourceLocation, Entry> out = new LinkedHashMap<>();
         boolean debug = org.tdddd.epca.impl.epca.LOGGER.isDebugEnabled();
         try {
-            for (RegistryObject<Item> holder : ModItems.ITEMS.getEntries()) {
+            for (DeferredHolder<Item, ? extends Item> holder : ModItems.ITEMS.getEntries()) {
                 Item item;
                 try {
                     item = holder.get();
@@ -287,18 +286,18 @@ public final class EPCANoteSpecies {
                 }
                 EntityType<?> type;
                 try {
-                    type = egg.getType(null);
+                    type = egg.getType(egg.getDefaultInstance());
                 } catch (Throwable ignored) {
                     continue;
                 }
                 if (type == null) {
                     if (debug) {
                         org.tdddd.epca.impl.epca.LOGGER.debug(
-                                "[epca] note spawn egg {} has no type (getType(null) is null); skipped", holder.getId());
+                                "[epca] note spawn egg {} has no entity type; skipped", holder.getId());
                     }
                     continue;
                 }
-                ResourceLocation entityId = ForgeRegistries.ENTITY_TYPES.getKey(type);
+                ResourceLocation entityId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type);
                 if (entityId == null) {
                     continue;
                 }
@@ -354,7 +353,7 @@ public final class EPCANoteSpecies {
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft != null && minecraft.getResourceManager() != null) {
                 Optional<Resource> resource = minecraft.getResourceManager()
-                        .getResource(new ResourceLocation(org.tdddd.epca.impl.epca.MODID, FILE_PATH));
+                        .getResource(ResourceLocation.fromNamespaceAndPath(org.tdddd.epca.impl.epca.MODID, FILE_PATH));
                 if (resource.isPresent()) {
                     try (InputStreamReader reader = new InputStreamReader(resource.get().open(), StandardCharsets.UTF_8)) {
                         TierFile parsed = GSON.fromJson(reader, TierFile.class);
@@ -397,7 +396,7 @@ public final class EPCANoteSpecies {
 
     private static InputStream openFromModFile() {
         try {
-            var modFileInfo = net.minecraftforge.fml.loading.FMLLoader.getLoadingModList()
+            var modFileInfo = net.neoforged.fml.loading.FMLLoader.getLoadingModList()
                     .getModFileById(org.tdddd.epca.impl.epca.MODID);
             if (modFileInfo == null) {
                 return null;

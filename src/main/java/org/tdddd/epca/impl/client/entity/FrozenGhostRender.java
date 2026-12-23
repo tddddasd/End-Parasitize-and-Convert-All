@@ -1,6 +1,6 @@
 package org.tdddd.epca.impl.client.entity;
 
-import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
+import software.bernie.geckolib.cache.object.GeoBone;
 
 import java.util.Map;
 
@@ -31,21 +31,21 @@ public final class FrozenGhostRender {
         }
     }
 
-    public static void reapplyPose(java.util.List<? extends CoreGeoBone> roots) {
+    public static void reapplyPose(java.util.List<? extends GeoBone> roots) {
         if (!active || pose == null) {
             return;
         }
-        for (CoreGeoBone root : roots) {
+        for (GeoBone root : roots) {
             applyRecursive(root, pose);
         }
     }
 
-    private static void applyRecursive(CoreGeoBone bone, Map<String, AfterimageData.BoneSnapshot> target) {
+    private static void applyRecursive(GeoBone bone, Map<String, AfterimageData.BoneSnapshot> target) {
         AfterimageData.BoneSnapshot snap = target.get(bone.getName());
         if (snap != null) {
             snap.applyTo(bone);
         }
-        for (CoreGeoBone child : bone.getChildBones()) {
+        for (GeoBone child : bone.getChildBones()) {
             applyRecursive(child, target);
         }
     }

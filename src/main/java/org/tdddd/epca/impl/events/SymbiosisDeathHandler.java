@@ -4,21 +4,22 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
 import org.tdddd.epca.impl.overworld.registry.ModEntities;
 
-@Mod.EventBusSubscriber(modid = epca.MODID)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID)
 public class SymbiosisDeathHandler {
     @SubscribeEvent
-    public static void onLivingTick(net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent event) {
-        var entity = event.getEntity();
+    public static void onLivingTick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof net.minecraft.world.entity.LivingEntity entity)) return;
+
         if (entity.level().isClientSide || entity.tickCount % 20 != 0) return;
         if (!entity.getPersistentData().getBoolean(org.tdddd.epca.impl.overworld.registry.effects.buff.HyperplasiaEffect.HEALTH_MARK)) return;
-        if (entity.hasEffect(ModEffects.HYPERPLASIA.get())) return;
+        if (entity.hasEffect(ModEffects.HYPERPLASIA)) return;
         var attribute = entity.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
         if (attribute != null) {
             attribute.removeModifier(org.tdddd.epca.impl.overworld.registry.effects.buff.HyperplasiaEffect.HEALTH_MOD);
@@ -28,11 +29,11 @@ public class SymbiosisDeathHandler {
     }
 
     @SubscribeEvent
-    public static void onHurt(net.minecraftforge.event.entity.living.LivingHurtEvent event) {
+    public static void onHurt(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
         var target = event.getEntity();
         var source = event.getSource();
         if (!(source.getEntity() instanceof net.minecraft.world.entity.LivingEntity attacker)) return;
-        if (attacker == target || !attacker.hasEffect(ModEffects.SYMBIOSIS_LIE.get())) return;
+        if (attacker == target || !attacker.hasEffect(ModEffects.SYMBIOSIS_LIE)) return;
         if (source.is(org.tdddd.yawning_neko_api.damages.ModDamageTypes.MINIMUM)) return;
 
         if (target.getClass() != attacker.getClass()) return;
@@ -47,9 +48,10 @@ public class SymbiosisDeathHandler {
 
     @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
-        if (!(event.getEntity().level() instanceof ServerLevel level)) return;
         var entity = event.getEntity();
-        if (!entity.hasEffect(ModEffects.SYMBIOSIS_LIE.get())) return;
+        if (!(event.getEntity().level() instanceof ServerLevel level)) return;
+
+        if (!entity.hasEffect(ModEffects.SYMBIOSIS_LIE)) return;
 
         float strength = Math.max(1.0F, Math.min(4.0F,
                 (entity.getBbWidth() + entity.getBbHeight()) * 0.75F));

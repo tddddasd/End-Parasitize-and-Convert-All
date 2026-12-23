@@ -11,11 +11,11 @@ import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.fluids.ForgeFlowingFluid;
+import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 
 import java.util.function.Supplier;
 
-public abstract class AcidSolutionFluid extends ForgeFlowingFluid {
+public abstract class AcidSolutionFluid extends BaseFlowingFluid {
     protected AcidSolutionFluid(Properties properties) {
         super(properties);
     }

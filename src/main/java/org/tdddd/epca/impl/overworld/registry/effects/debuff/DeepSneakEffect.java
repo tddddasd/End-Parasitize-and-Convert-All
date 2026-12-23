@@ -10,17 +10,17 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.*;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.event.entity.living.MobEffectEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.tdddd.epca.impl.epca;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
 import org.tdddd.epca.impl.overworld.registry.effects.RemovableEffect;
 
 import java.util.UUID;
 
-@Mod.EventBusSubscriber(modid = epca.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@net.neoforged.fml.common.EventBusSubscriber(modid = epca.MODID, bus = net.neoforged.fml.common.EventBusSubscriber.Bus.GAME)
 public class DeepSneakEffect extends MobEffect implements RemovableEffect{
     private static final String SPEED_MODIFIER_UUID = "1a2b3c4d-5e6f-7a8b-9a0b-c1d2e3a4b5c6";
     private static final String DAMAGE_MODIFIER_UUID = "1a2b3c4d-5e6f-7a8b-9a0b-c1d2e3a4b5c7";
@@ -30,7 +30,7 @@ public class DeepSneakEffect extends MobEffect implements RemovableEffect{
     }
 
     @Override
-    public void applyEffectTick(LivingEntity entity, int amplifier) {
+    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
         super.applyEffectTick(entity, amplifier);
 
         boolean isParasite = ParasiteEvents.isParasiteByTagOrInterface(entity);
@@ -40,7 +40,7 @@ public class DeepSneakEffect extends MobEffect implements RemovableEffect{
                 entity.clearFire();
             }
             removeSpeedModifier(entity);
-            return;
+            return true;
         }
 
         if (!hasLeatherArmor(entity)) {
@@ -55,6 +55,7 @@ public class DeepSneakEffect extends MobEffect implements RemovableEffect{
         } else {
             removeSpeedModifier(entity);
         }
+        return true;
     }
 
     private static boolean hasLeatherArmor(LivingEntity entity) {
@@ -81,14 +82,11 @@ public class DeepSneakEffect extends MobEffect implements RemovableEffect{
         AttributeInstance instance = entity.getAttribute(Attributes.MOVEMENT_SPEED);
         if (instance == null) return;
 
-        instance.removeModifier(UUID.fromString(SPEED_MODIFIER_UUID));
+        instance.removeModifier(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("epca", "speed_modifier_uuid"));
 
         double amount = -0.0125 * (amplifier + 1);
-        AttributeModifier modifier = new AttributeModifier(
-                UUID.fromString(SPEED_MODIFIER_UUID),
-                "DeepSneak speed reduction",
-                amount,
-                AttributeModifier.Operation.MULTIPLY_TOTAL
+        AttributeModifier modifier = new AttributeModifier(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("epca", "speed_modifier_uuid"), amount,
+                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
         );
         instance.addPermanentModifier(modifier);
     }
@@ -96,30 +94,19 @@ public class DeepSneakEffect extends MobEffect implements RemovableEffect{
     private static void removeSpeedModifier(LivingEntity entity) {
         AttributeInstance instance = entity.getAttribute(Attributes.MOVEMENT_SPEED);
         if (instance != null) {
-            instance.removeModifier(UUID.fromString(SPEED_MODIFIER_UUID));
+            instance.removeModifier(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("epca", "speed_modifier_uuid"));
         }
     }
 
-    @Override
-    public double getAttributeModifierValue(int amplifier, AttributeModifier modifier) {
-        if (modifier.getId().toString().equals(SPEED_MODIFIER_UUID)) {
-
-            return -0.0125 * (amplifier + 1);
-        } else if (modifier.getId().toString().equals(DAMAGE_MODIFIER_UUID)) {
-
-            return -0.0125 * (amplifier + 1);
-        }
-        return 0;
-    }
 
     @SubscribeEvent
-    public static void onLivingHurt(LivingHurtEvent event) {
+    public static void onLivingHurt(LivingIncomingDamageEvent event) {
         DamageSource source = event.getSource();
 
         if (source.getEntity() instanceof LivingEntity attacker) {
-            if (attacker.hasEffect(ModEffects.DEEP_SNEAK.get()) && !ParasiteEvents.isParasiteByTagOrInterface(attacker)) {
+            if (attacker.hasEffect(ModEffects.DEEP_SNEAK) && !ParasiteEvents.isParasiteByTagOrInterface(attacker)) {
                 if (!hasTurtleHelmet(attacker)) {
-                    int amplifier = attacker.getEffect(ModEffects.DEEP_SNEAK.get()).getAmplifier();
+                    int amplifier = attacker.getEffect(ModEffects.DEEP_SNEAK).getAmplifier();
                     float damageReduction = 0.0125f * (amplifier + 1);
                     float newDamage = event.getAmount() * (1 - damageReduction);
                     event.setAmount(newDamage);
@@ -129,7 +116,7 @@ public class DeepSneakEffect extends MobEffect implements RemovableEffect{
     }
 
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         return true;
     }
 
@@ -140,7 +127,7 @@ public class DeepSneakEffect extends MobEffect implements RemovableEffect{
 
     @SubscribeEvent
     public static void onEffectRemoved(MobEffectEvent.Remove event) {
-        if (event.getEffect() == ModEffects.DEEP_SNEAK.get()) {
+        if (event.getEffect() == ModEffects.DEEP_SNEAK) {
             LivingEntity entity = event.getEntity();
             if (entity != null) {
                 removeSpeedModifier(entity);

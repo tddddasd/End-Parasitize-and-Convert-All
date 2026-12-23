@@ -1,13 +1,24 @@
 package org.tdddd.epca.impl.network.packet.s2c;
 
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.tdddd.epca.impl.client.effect.ArayaClientCache;
 import org.tdddd.epca.impl.events.ArayaConstants;
 
 import java.util.function.Supplier;
 
-public class SyncArayaFirePacket {
+public class SyncArayaFirePacket implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<SyncArayaFirePacket> TYPE = new CustomPacketPayload.Type<>(
+            ResourceLocation.fromNamespaceAndPath("epca", "sync_araya_fire_packet"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, SyncArayaFirePacket> CODEC =
+            StreamCodec.ofMember(SyncArayaFirePacket::encode, SyncArayaFirePacket::decode);
+
+    @Override
+    public CustomPacketPayload.Type<?> type() { return TYPE; }
+
 
     public static final int MAX_ENTRIES = 256;
 
@@ -30,7 +41,7 @@ public class SyncArayaFirePacket {
         this.heights = heights;
     }
 
-    public void encode(FriendlyByteBuf buf) {
+    public void encode(RegistryFriendlyByteBuf buf) {
         int size = Math.min(Math.min(this.xs.length, this.ys.length), Math.min(this.zs.length,
                 this.lifetimes.length));
         size = Math.min(size, this.heights.length);
@@ -51,7 +62,7 @@ public class SyncArayaFirePacket {
 
     public static final float HEIGHT_SCALE = 255.0F;
 
-    public static SyncArayaFirePacket decode(FriendlyByteBuf buf) {
+    public static SyncArayaFirePacket decode(RegistryFriendlyByteBuf buf) {
         int size = buf.readVarInt();
 
         if (size < 0 || size > MAX_ENTRIES) {
@@ -77,9 +88,9 @@ public class SyncArayaFirePacket {
         return new SyncArayaFirePacket(rolledAtTick, bornAgoTicks, xs, ys, zs, lifetimes, heights);
     }
 
-    public void handle(Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> ArayaClientCache.applyFires(this.xs, this.ys, this.zs,
+    public void handle(IPayloadContext ctx) {
+        ctx.enqueueWork(() -> ArayaClientCache.applyFires(this.xs, this.ys, this.zs,
                 this.rolledAtTick, this.bornAgoTicks, this.lifetimes, this.heights));
-        ctx.get().setPacketHandled(true);
+
     }
 }

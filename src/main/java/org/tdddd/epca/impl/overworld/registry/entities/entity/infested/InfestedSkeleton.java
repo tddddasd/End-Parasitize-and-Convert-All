@@ -48,11 +48,11 @@ import org.tdddd.epca.impl.overworld.registry.entities.ai.pathing.ParasitePathin
 import org.tdddd.epca.impl.overworld.registry.entities.entity.misc.BoneArrow;
 import org.tdddd.epca.impl.utils.EntityHealthUtils;
 import org.tdddd.epca.impl.utils.entity.EntityBreakUtils;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 
 import java.util.UUID;
 
@@ -116,9 +116,9 @@ public class InfestedSkeleton extends InfestedMob implements RangedAttackMob, IA
     protected int minAmbientSoundDelay = 12 * 20;
     protected int maxAmbientSoundDelay = 16 * 20;
 
-    protected static final UUID WANDER_SPEED_ID = UUID.fromString("A3766B59-7066-4402-AD81-0E3B7B6C2B9B");
+    protected static final net.minecraft.resources.ResourceLocation WANDER_SPEED_ID = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("epca", "wander_speed_id");
     protected static final AttributeModifier WANDER_SPEED_REDUCTION =
-            new AttributeModifier(WANDER_SPEED_ID, "Wander speed reduction", -0.35, AttributeModifier.Operation.MULTIPLY_TOTAL);
+            new AttributeModifier(WANDER_SPEED_ID, -0.35, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
     protected double baseSpeed = 0.27D;
     protected double chaseSpeed = 0.38D;
@@ -130,7 +130,7 @@ public class InfestedSkeleton extends InfestedMob implements RangedAttackMob, IA
 
         EpcaEntityManager.track(this);
         this.ambientSoundTime = this.random.nextInt(minAmbientSoundDelay, maxAmbientSoundDelay);
-        this.setMaxUpStep(0.5F);
+        this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(0.5F);
         this.fakeDeathEnabled = true;
         this.fakeDeathChance = 40;
 
@@ -164,8 +164,8 @@ public class InfestedSkeleton extends InfestedMob implements RangedAttackMob, IA
 
     public ResourceLocation getTextureResource() {
         return switch (getVariant()) {
-            case FIRED -> new ResourceLocation("epca", "textures/entity/infested_skeleton_fired.png");
-            default -> new ResourceLocation("epca", "textures/entity/infested_skeleton.png");
+            case FIRED -> ResourceLocation.fromNamespaceAndPath("epca", "textures/entity/infested_skeleton_fired.png");
+            default -> ResourceLocation.fromNamespaceAndPath("epca", "textures/entity/infested_skeleton.png");
         };
     }
 
@@ -185,22 +185,26 @@ public class InfestedSkeleton extends InfestedMob implements RangedAttackMob, IA
     }
 
     @Override
-    protected void defineSynchedData() {
-        epcaDefineSynchedData();
-        this.entityData.define(DATA_POSE_ANIM, "none");
-        this.entityData.define(DATA_SHOOT_ANIM, false);
-        this.entityData.define(DATA_SHOOT_ANIM_TIMER, 0);
-        this.entityData.define(DATA_TARGET_PITCH, 0.0F);
-        this.entityData.define(DATA_SHOOT_THETA, 0.0F);
-        this.entityData.define(DATA_VARIANT, Variant.DEFAULT.ordinal());
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
+        epcaDefineSynchedData(dataBuilder);
+        dataBuilder.define(DATA_POSE_ANIM, "none");
+        dataBuilder.define(DATA_SHOOT_ANIM, false);
+        dataBuilder.define(DATA_SHOOT_ANIM_TIMER, 0);
+        dataBuilder.define(DATA_TARGET_PITCH, 0.0F);
+        dataBuilder.define(DATA_SHOOT_THETA, 0.0F);
+        dataBuilder.define(DATA_VARIANT, Variant.DEFAULT.ordinal());
     }
 
-    protected void epcaDefineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_IS_RUNNING, false);
-        this.entityData.define(DATA_IS_WALKING, false);
-        this.entityData.define(DATA_IS_FAKING_DEATH, false);
-        this.entityData.define(DATA_IS_INVULNERABLE, false);
+    protected void epcaDefineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder dataBuilder) {
+        super.defineSynchedData(dataBuilder);
+        dataBuilder.define(DATA_IS_RUNNING, false);
+dataBuilder.define(DATA_IS_WALKING, false);
+dataBuilder.define(DATA_IS_FAKING_DEATH, false);
+dataBuilder.define(DATA_IS_INVULNERABLE, false);
+
+
+
+
     }
 
     public String getPoseAnim() { return this.entityData.get(DATA_POSE_ANIM); }
@@ -511,7 +515,7 @@ public class InfestedSkeleton extends InfestedMob implements RangedAttackMob, IA
         cloud.setDuration(60);
         cloud.setRadiusPerTick(0);
         cloud.setWaitTime(0);
-        cloud.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE.get(), 1200, 0, false, true));
+        cloud.addEffect(new MobEffectInstance(ModEffects.PARA_CURSE, 1200, 0, false, true));
         cloud.addEffect(new MobEffectInstance(MobEffects.POISON, 200, 0, false, true));
         serverLevel.addFreshEntity(cloud);
     }

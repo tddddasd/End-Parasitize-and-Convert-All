@@ -14,14 +14,14 @@ public class ParasiteViscera extends Item {
 
         return new FoodProperties.Builder()
                 .nutrition(1)
-                .saturationMod(0.0F)
+                .saturationModifier(0.0F)
                 .effect(() -> new MobEffectInstance(
-                        ModEffects.PARA_CURSE.get(),
+                        ModEffects.PARA_CURSE,
                         30 * 20,
                         0
                 ), 0.95F)
                 .effect(() -> new MobEffectInstance(
-                        ModEffects.VIRAL.get(),
+                        ModEffects.VIRAL,
                         5 * 20,
                         0
                 ), 0.2F)

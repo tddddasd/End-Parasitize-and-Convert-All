@@ -139,8 +139,8 @@ public class EvolutionManager {
     private void grantSenseOfCrisisAdvancement(ServerPlayer player) {
         try {
 
-            Advancement advancement = player.getServer().getAdvancements()
-                    .getAdvancement(new ResourceLocation("epca", "sense_of_crisis"));
+            net.minecraft.advancements.AdvancementHolder advancement = player.getServer().getAdvancements()
+                    .get(ResourceLocation.fromNamespaceAndPath("epca", "sense_of_crisis"));
 
             if (advancement != null) {
 
@@ -283,16 +283,51 @@ public class EvolutionManager {
         }
     }
 
-    private void broadcastCurrentStage() {
-        ResourceLocation dimId = level.dimension().location();
+    private SyncEvolutionStagePacket snapshot() {
+        RiftState rift = dataStorage.rift(level.dimension());
         int stage = getStage();
-        ModNetwork.sendToAll(new SyncEvolutionStagePacket(dimId, stage));
+        float area = RiftState.coverage(stage, evolutionPoints, STAGE_THRESHOLDS, MAX_EVOLUTION_POINTS);
+        return new SyncEvolutionStagePacket(level.dimension().location(), stage, area, rift.start, rift.end);
+    }
+
+    private void broadcastCurrentStage() {
+        RiftState rift = dataStorage.rift(level.dimension());
+        rift.sentPoints = evolutionPoints;
+        rift.sentStage = getStage();
+        ModNetwork.sendToAll(snapshot());
     }
 
     public void syncToPlayer(ServerPlayer player) {
-        ResourceLocation dimId = level.dimension().location();
-        int stage = getStage();
-        ModNetwork.sendToPlayer(player, new SyncEvolutionStagePacket(dimId, stage));
+        ModNetwork.sendToPlayer(player, snapshot());
+    }
+
+    // Throttle point-only updates; a stage change is always sent immediately.
+    public static void tickSky(ServerLevel level) {
+        if (level.getGameTime() % 10L != 0) return;
+        EvolutionDataStorage storage = EvolutionDataStorage.get(level);
+        RiftState rift = storage.rift(level.dimension());
+        boolean dusk = rift.enterDusk(level.getDayTime());
+        if (dusk) storage.setDirty();
+        int points = storage.getPointsForDimension(level.dimension());
+        Integer forced = storage.getOverriddenStage(level.dimension());
+        int stage = forced == null ? stageAt(points) : forced;
+        boolean changed = stage != rift.sentStage;
+        if (stage < 0 && rift.end > 0) {
+            rift.start = rift.end = 0;
+            storage.setDirty();
+            changed = true;
+        }
+        if (dusk && stage >= 0 && level.dimensionType().hasSkyLight()
+                && !level.dimensionType().hasFixedTime() && level.random.nextInt(10) == 0) {
+            rift.begin(level.getGameTime(), RiftState.DUSK);
+            changed = true;
+        }
+        if (changed || (rift.end > level.getGameTime() && points != rift.sentPoints)) {
+            rift.sentStage = stage;
+            rift.sentPoints = points;
+            ModNetwork.sendToAll(new SyncEvolutionStagePacket(level.dimension().location(), stage,
+                    RiftState.coverage(stage, points, STAGE_THRESHOLDS, MAX_EVOLUTION_POINTS), rift.start, rift.end));
+        }
     }
 
     public int getAttractionRadius() {
@@ -330,6 +365,10 @@ public class EvolutionManager {
             return overriddenStage;
         }
 
+        return stageAt(evolutionPoints);
+    }
+
+    private static int stageAt(int evolutionPoints) {
         int[] thresholds = STAGE_THRESHOLDS;
         for (int i = thresholds.length - 1; i >= 0; i--) {
             if (evolutionPoints >= thresholds[i]) {
@@ -359,6 +398,13 @@ public class EvolutionManager {
             if (newStage < 11) {
                 startCooldown();
             }
+            RiftState rift = dataStorage.rift(level.dimension());
+            if (newStage < 0) {
+                rift.start = rift.end = 0;
+            } else if (newStage > oldStage) {
+                rift.begin(level.getGameTime(), RiftState.RISE);
+            }
+            dataStorage.setDirty();
             broadcastCurrentStage();
         }
         if (newStage > oldStage && newStage >= -1 && newStage <= 13) {

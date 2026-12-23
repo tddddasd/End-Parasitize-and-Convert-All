@@ -168,16 +168,16 @@ public class NegativeDamageCommand {
         ResourceLocation damageTypeId;
 
         if (damageType.contains(":")) {
-            damageTypeId = new ResourceLocation(damageType);
+            damageTypeId = ResourceLocation.parse(damageType);
         } else {
-            damageTypeId = new ResourceLocation("minecraft", damageType);
+            damageTypeId = ResourceLocation.fromNamespaceAndPath("minecraft", damageType);
         }
 
         DamageType type = registry.get(damageTypeId);
 
         if (type == null) {
 
-            type = registry.get(new ResourceLocation("minecraft:generic"));
+            type = registry.get(ResourceLocation.parse("minecraft:generic"));
         }
 
         DamageSource damageSource;
